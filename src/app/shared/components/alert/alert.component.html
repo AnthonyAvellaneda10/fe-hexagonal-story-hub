@@ -1,0 +1,27 @@
+<div class="flex justify-center"
+    [ngClass]="{'animate__animated animate__fadeIn': showAlert, 'animate__fadeOut': fadeOut}" *ngIf="showAlert">
+    <div role="alert" class="fixed top-32 rounded-xl border border-gray-100 bg-white p-4 shadow-private">
+        <div class="flex items-start gap-4">
+            <span class="text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-circle-alert h-6 w-6">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" x2="12" y1="8" y2="12" />
+                    <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
+            </span>
+            <div class="flex-1">
+                <strong class="block font-medium text-gray-900"> ¡Ups!</strong>
+                <p class="mt-1 text-sm text-gray-700">{{ message }}</p>
+            </div>
+            <button class="text-gray-500 transition hover:text-red-600 duration-300" (click)="closeAlert()">
+                <span class="sr-only">Dismiss popup</span>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="h-6 w-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>

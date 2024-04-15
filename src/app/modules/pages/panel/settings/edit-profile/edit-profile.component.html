@@ -1,0 +1,210 @@
+<app-header-user></app-header-user>
+
+<app-sidebar-user></app-sidebar-user>
+
+<div class="w-full pt-10 px-4 sm:px-6 md:px-8 lg:ps-72 animate__animated animate__fadeIn">
+
+
+    <!-- Card Section -->
+    <div class="max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
+        <!-- Card -->
+        <div class="bg-white rounded-xl shadow p-4 sm:p-7">
+            <form>
+                <!-- Section -->
+                <div
+                    class="grid sm:grid-cols-12 gap-2 sm:gap-4 py-8 first:pt-0 last:pb-0 border-t first:border-transparent border-gray-200">
+                    <div class="sm:col-span-12">
+                        <h2 class="text-lg font-semibold text-gray-800">
+                            Perfil
+                        </h2>
+                        <p class="text-sm text-gray-600">
+                            Administre la configuración de su cuenta.
+                        </p>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <label class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            Foto de perfil
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <p class="text-sm text-gray-500 mb-5">
+                            La imagen debe pesar como máximo 2MB.
+                        </p>
+                        <div class="flex items-center gap-5 flex-wrap">
+                            <img *ngIf="imageURL === null || imageURL === '' || imageURL === undefined" class="inline-block size-16 rounded-full ring-2 ring-white"
+                                src="/assets/images/user-profile.png" alt="Image Description">
+                            <div *ngIf="imageURL"><img [src]="imageURL" alt="" class="inline-block size-16 rounded-full ring-2 ring-white animate__animated animate__fadeIn"></div>
+                            <div class="flex gap-2 flex-wrap">
+                                <div>
+                                    <input #fileInput type="file" id="file" accept="image/*" (change)="onImageSelect(fileInput)" class="hidden overflow-hidden">
+                                    <button type="button" (click)="selectImage(fileInput)"
+                                        class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition duration-300">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus size-4">
+                                            <path d="M5 12h14" />
+                                            <path d="M12 5v14" />
+                                        </svg>
+                                        Elegir foto
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <button type="button" [disabled]="isProfilePhotoChanged" (click)="updatePhoto()"
+                                        class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none transition duration-300">
+                                        <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                            <polyline points="17 8 12 3 7 8" />
+                                            <line x1="12" x2="12" y1="3" y2="15" />
+                                        </svg>
+                                        Actualizar foto
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-12 border-t border-gray-200 mt-2 mb-2"></div>
+
+                    <div class="sm:col-span-3">
+                        <label for="af-submit-application-full-name"
+                            class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            Nombre completo
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-current-company" type="text"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <div class="inline-block">
+                            <label for="af-submit-application-current-company"
+                                class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                                Nombre de usuario
+                            </label>
+                        </div>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-current-company" type="text"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <label for="af-submit-application-email"
+                            class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            Email
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-email" type="email"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <div class="inline-block">
+                            <label for="af-submit-application-bio"
+                                class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                                Resumen personal
+                            </label>
+                        </div>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <textarea id="af-submit-application-bio"
+                            class="resize-none py-2 px-3 block w-full border border-gray-200 rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-non focus:outline-none focus:ring-1 transition duration-300e"
+                            rows="6"
+                            placeholder="Añade una breve descripción sobre ti o cualquier otra cosa que quieras compartir."></textarea>
+                    </div>
+                    <!-- End Col -->
+
+
+                </div>
+                <!-- End Section -->
+
+                <!-- Section -->
+                <div
+                    class="grid sm:grid-cols-12 gap-2 sm:gap-4 py-8 first:pt-0 last:pb-0 border-t first:border-transparent border-gray-200">
+                    <div class="sm:col-span-12">
+                        <h2 class="text-lg font-semibold text-gray-800">
+                            Links
+                        </h2>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <label for="af-submit-application-linkedin-url"
+                            class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            LinkedIn URL
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-linkedin-url" type="text"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <label for="af-submit-application-twitter-url"
+                            class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            Twitter URL
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-twitter-url" type="text"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <label for="af-submit-application-github-url"
+                            class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            Github URL
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-github-url" type="text"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+                    </div>
+                    <!-- End Col -->
+                </div>
+                <!-- End Section -->
+
+                <div class="flex justify-end">
+                    <button type="button"
+                        class="w-auto py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none transition duration-300">
+                        Actualizar
+                    </button>
+                </div>
+            </form>
+        </div>
+        <!-- End Card -->
+    </div>
+    <!-- End Card Section -->
+
+    <!-- Alert -->
+    <app-alert *ngIf="showAlert"></app-alert>
+</div>

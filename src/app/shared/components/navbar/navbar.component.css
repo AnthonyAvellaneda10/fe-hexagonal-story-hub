@@ -1,0 +1,43 @@
+.write {
+    color: #626262;
+}
+
+.write:hover {
+    background-color: #efefef;
+}
+
+.hs-collapses {
+    height: 0;
+    overflow: hidden;
+    transition: height 0.4s;
+    /* Ajusta la duración y el efecto de la transición según tus preferencias */
+}
+
+.auto-height {
+    height: 130px;
+}
+
+.w-95 {
+    width: 90%;
+}
+
+.dropdown-open {
+    position: fixed; 
+    inset: 0px 0px auto auto; 
+    margin: 0px; 
+    transform: translate(-32px, 86px);
+    opacity: 1;
+    transition: opacity 0.5s ease-in-out;
+    z-index: 100;
+}
+
+.dropdown-close {
+    position: fixed; 
+    inset: 0px 0px auto auto; 
+    margin: 0px; 
+    transform: translate(-32px, 86px);
+    opacity: 0;
+    transition: opacity 0.5s ease-in-out;
+    pointer-events: none;
+    z-index: 100;
+}
