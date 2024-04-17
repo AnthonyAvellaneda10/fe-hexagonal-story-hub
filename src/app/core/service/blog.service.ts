@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { Alert } from '../models/alert.model';
 import { ListBlogUser } from '../models/listBlog.model';
+import { UserAddBlog } from '../models/user-add-blog.model';
 
 @Injectable({
   providedIn: 'root'
@@ -32,6 +33,11 @@ export class BlogService {
       .pipe(
         catchError(this.handleError)
       );
+  }
+
+  // Servicio para agregar un nuevo blog del usuario
+  addBlog(blog: UserAddBlog): Observable<Alert> {
+    return this.http.post<Alert>(`${this.URL_API}api/blog/añadir-blog`, blog, this.httpOptions);
   }
 
   private handleError(error: any) {

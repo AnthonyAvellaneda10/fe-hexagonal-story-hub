@@ -110,33 +110,28 @@
                                             <span class="text-sm text-gray-800">{{i + 1}}</span>
                                         </td>
                                         <td class="size-px whitespace-nowrap align-top">
-                                            <a class="block p-6" href="#">
+                                            <a class="block p-6" href={{blog.img_portada}} target="_blank">
                                                 <div class="flex items-center gap-x-4">
-                                                    <img class="flex-shrink-0 size-[38px] rounded-lg"
-                                                        src="https://images.unsplash.com/photo-1572307480813-ceb0e59d8325?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=320&h=320&q=80"
-                                                        alt="Image Description">
+                                                    <img class="object-cover flex-shrink-0 size-[38px] rounded-lg"
+                                                        [src]="blog.img_portada"
+                                                        [alt]="blog.breve_descripcion">
                                                 </div>
                                             </a>
                                         </td>
                                         <td class="h-px w-72 min-w-72 align-top">
-                                            <a class="block p-6" href="#">
-                                                <span class="block text-sm font-semibold text-gray-800">I
-                                                    {{blog.titulo}}</span>
-                                                <!-- <span class="block text-sm text-gray-500">I bought this hat for my
-                                                    boyfriend, but then i found out he cheated on me so I kept it and I love
-                                                    it!! I wear it all the time and there is no problem with the fit even
-                                                    though its a mens" hat.</span> -->
+                                            <a class="block p-6" href='blog/{{blog.slug}}' target="_blank">
+                                                <span class="block text-sm font-semibold text-gray-800"> {{blog.titulo}} </span>
                                             </a>
                                         </td>
                                         <td class="size-px w-72 min-w-72 align-top">
-                                            <a class="block p-6 z-10" href="#">
+                                            <div class="block p-6 z-10">
                                                 <div class="">
-                                                    <p class="text-sm text-gray-500">{{blog.descripcion}}</p>
+                                                    <p class="text-sm text-gray-500">{{blog.breve_descripcion}}</p>
                                                 </div>
-                                            </a>
+                                            </div>
                                         </td>
                                         <td class="size-px whitespace-nowrap align-top">
-                                            <a class="block p-6" href="#">
+                                            <div class="block p-6">
                                                 <span *ngIf="blog.publicado === true"
                                                     class="py-1 px-1.5 inline-flex items-center gap-x-1 text-xs font-medium bg-teal-100 text-teal-800 rounded-full">
                                                     <svg class="size-2.5" xmlns="http://www.w3.org/2000/svg" width="16"
@@ -160,7 +155,7 @@
                                                     </svg>
                                                     Borrador
                                                 </span>
-                                            </a>
+                                            </div>
                                         </td>
                                         <td class="size-px whitespace-nowrap align-top">
                                             <div class="block p-6">

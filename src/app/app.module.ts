@@ -5,6 +5,21 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HttpClientModule } from '@angular/common/http';
 
+// Firebase
+import { provideStorage,getStorage } from '@angular/fire/storage';
+import { initializeApp,provideFirebaseApp } from '@angular/fire/app';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBdHdliDUlaZABAYnjUrGwJG2itbxyjZm8",
+  authDomain: "file-upload-angular-16.firebaseapp.com",
+  projectId: "file-upload-angular-16",
+  storageBucket: "file-upload-angular-16.appspot.com",
+  messagingSenderId: "1097060644830",
+  appId: "1:1097060644830:web:76e59382d75f41e92f4f4f"
+};
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -12,7 +27,11 @@ import { HttpClientModule } from '@angular/common/http';
   imports: [
     BrowserModule,
     AppRoutingModule,
-    HttpClientModule 
+    HttpClientModule,
+    FormsModule,
+    ReactiveFormsModule,
+    provideFirebaseApp(() => initializeApp(firebaseConfig)),
+    provideStorage(() => getStorage()) 
   ],
   providers: [],
   bootstrap: [AppComponent]

@@ -37,7 +37,7 @@ export class ListBlogsComponent {
       },
       (error) => {
 
-        if (error = 'Error 404: No tienes blogs creados 🥺. Comienza a crear uno ✍🏻.'){
+        if (error === 'Error 404: No tienes blogs creados 🥺. Comienza a crear uno ✍🏻.'){
           this.blogs = [];
           console.error('Mensaje:', error);
           console.log("blosg:", this.blogs);

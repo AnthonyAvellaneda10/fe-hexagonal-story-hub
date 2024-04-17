@@ -1,6 +1,14 @@
-import { Component, ElementRef } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
+import { Storage, getDownloadURL, ref, uploadBytes, uploadBytesResumable } from '@angular/fire/storage';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { UserAddBlog } from 'src/app/core/models/user-add-blog.model';
 import { AlertService } from 'src/app/core/service/alert.service';
+import { BlogService } from 'src/app/core/service/blog.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
+
+interface Tag {
+  tag: string;
+}
 
 @Component({
   selector: 'app-editor',
@@ -14,6 +22,11 @@ export class EditorComponent {
   nameImage !: string;
   fileSelected !: File;
 
+  // Crear una lista para almacenar los nombres de archivo
+  fileList: File[] = [];
+
+  stringURL: string[] = [];
+
   showAlert: boolean = false;
 
   // Variables para el banner
@@ -22,16 +35,51 @@ export class EditorComponent {
 
   fileInput: ElementRef<HTMLInputElement> | null = null;
 
+  // Variables para los tags
+  tags: Tag[] = [];
+  tagsLimit: number = 5;
+
   constructor(
     private menuStateService: MenuStateService,
-    private alertService: AlertService) { }
+    private alertService: AlertService,
+    private formBuilder: FormBuilder,
+    private blogService: BlogService
+  ) { }
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('account-accordion'); // Ajusta esto según el ID del menú activo
   }
 
+  // Lógica para agregar tags
+  addTag(event: any) {
+    event.preventDefault(); // Evitar la acción predeterminada del formulario (recargar la página)
+    const inputValue = (event.target as HTMLInputElement).value.trim();
+    if (inputValue && this.tags.length < this.tagsLimit) {
+      this.tags.push({ tag: inputValue });
+      (event.target as HTMLInputElement).value = ''; // Limpiar el input
+    }
+    // Deshabilitar el input si se alcanza el límite de tags
+    if (this.tags.length >= this.tagsLimit) {
+      (event.target as HTMLInputElement).disabled = true;
+      (event.target as HTMLInputElement).value = ''; // Limpiar el input
+    }
+  }
+
+  // Lógica para eliminar tags
+  removeTag(index: number) {
+    this.tags.splice(index, 1);
+    // Habilitar el input al eliminar un tag
+    if (this.tags.length < this.tagsLimit) {
+      const inputElement = document.getElementById('af-submit-project-url') as HTMLInputElement;
+      inputElement.disabled = false;
+    }
+  }
+
+  // Lógica para subir archivos
+  private readonly _storage = inject(Storage);
 
   onFileSelected(event: any) {
+
     console.log("Entró a onFileSelected", event);
     const archivoSeleccionado: File = event.target.files[0];
     // Reiniciar el valor del input de archivo
@@ -46,7 +94,6 @@ export class EditorComponent {
       this.uploadFile(archivoSeleccionado);
     }
   }
-
 
   async uploadFile(file: File): Promise<void> {
     const image = file;
@@ -85,22 +132,22 @@ export class EditorComponent {
     }
   }
 
-
   selectImage(fileInput: HTMLInputElement): void {
     fileInput.click();
   }
 
-
   onImageSelect(fileInput: HTMLInputElement): void {
+
     const image = fileInput.files?.item(0);
-    
+
     if (image) {
       const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
       if (allowedTypes.includes(image.type)) {
         if (image.size <= 2000000) {
+          console.log("Dentro de lo permitido: ", this._storage);
           this.fileSelectedBanner = image;
-          console.log("Mostrar en consola archivoSeleccionado 1: ", this.fileSelected);
+          console.log("Mostrar en consola archivoSeleccionado 1: ", this.fileSelectedBanner);
           // Resto del código para cargar la imagen y configurar Cropper
           const reader = new FileReader();
           reader.readAsDataURL(image);
@@ -126,4 +173,142 @@ export class EditorComponent {
 
 
 
+  formAddBlog = this.formBuilder.group({
+    'blogTitle': ['', [Validators.required]],
+    'shortDescription': ['', [Validators.required]],
+    'shortDescriptionImage': ['', [Validators.required]],
+    'contentBlog': ['', [Validators.required]],
+  });
+
+  get blogTitle() {
+    return this.formAddBlog.get('blogTitle') as FormControl;
+  }
+
+  get shortDescription() {
+    return this.formAddBlog.get('shortDescription') as FormControl;
+  }
+
+  get shortDescriptionImage() {
+    return this.formAddBlog.get('shortDescriptionImage') as FormControl;
+  }
+
+  get contentBlog() {
+    return this.formAddBlog.get('contentBlog') as FormControl;
+  }
+
+  // Lógica para publicar el blog
+  // Función para subir archivos y obtener las URL
+  async uploadFilesAndGetURLs(fileList: File[], path: string): Promise<string[]> {
+    const uploadPromises: Promise<string>[] = [];
+
+    fileList.forEach(file => {
+      const filePath = `archivos/user/blog/${path}/${file.name}`;
+      const fileRef = ref(this._storage, filePath);
+      const uploadFile = uploadBytesResumable(fileRef, file);
+      const promise = new Promise<string>((resolve, reject) => {
+        uploadFile.on('state_changed',
+          (snapshot) => {
+            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+            console.log('Upload is ' + progress.toFixed(2) + '% done');
+          },
+          (error) => {
+            console.error("Error al cargar el archivo: ", error);
+            reject(error);
+          },
+          async () => {
+            const url = await getDownloadURL(fileRef);
+            resolve(url);
+          });
+      });
+      uploadPromises.push(promise);
+    });
+
+    try {
+      return await Promise.all(uploadPromises);
+    } catch (error) {
+      console.error("Error al obtener las URL: ", error);
+      throw error;
+    }
+  }
+
+  // Lógica para publicar el blog
+  async publishBlog(): Promise<void> {
+    try {
+      // Actualizar this.fileList con los archivos seleccionados
+      const filePathBanner = this.fileSelectedBanner;
+      const fileImage = this.fileSelected;
+      this.fileList.push(filePathBanner);
+      this.fileList.push(fileImage);
+      const blogTitle = this.formAddBlog.value.blogTitle || '';
+
+      this.stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
+      // Llamar a la función getFormData() después de obtener las URL
+      this.getFormData(true);
+    } catch (error) {
+      console.error("Error al publicar el blog: ", error);
+    }
+  }
+
+  // Lógica para guardar como borrador el blog
+  async saveDraft(): Promise<void> {
+    try {
+      // Actualizar this.fileList con los archivos seleccionados
+      const filePathBanner = this.fileSelectedBanner;
+      const fileImage = this.fileSelected;
+      // Agregar al array this.fileList
+      this.fileList.push(filePathBanner);
+      this.fileList.push(fileImage);
+      const blogTitle = this.formAddBlog.value.blogTitle || '';
+
+      this.stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
+
+      // Llamar a la función getFormData() después de obtener las URL
+      this.getFormData(false);
+    } catch (error) {
+      console.error("Error al guardar el borrador del blog: ", error);
+    }
+  }
+
+  // Función para obtener los datos del formulario y realizar verificaciones
+  getFormData(isPublish: boolean): void {
+
+    // Obtener los valores del formulario y realizar verificaciones de nulabilidad
+    const blogTitle = this.formAddBlog.value.blogTitle || '';
+    const breveDescripcion = this.formAddBlog.value.shortDescription || '';
+    const breveDescripcionImgPortada = this.formAddBlog.value.shortDescriptionImage || '';
+    const contenidoDelBlog = this.formAddBlog.value.contentBlog || '';
+
+    // Obtener los valores de la URL y realizar verificaciones de nulabilidad
+    const bannerUrl = this.stringURL[0] || '';
+    const imagePortada = this.stringURL[1] || '';
+
+    // Creación de un objeto de usuario con los datos del blog
+    const blog: UserAddBlog = {
+      titulo: blogTitle,
+      breve_descripcion: breveDescripcion,
+      img_banner: bannerUrl,
+      img_portada: imagePortada,
+      descripcion_img_portada: breveDescripcionImgPortada,
+      contenido_blog: contenidoDelBlog,
+      publicado: isPublish,
+      userIDResponse: {
+        id_usuario: 1
+      }
+    };
+
+    // Llamar al servicio para agregar el blog
+    this.blogService.addBlog(blog).subscribe(
+      (response) => {
+        // Reestablecer el formulario
+        console.log("Respuesta del servicio: ", response); // Enviar el toast de éxito
+        // Realizar acciones adicionales si es necesario
+        this.formAddBlog.reset();
+        this.imageURL = null;
+        this.imageURLBanner = null;
+      },
+      (error) => {
+        console.log("Error del servicio: ", error.error); // Enviar el toast de error
+      }
+    );
+  }
 }

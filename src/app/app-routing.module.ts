@@ -14,7 +14,7 @@ const routes: Routes = [
     path: '',
     children: [
       { path: '', loadChildren: () => import('./modules/pages/home/home.module').then(m => m.HomeModule)  },
-      { path: 'blog', loadChildren: () => import('./modules/pages/blog/blog.module').then(m => m.BlogModule) }
+      { path: 'blog/:id', loadChildren: () => import('./modules/pages/blog/blog.module').then(m => m.BlogModule) }
     ]
   },
   {
