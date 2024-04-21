@@ -11,3 +11,7 @@
     --bs-form-invalid-color: #dc3545;
 	--bs-form-valid-color: #198754;
 }
+
+.shadow-staff {
+    box-shadow: 0 5px 25px rgb(0 0 0 / 15%);
+}

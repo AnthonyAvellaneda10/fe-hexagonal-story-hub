@@ -5,8 +5,7 @@ import { BlogComponent } from './blog.component';
 const routes: Routes = [
   {
     path: '',
-    component: BlogComponent,
-    title: 'Blog | Story Hub'
+    component: BlogComponent
   }
 ];
 

@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
+import { Observable, forkJoin, map } from 'rxjs';
 import { Alert } from 'src/app/core/models/alert.model';
 import { GetAllBlogs } from 'src/app/core/models/get-all-blogs.model';
+import { AlertService } from 'src/app/core/service/alert.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 
 @Component({
@@ -10,38 +12,46 @@ import { BlogService } from 'src/app/core/service/blog.service';
 })
 export class HomeComponent {
 
-  blogs: GetAllBlogs[] = [];
+  blogs !: GetAllBlogs[];
   alerta: Alert | null = null;
+  showError: boolean = false;
+  showLoader: boolean = false;
 
-  constructor( private blogService: BlogService ) {}
+  constructor(private blogService: BlogService, private alertService: AlertService) { }
+
+
+  private mostrarIndicadorDeCarga() {
+    this.showLoader = true;
+  }
+
+  private ocultarIndicadorDeCarga() {
+    this.showLoader = false;
+  }
 
   ngOnInit(): void {
+    // Agregar clases de Tailwind CSS al body
+    document.body.classList.add('relative', 'min-h-screen', 'pb-60');
 
     this.obtenerTodosLosBlogs();
   }
 
   obtenerTodosLosBlogs(): void {
+    // Se muestra el loader
+    this.mostrarIndicadorDeCarga();
+    
     this.blogService.obtenerTodosLosBlogs().subscribe(
-      (response: GetAllBlogs[] | Alert) => {
-        if ('id_toast' in response) {
-          // Si la respuesta es un objeto Alert
-          this.alerta = response as Alert;
-        } else {
-          // Si la respuesta son los blogs
-          this.blogs = response as GetAllBlogs[];
-        }
+      (blogs: GetAllBlogs[]) => {
+        this.blogs = blogs;
+        this.ocultarIndicadorDeCarga();
       },
       (error) => {
-
-        console.log("error: ", error)
-        if(error === "Error 0: undefined") {
-          console.log("error 0: Mostrar error de servidor ")
+        if (error.status === 0) {
+          this.alertService.setMessageError("Servidor no encontrado");
         } else {
-          console.error('Error al obtener los blogs:', error);
-
+          this.alertService.setMessageError(error.error.message);
         }
-
-        
+        this.showError = true;
+        this.ocultarIndicadorDeCarga();
       }
     );
   }

@@ -7,14 +7,18 @@ import { SimilarBlogsComponent } from './components/similar-blogs/similar-blogs.
 import { HeaderUserComponent } from './components/header-user/header-user.component';
 import { SidebarUserComponent } from './components/sidebar-user/sidebar-user.component';
 import { AlertComponent } from './components/alert/alert.component';
+import { ErrorPageComponent } from './components/error-page/error-page.component';
+import { LoaderComponent } from './components/loader/loader.component';
 
 
 
 @NgModule({
   declarations: [
     AlertComponent,
+    ErrorPageComponent,
     FooterComponent,
     HeaderUserComponent,
+    LoaderComponent,
     NavbarComponent,
     SidebarUserComponent,
     SimilarBlogsComponent,
@@ -25,8 +29,10 @@ import { AlertComponent } from './components/alert/alert.component';
   ],
   exports: [
     AlertComponent,
+    ErrorPageComponent,
     FooterComponent,
     HeaderUserComponent,
+    LoaderComponent,
     NavbarComponent,
     SidebarUserComponent,
     SimilarBlogsComponent,

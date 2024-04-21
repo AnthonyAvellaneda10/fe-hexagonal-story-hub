@@ -7,7 +7,7 @@ import { BlogService } from 'src/app/core/service/blog.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 
 interface Tag {
-  tag: string;
+  nombre: string;
 }
 
 @Component({
@@ -55,7 +55,7 @@ export class EditorComponent {
     event.preventDefault(); // Evitar la acción predeterminada del formulario (recargar la página)
     const inputValue = (event.target as HTMLInputElement).value.trim();
     if (inputValue && this.tags.length < this.tagsLimit) {
-      this.tags.push({ tag: inputValue });
+      this.tags.push({ nombre: inputValue });
       (event.target as HTMLInputElement).value = ''; // Limpiar el input
     }
     // Deshabilitar el input si se alcanza el límite de tags
@@ -269,6 +269,11 @@ export class EditorComponent {
     }
   }
 
+  viewTags(): void {
+    console.log("Tags: ", this.tags);
+    this.tags = [];
+  }
+
   // Función para obtener los datos del formulario y realizar verificaciones
   getFormData(isPublish: boolean): void {
 
@@ -293,7 +298,8 @@ export class EditorComponent {
       publicado: isPublish,
       userIDResponse: {
         id_usuario: 1
-      }
+      },
+      tags: this.tags
     };
 
     // Llamar al servicio para agregar el blog
@@ -305,6 +311,9 @@ export class EditorComponent {
         this.formAddBlog.reset();
         this.imageURL = null;
         this.imageURLBanner = null;
+        this.fileList = [];
+        this.stringURL = [];
+        this.tags = [];
       },
       (error) => {
         console.log("Error del servicio: ", error.error); // Enviar el toast de error
