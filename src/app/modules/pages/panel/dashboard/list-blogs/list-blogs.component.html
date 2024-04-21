@@ -1,5 +1,5 @@
 <app-header-user></app-header-user>
-<app-sidebar-user></app-sidebar-user>
+<app-sidebar-user breadcrumb1="Dashboard" breadcrumb2="Blogs"></app-sidebar-user>
 
 <div class="w-full pt-10 px-4 sm:px-6 md:px-8 lg:ps-72 animate__animated animate__fadeIn">
     <!-- Table Section -->
@@ -119,9 +119,12 @@
                                             </a>
                                         </td>
                                         <td class="h-px w-72 min-w-72 align-top">
-                                            <a class="block p-6" href='blog/{{blog.slug}}' target="_blank">
+                                            <a *ngIf="blog.publicado" class="block p-6" href='blog/{{blog.slug}}' target="_blank">
                                                 <span class="block text-sm font-semibold text-gray-800"> {{blog.titulo}} </span>
                                             </a>
+                                            <div *ngIf="blog.publicado === false" class="block p-6" target="_blank">
+                                                <span class="block text-sm font-semibold text-gray-800"> {{blog.titulo}} </span>
+                                            </div>
                                         </td>
                                         <td class="size-px w-72 min-w-72 align-top">
                                             <div class="block p-6 z-10">

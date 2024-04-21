@@ -7,6 +7,11 @@ export interface UserAddBlog {
     contenido_blog:          string;
     publicado:               boolean;
     userIDResponse:          UserIDResponse;
+    tags:                    Tag[];
+}
+
+export interface Tag {
+    nombre: string;
 }
 
 export interface UserIDResponse {

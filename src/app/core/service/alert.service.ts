@@ -7,6 +7,7 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 export class AlertService {
 
   private messageSubject: BehaviorSubject<string> = new BehaviorSubject<string>('');
+  private messageSubjectErrorPage: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
   constructor() { }
 
@@ -16,5 +17,14 @@ export class AlertService {
 
   setMessage(message: string): void {
     this.messageSubject.next(message);
+  }
+
+
+  getMessageError(): Observable<string> {
+    return this.messageSubjectErrorPage.asObservable();
+  }
+
+  setMessageError(message: string): void {
+    this.messageSubjectErrorPage.next(message);
   }
 }
