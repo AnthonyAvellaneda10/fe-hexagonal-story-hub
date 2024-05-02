@@ -34,7 +34,7 @@ const routes: Routes = [
   {
     path: 'user',
     children: [
-      { path: ':id', loadChildren: () => import('./modules/pages/panel/user/user.module').then(m => m.UserModule)  }
+      { path: ':username', loadChildren: () => import('./modules/pages/panel/user/user.module').then(m => m.UserModule)  }
     ]
   },
   {

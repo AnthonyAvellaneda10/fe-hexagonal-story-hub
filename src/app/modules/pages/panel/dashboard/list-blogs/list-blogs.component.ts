@@ -11,12 +11,12 @@ import { MenuStateService } from 'src/app/core/service/menu-state.service';
 })
 export class ListBlogsComponent {
 
-  
-  blogs: ListBlogUser[] = [];
+
+  blogs !: ListBlogUser[];
   alerta: Alert | null = null;
   errors!: string;
 
-  constructor( private menuStateService: MenuStateService, private blogService: BlogService ) {}
+  constructor(private menuStateService: MenuStateService, private blogService: BlogService) { }
 
   ngOnInit(): void {
     this.menuStateService.setActiveMenuItem('account-accordion'); // Ajusta esto según el ID del menú activo
@@ -26,25 +26,20 @@ export class ListBlogsComponent {
 
   obtenerBlogsDelUsuario(email: string): void {
     this.blogService.obtenerBlogsDelUsuario(email).subscribe(
-      (response: ListBlogUser[] | Alert) => {
-        if ('id_toast' in response) {
-          // Si la respuesta es un objeto Alert
-          this.alerta = response as Alert;
-        } else {
-          // Si la respuesta son los blogs
-          this.blogs = response as ListBlogUser[];
-        }
+      (response: ListBlogUser[]) => {
+        // Si la respuesta son los blogs
+        this.blogs = response as ListBlogUser[];
       },
       (error) => {
 
-        if (error === 'Error 404: No tienes blogs creados 🥺. Comienza a crear uno ✍🏻.'){
+        this.alerta = error.error;
+
+        if (this.alerta?.message === 'No tienes blogs creados 🥺. Comienza a crear uno ✍🏻.') {
           this.blogs = [];
-          console.error('Mensaje:', error);
-          console.log("blosg:", this.blogs);
         }
 
-        
-        console.error('Error al obtener los blogs:', error);
+
+        // console.error('Error al obtener los blogs:', error.error);
       }
     );
   }

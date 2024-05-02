@@ -4,6 +4,11 @@ export interface UserProfile {
     email:           string;
     imagen_perfil:   string;
     fecha_creacion:  string;
+    linkedin:        string;
+    facebook:        string;
+    youtube:       string;
+    telegram:       string;
+    instagram:       string;
     blog:            Blog[];
 }
 

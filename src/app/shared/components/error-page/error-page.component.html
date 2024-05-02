@@ -1,4 +1,4 @@
-<div class="flex flex-col bg-white items-center justify-center h-66">
+<div class="flex flex-col bg-white items-center justify-center pt-14">
 
     <div>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 768" class="mx-auto h-56 w-auto text-black sm:h-64">
@@ -35,7 +35,7 @@
                 <p class="mt-4 text-gray-500">
                     {{ message }}
                 </p>
-                <a routerLink="/"
+                <a routerLink="/" *ngIf="!isHomePage()"
                     class="mt-6 inline-block rounded bg-teal-600 px-5 py-3 text-sm font-medium text-white hover:bg-teal-700 focus:outline-none focus:ring transition-all duration-300">
                     Ir al incio
                 </a>

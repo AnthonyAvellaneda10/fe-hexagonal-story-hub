@@ -28,14 +28,14 @@
             nuestra familia!
           </p>
 
-          <form action="#" class="mt-8 grid grid-cols-6 gap-6">
+          <form [formGroup]="formRegister" (ngSubmit)="register()" class="mt-8 grid grid-cols-6 gap-6">
             <div class="col-span-6">
               <label for="FirstName" class="block text-sm font-medium text-gray-700">
                 Nombre completo
               </label>
 
               <div class="relative">
-                <input type="text" id="FirstName" name="first_name"
+                <input formControlName="fullName" type="text" id="FirstName" name="first_name"
                   class="mt-1 w-full rounded-md border border-gray-200 p-2 pl-10 pe-12 bg-white text-sm text-gray-700 shadow-sm focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300" />
                 <span class="absolute inset-y-px-5 left-0 grid place-content-center px-4">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -47,12 +47,27 @@
                 </span>
               </div>
 
+              <div class="mt-2 mb-2">
+                <div class="invalid" *ngIf="fullName.dirty && fullName.hasError('required')">
+                  ¡El nombre es requerido 🧐!
+                </div>
+                <div class="invalid" *ngIf="fullName.dirty && fullName.hasError('invalidCharacters')">
+                  ¡El nombre contiene caracteres inválidos 😤!
+                </div>
+                <div class="valid" *ngIf="fullName.valid && fullName.dirty && !fullName.hasError('invalidCharacters')">
+                  ¡El nombre es válido ✅!
+                </div>
+                <div class="invalid" *ngIf="fullName.dirty && fullName.getError('length') === 'short'">
+                  ¡El nombre es muy corto! Debe tener al menos 6 caracteres ❌!
+                </div>
+              </div>
+
             </div>
             <div class="col-span-6">
               <label for="Email" class="block text-sm font-medium text-gray-700"> Email </label>
 
               <div class="relative">
-                <input type="email" id="Email" name="email"
+                <input formControlName="email" type="email" id="Email" name="email"
                   class="mt-1 w-full rounded-md border border-gray-200 p-2 pl-10 pe-12 bg-white text-sm text-gray-700 shadow-sm focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300" />
                 <span class="absolute inset-y-px-5 left-0 grid place-content-center px-4">
 
@@ -64,13 +79,29 @@
                   </svg>
                 </span>
               </div>
+
+              <div class="mt-2 mb-2"
+                *ngIf="email.dirty && (email.valid || email.hasError('required') || email.hasError('pattern') || email.hasError('invalidEmail') || email.hasError('uppercaseLetters'))">
+                <div class="valid" *ngIf="email.valid">
+                  ¡El correo es válido ✅!
+                </div>
+                <div class="invalid" *ngIf="email.hasError('required')">
+                  ¡El correo es requerido 🧐!
+                </div>
+                <div class="invalid" *ngIf="email.hasError('uppercaseLetters')">
+                  ¡Lo sentimos, solo se permiten letras (a-z), números (0-9) y puntos (.) ❌!
+                </div>
+                <div class="invalid" *ngIf="email.hasError('pattern')">
+                  ¡Ingrese un correo válido ❌!
+                </div>
+              </div>
             </div>
 
             <div class="col-span-6">
               <label for="Password" class="block text-sm font-medium text-gray-700"> Contraseña </label>
 
               <div class="relative">
-                <input type="{{ passwordFieldType }}" id="Password" name="password"
+                <input formControlName="password" type="{{ passwordFieldType }}" id="Password" name="password"
                   class="mt-1 w-full rounded-md border border-gray-200 p-2 pl-10 pe-12 bg-white text-sm text-gray-700 shadow-sm focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300" />
                 <span class="absolute inset-y-px-5 left-0 grid place-content-center px-4">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -82,7 +113,7 @@
                 </span>
                 <span class="absolute inset-y-px-5 end-0 grid place-content-center px-4"
                   (click)="togglePasswordVisibility()">
-                  <svg *ngIf="!eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                  <svg *ngIf="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                     class="lucide lucide-eye size-4 text-gray-400 hover:text-teal-600 hover:cursor-pointer transition duration-300">
                     <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
@@ -91,7 +122,7 @@
                     <line x1="2" x2="22" y1="2" y2="22" />
                   </svg>
 
-                  <svg *ngIf="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                  <svg *ngIf="!eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                     class="lucide lucide-eye size-4 text-gray-400 hover:text-teal-600 hover:cursor-pointer transition duration-300">
                     <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
@@ -99,12 +130,48 @@
                   </svg>
                 </span>
               </div>
+
+
+              <div class="mt-2 mb-2"
+                *ngIf="password.dirty && (password.valid || password.hasError('required') || password.hasError('invalidCharacters') || password.getError('length'))">
+                <div class="invalid" *ngIf="password.hasError('required')">
+                  ¡La contraseña es requerida 🧐!
+                </div>
+                <div class="invalid" *ngIf="password.hasError('invalidCharacters')">
+                  ¡La contraseña contiene caracteres inválidos 😤!
+                </div>
+                <div class="invalid" *ngIf="password.getError('length') === 'short'">
+                  ¡La contraseña es muy corta ❌!
+                </div>
+                <div class="invalid" *ngIf="password.getError('length') === 'medium'">
+                  ¡La contraseña es mediana 😢!
+                </div>
+                <div class="valid" *ngIf="password.getError('length') === null">
+                  ¡La contraseña es válida ✅!
+                </div>
+              </div>
             </div>
 
             <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
-              <button
-                class="inline-block shrink-0 rounded-md border border-teal-600 bg-teal-600 px-12 py-3 text-sm font-medium text-white transition hover:bg-transparent hover:text-teal-600 focus:outline-none focus:ring active:text-teal-500 duration-300">
-                Crear una cuenta
+              <button [disabled]="registerInProgress || formRegister.invalid"
+                class="inline-block shrink-0 rounded-md border border-teal-600 bg-teal-600 px-12 py-3 text-sm font-medium text-white transition hover:bg-transparent hover:text-teal-600 focus:outline-none active:text-teal-500 duration-300 disabled:pointer-events-none disabled:opacity-50">
+                
+                <span *ngIf="registerInProgress" class="flex items-center space-x-2">
+                  <span class="visually-hidden">Cargando</span>
+                  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true">
+                    <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
+                      viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                        fill="currentColor" />
+                      <path
+                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                        fill="currentFill" />
+                    </svg>
+                  </span>
+                </span>
+
+                <span *ngIf="!registerInProgress">Crear una cuenta</span>
               </button>
 
               <p class="mt-4 text-sm text-gray-500 sm:mt-0">
@@ -120,3 +187,6 @@
     </div>
   </section>
 </div>
+
+<!-- TOAST NOTIFICATION -->
+<app-toast></app-toast>

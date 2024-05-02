@@ -15,3 +15,22 @@
 .shadow-staff {
     box-shadow: 0 5px 25px rgb(0 0 0 / 15%);
 }
+
+.h-50 {
+    height: 50vh;
+}
+
+
+.invalid {
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: .875em;
+    color: var(--bs-form-invalid-color);
+}
+
+.valid {
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: .875em;
+    color: var(--bs-form-valid-color);
+}
