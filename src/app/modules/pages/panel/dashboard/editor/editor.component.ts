@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject } from '@angular/core';
-import { Storage, getDownloadURL, ref, uploadBytes, uploadBytesResumable } from '@angular/fire/storage';
+import { Storage, deleteObject, getDownloadURL, ref, uploadBytes, uploadBytesResumable } from '@angular/fire/storage';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { UserAddBlog } from 'src/app/core/models/user-add-blog.model';
 import { AlertService } from 'src/app/core/service/alert.service';
@@ -38,6 +38,13 @@ export class EditorComponent {
   // Variables para los tags
   tags: Tag[] = [];
   tagsLimit: number = 5;
+
+  // Agregar variables de estado
+  public isPublishing: boolean = false;
+  public isSavingDraft: boolean = false;
+
+  // Declara una variable para el contador de toasts
+  toastCounter: number = 0;
 
   constructor(
     private menuStateService: MenuStateService,
@@ -145,7 +152,6 @@ export class EditorComponent {
 
       if (allowedTypes.includes(image.type)) {
         if (image.size <= 2000000) {
-          console.log("Dentro de lo permitido: ", this._storage);
           this.fileSelectedBanner = image;
           console.log("Mostrar en consola archivoSeleccionado 1: ", this.fileSelectedBanner);
           // Resto del código para cargar la imagen y configurar Cropper
@@ -234,49 +240,59 @@ export class EditorComponent {
   // Lógica para publicar el blog
   async publishBlog(): Promise<void> {
     try {
-      // Actualizar this.fileList con los archivos seleccionados
+      // Cambiar el estado del botón y deshabilitarlo
+      this.isPublishing = true;
+
       const filePathBanner = this.fileSelectedBanner;
       const fileImage = this.fileSelected;
       this.fileList.push(filePathBanner);
       this.fileList.push(fileImage);
       const blogTitle = this.formAddBlog.value.blogTitle || '';
 
-      this.stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
-      // Llamar a la función getFormData() después de obtener las URL
-      this.getFormData(true);
+      // Subir archivos solo si no hay errores al publicar el blog
+      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
+
+      // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
+      this.getFormData(true, stringURL);
     } catch (error) {
       console.error("Error al publicar el blog: ", error);
+    } finally {
+      // Cambiar el estado del botón y habilitarlo nuevamente
+      setTimeout(() => {
+        this.isPublishing = false;
+      }, 5000);
     }
   }
 
   // Lógica para guardar como borrador el blog
   async saveDraft(): Promise<void> {
     try {
-      // Actualizar this.fileList con los archivos seleccionados
+      // Cambiar el estado del botón y deshabilitarlo
+      this.isSavingDraft = true;
+
       const filePathBanner = this.fileSelectedBanner;
       const fileImage = this.fileSelected;
-      // Agregar al array this.fileList
       this.fileList.push(filePathBanner);
       this.fileList.push(fileImage);
       const blogTitle = this.formAddBlog.value.blogTitle || '';
 
-      this.stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
+      // Subir archivos solo si no hay errores al guardar el borrador
+      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
 
-      // Llamar a la función getFormData() después de obtener las URL
-      this.getFormData(false);
+      // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
+      this.getFormData(false, stringURL);
     } catch (error) {
       console.error("Error al guardar el borrador del blog: ", error);
+    } finally {
+      // Cambiar el estado del botón y habilitarlo nuevamente
+      setTimeout(() => {
+        this.isSavingDraft = false;
+      }, 5000);
     }
   }
 
-  viewTags(): void {
-    console.log("Tags: ", this.tags);
-    this.tags = [];
-  }
-
   // Función para obtener los datos del formulario y realizar verificaciones
-  getFormData(isPublish: boolean): void {
-
+  getFormData(isPublish: boolean, stringURL: string[]): void {
     // Obtener los valores del formulario y realizar verificaciones de nulabilidad
     const blogTitle = this.formAddBlog.value.blogTitle || '';
     const breveDescripcion = this.formAddBlog.value.shortDescription || '';
@@ -284,8 +300,8 @@ export class EditorComponent {
     const contenidoDelBlog = this.formAddBlog.value.contentBlog || '';
 
     // Obtener los valores de la URL y realizar verificaciones de nulabilidad
-    const bannerUrl = this.stringURL[0] || '';
-    const imagePortada = this.stringURL[1] || '';
+    const bannerUrl = stringURL[0] || '';
+    const imagePortada = stringURL[1] || '';
 
     // Creación de un objeto de usuario con los datos del blog
     const blog: UserAddBlog = {
@@ -302,11 +318,10 @@ export class EditorComponent {
       tags: this.tags
     };
 
-    // Llamar al servicio para agregar el blog
+    // Llamar al servicio para agregar el blog solo si se han subido las imágenes correctamente
     this.blogService.addBlog(blog).subscribe(
       (response) => {
-        // Reestablecer el formulario
-        console.log("Respuesta del servicio: ", response); // Enviar el toast de éxito
+        this.alertService.sendToast(response);
         // Realizar acciones adicionales si es necesario
         this.formAddBlog.reset();
         this.imageURL = null;
@@ -316,8 +331,47 @@ export class EditorComponent {
         this.tags = [];
       },
       (error) => {
-        console.log("Error del servicio: ", error.error); // Enviar el toast de error
+        if (error.status === 0) {
+          const toast = {
+            id_toast: this.toastCounter--,
+            message: 'No hay conexión con el servidor',
+            duration: 5000,
+            type: 'danger',
+            status_code: 0,
+            userResponse: null
+          }
+
+          this.alertService.sendToast(toast);
+          // Si hay un error en el servicio, eliminar las imágenes subidas a Firebase Storage
+          this.deleteUploadedFiles(stringURL);
+          this.fileList = [];
+          this.stringURL = [];
+
+        } else {
+          this.alertService.sendToast(error.error); // Enviar el toast de error
+          // Si hay un error en el servicio, eliminar las imágenes subidas a Firebase Storage
+          this.deleteUploadedFiles(stringURL);
+          this.fileList = [];
+          this.stringURL = [];
+        }
       }
     );
   }
+
+  // Función para eliminar los archivos subidos a Firebase Storage en caso de error en el servicio
+  async deleteUploadedFiles(stringURL: string[]): Promise<void> {
+    try {
+      const deletionPromises: Promise<void>[] = [];
+      stringURL.forEach(url => {
+        const fileRef = ref(this._storage, url);
+        const promise = deleteObject(fileRef);
+        deletionPromises.push(promise);
+      });
+      await Promise.all(deletionPromises);
+      console.log("Archivos eliminados correctamente");
+    } catch (error) {
+      console.error("Error al eliminar archivos: ", error);
+    }
+  }
+
 }

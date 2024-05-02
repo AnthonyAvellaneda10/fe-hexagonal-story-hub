@@ -4,12 +4,12 @@
         class="w-full absolute top-0 left-0 z-0 h-60">
     <div class="w-full max-w-7xl mx-auto px-6 md:px-8">
         <div class="flex items-center justify-center relative z-10 mb-2.5">
-            <img src="assets/images/user-profile.png" alt="user-avatar-image"
+            <img [src]="userProfile.imagen_perfil" [alt]="userProfile.nombre_completo"
                 class="border-4 border-solid border-white rounded-full size-image">
         </div>
         <div class="flex flex-col sm:flex-row max-sm:gap-5 items-center justify-between mb-5">
             <ul class="flex items-center gap-5 flex-wrap">
-                <li> <a href="javascript:;" class="flex items-center gap-2 cursor-pointer group">
+                <li> <a routerLink="/" class="flex items-center gap-2 cursor-pointer group">
                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path
                                 d="M12.5 14.0902L7.5 14.0902M2.5 9.09545V14.0902C2.5 15.6976 2.5 16.5013 2.98816 17.0006C3.47631 17.5 4.26198 17.5 5.83333 17.5H14.1667C15.738 17.5 16.5237 17.5 17.0118 17.0006C17.5 16.5013 17.5 15.6976 17.5 14.0902V10.9203C17.5 9.1337 17.5 8.24039 17.1056 7.48651C16.7112 6.73262 15.9846 6.2371 14.5313 5.24606L11.849 3.41681C10.9528 2.8056 10.5046 2.5 10 2.5C9.49537 2.5 9.04725 2.80561 8.151 3.41681L3.98433 6.25832C3.25772 6.75384 2.89442 7.0016 2.69721 7.37854C2.5 7.75548 2.5 8.20214 2.5 9.09545Z"
@@ -18,7 +18,7 @@
                         <span class="font-medium text-base leading-7 text-gray-900">Home</span>
                     </a>
                 </li>
-                <li> <a href="javascript:;" class="flex items-center gap-2 cursor-pointer group">
+                <li> <a class="flex items-center gap-2 group">
                         <svg xmlns="http://www.w3.org/2000/svg" width="5" height="20" viewBox="0 0 5 20" fill="none">
                             <path d="M4.12567 1.13672L1 18.8633" stroke="#E5E7EB" stroke-width="1.6"
                                 stroke-linecap="round" />
@@ -26,7 +26,7 @@
                         <span class="font-medium text-base leading-7 text-gray-400">Cuenta</span>
                     </a>
                 </li>
-                <li><a href="javascript:;" class="flex items-center gap-2 cursor-pointer group">
+                <li><a class="flex items-center gap-2 group">
                         <svg xmlns="http://www.w3.org/2000/svg" width="5" height="20" viewBox="0 0 5 20" fill="none">
                             <path d="M4.12567 1.13672L1 18.8633" stroke="#E5E7EB" stroke-width="1.6"
                                 stroke-linecap="round" />
@@ -46,8 +46,9 @@
         </div>
         <h3 class="text-center font-manrope font-bold text-3xl leading-10 text-gray-900 mb-3">{{ userProfile.nombre_completo }}</h3>
         <p class="font-normal text-base leading-7 text-gray-500 text-center mb-8">@{{ userProfile.username }}</p>
-        <div class="flex items-center justify-center gap-5 flex-wrap">
-            <a href="javascript:;"
+        <div class="flex items-center justify-center gap-5 flex-wrap" *ngIf="userProfile.facebook || userProfile.instagram || userProfile.linkedin || userProfile.youtube || userProfile.telegram">
+
+            <a *ngIf="userProfile.linkedin" href="{{ userProfile.linkedin }}" target="_blank"
                 class="p-3 rounded-full border border-solid border-gray-300 group bg-gray-50 transition-all duration-500 hover:bg-linkedin hover:border-linkedin">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -58,9 +59,7 @@
                 </svg>
             </a>
 
-
-
-            <a href="javascript:;"
+            <a *ngIf="userProfile.facebook" href="{{ userProfile.facebook }}" target="_blank"
                 class="p-3 rounded-full border border-solid border-gray-300 bg-gray-50 group transition-all duration-500 hover:bg-facebook hover:border-facebook">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <g clip-path="url(#clip0_1115_52)">
@@ -78,7 +77,8 @@
                     </defs>
                 </svg>
             </a>
-            <a href="javascript:;"
+
+            <a *ngIf="userProfile.instagram" href="{{ userProfile.instagram }}" target="_blank"
                 class="p-3 rounded-full border border-solid border-gray-300 bg-gray-50 group transition-all duration-500 hover:bg-instagram hover:border-instagram">
                 <svg class="stroke-instagram transition-all duration-500 group-hover:stroke-white" width="20"
                     height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -87,7 +87,7 @@
                         stroke="" stroke-width="1.6" stroke-linecap="round" />
                 </svg>
             </a>
-            <a href="javascript:;"
+            <a *ngIf="userProfile.youtube" href="{{ userProfile.youtube }}" target="_blank"
                 class="p-3 rounded-full border border-solid border-gray-300 group bg-gray-50 transition-all duration-500 hover:bg-youtube hover:border-youtube">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path class="fill-youtube transition-all duration-500 group-hover:fill-white"
@@ -97,7 +97,7 @@
                         d="M8.12506 7.5V12.5L13.1251 10L8.12506 7.5Z" fill="white" />
                 </svg>
             </a>
-            <a href="javascript:;"
+            <a *ngIf="userProfile.telegram" href="{{ userProfile.telegram }}" target="_blank"
                 class="p-3 rounded-full border border-solid border-gray-300 group bg-gray-50 transition-all duration-500 hover:bg-telegram hover:border-telegram">
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle class="transition-all duration-500 group-hover:fill-white" cx="10.0001" cy="10" r="8.75"
@@ -132,12 +132,12 @@
             <!-- Title -->
             <div class="max-w-2xl mx-auto text-center mb-10 lg:mb-14">
                 <h2 class="text-2xl font-bold md:text-4xl md:leading-tight">Blogs</h2>
-                <p class="mt-1 text-gray-600"></p>
+                <p class="mt-1 text-gray-600" *ngIf="userProfile.blog.length === 0">{{ userProfile.nombre_completo }} aún no ha creado ningún blog 📝</p>
             </div>
             <!-- End Title -->
 
             <!-- Grid -->
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" *ngIf="userProfile.blog.length > 0">
                 <!-- Card -->
                 <a *ngFor="let blog of userProfile.blog" class="group flex flex-col h-full border border-gray-200 hover:border-transparent hover:shadow-lg transition-all duration-300 rounded-xl p-5"
                     routerLink="/blog/{{blog.slug}}">
@@ -168,7 +168,7 @@
             <!-- End Grid -->
 
             <!-- Card -->
-            <div class="mt-12 text-center">
+            <!-- <div class="mt-12 text-center" *ngIf="userProfile.blog.length > 0">
                 <a class="py-3 px-4 inline-flex items-center gap-x-1 text-sm font-medium rounded-full border border-gray-200 bg-white text-teal-600 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition-all duration-300"
                     href="#">
                     Leer más
@@ -178,11 +178,17 @@
                         <path d="m9 18 6-6-6-6" />
                     </svg>
                 </a>
-            </div>
+            </div> -->
             <!-- End Card -->
         </div>
         <!-- End Card Blog -->
     </div>
 </section>
+
+<!-- Loading page -->
+<app-loader *ngIf="showLoader"></app-loader>
+
+<!-- Error page -->
+<app-error-page *ngIf="showError"></app-error-page>
 
 <app-footer></app-footer>

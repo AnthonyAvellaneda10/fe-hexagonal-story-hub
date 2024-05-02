@@ -14,7 +14,9 @@ export class BlogComponent {
 
   slug !: string;
   detailBlog !: DetailBlogBySlug;
+  showLoader: boolean = false;
   showError: boolean = false;
+  loaderClasses: string = "relative flex justify-center items-center h-50";
 
   constructor(private blogService: BlogService, private router: Router, private route: ActivatedRoute, private alertService: AlertService, private title: Title) {
 
@@ -44,23 +46,37 @@ export class BlogComponent {
     document.body.classList.add('relative', 'min-h-screen', 'pb-60');
   }
 
+  private mostrarIndicadorDeCarga() {
+    this.showLoader = true;
+  }
+
+  private ocultarIndicadorDeCarga() {
+    this.showLoader = false;
+  }
+
   obtenerDetalleBlog() {
+    // Se muestra el loader
+    this.mostrarIndicadorDeCarga();
 
     this.blogService.obtenerDetalleDeBlogPorSlug(this.slug).subscribe(
       response => {
         this.detailBlog = response;
         this.title.setTitle(this.detailBlog.titulo + " | Story Hub");
+        // Se oculta el loader
+        this.ocultarIndicadorDeCarga();
       },
       error => {
         if (error.status === 0) {
           this.alertService.setMessageError("Servidor no encontrado");
           this.title.setTitle("Servidor no encontrado | Story Hub");
-          this.showError = true;
         } else {
           this.alertService.setMessageError(error.error.message);
           this.title.setTitle(error.error.message + " | Story Hub");
-          this.showError = true;
         }
+        // Se muestra el error
+        this.showError = true;
+        // Se oculta el loader
+        this.ocultarIndicadorDeCarga();
       }
     );
   }

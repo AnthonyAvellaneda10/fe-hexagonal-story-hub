@@ -159,18 +159,12 @@
                     <div class="">
                         <div>
                             <div class="flex gap-3">
-                                <a href="/category/design">
+                                <div *ngFor="let tag of blog.tags">
                                     <span
-                                        class="inline-block text-xs font-medium tracking-wider uppercase mt-5 text-blue-600">
-                                        Design
+                                        class="inline-block text-xs font-medium tracking-wider mt-5 bg-teal-100 hover:bg-teal-200 py-2 px-3 rounded-full text-gray-800 transition-all duration-300">
+                                        {{ tag.nombre }}
                                     </span>
-                                </a>
-                                <a href="/category/lifestyle">
-                                    <span
-                                        class="inline-block text-xs font-medium tracking-wider uppercase mt-5 text-purple-600">
-                                        Lifestyle
-                                    </span>
-                                </a>
+                                </div>
                             </div>
                             <h2 class="text-lg font-semibold leading-snug tracking-tight mt-2"><a
                                     routerLink="/blog/{{blog.slug}}"><span

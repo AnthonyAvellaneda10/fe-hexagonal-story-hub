@@ -5,8 +5,7 @@ import { UserComponent } from './user.component';
 const routes: Routes = [
   {
     path: '',
-    component: UserComponent,
-    title: 'Usuario | Story Hub'
+    component: UserComponent
   }
 ];
 

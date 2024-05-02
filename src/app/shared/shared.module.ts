@@ -9,6 +9,7 @@ import { SidebarUserComponent } from './components/sidebar-user/sidebar-user.com
 import { AlertComponent } from './components/alert/alert.component';
 import { ErrorPageComponent } from './components/error-page/error-page.component';
 import { LoaderComponent } from './components/loader/loader.component';
+import { ToastComponent } from './components/toast/toast.component';
 
 
 
@@ -22,6 +23,7 @@ import { LoaderComponent } from './components/loader/loader.component';
     NavbarComponent,
     SidebarUserComponent,
     SimilarBlogsComponent,
+    ToastComponent,
   ],
   imports: [
     CommonModule,
@@ -36,6 +38,7 @@ import { LoaderComponent } from './components/loader/loader.component';
     NavbarComponent,
     SidebarUserComponent,
     SimilarBlogsComponent,
+    ToastComponent,
   ]
 })
 export class SharedModule { }

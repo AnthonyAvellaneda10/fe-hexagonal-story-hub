@@ -23,10 +23,7 @@ export class BlogService {
   };
 
   obtenerBlogsDelUsuario(email: string): Observable<any> {
-    return this.http.get<any>(`${this.URL_API}api/blog/usuario/${email}`)
-      .pipe(
-        catchError(this.handleError)
-      );
+    return this.http.get<any>(`${this.URL_API}api/blog/usuario/${email}`);
   }
 
   obtenerTodosLosBlogs(): Observable<GetAllBlogs[]> {
@@ -53,8 +50,8 @@ export class BlogService {
   }
 
   // Servicio para agregar un nuevo blog del usuario
-  addBlog(blog: UserAddBlog): Observable<Alert> {
-    return this.http.post<Alert>(`${this.URL_API}api/blog/añadir-blog`, blog, this.httpOptions);
+  addBlog(blog: UserAddBlog): Observable<any> {
+    return this.http.post<any>(`${this.URL_API}api/blog/añadir-blog`, blog, this.httpOptions);
   }
 
   obtenerDetalleDeBlogPorSlug(slug: String): Observable<any> {
