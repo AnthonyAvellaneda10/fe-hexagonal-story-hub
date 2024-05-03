@@ -15,6 +15,7 @@ export class UserComponent {
   userProfile !: UserProfile;
   showLoader: boolean = false;
   showError: boolean = false;
+  public hasLoaded: boolean = false;
 
   username !: string;
 
@@ -79,6 +80,12 @@ export class UserComponent {
         this.ocultarIndicadorDeCarga();
       }
     );
+  }
+
+  onLoad() {
+    setTimeout(() => {
+      this.hasLoaded = true;
+    }, 650);
   }
 
 }
