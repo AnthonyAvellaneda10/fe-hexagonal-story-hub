@@ -9,7 +9,7 @@
     <div class="max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
         <!-- Card -->
         <div class="bg-white rounded-xl shadow p-4 sm:p-7 shadow-staff">
-            <form>
+            <form [formGroup]="formEditProfile" (ngSubmit)="saveProfile()">
                 <!-- Section -->
                 <div
                     class="grid sm:grid-cols-12 gap-2 sm:gap-4 py-8 first:pt-0 last:pb-0 border-t first:border-transparent border-gray-200">
@@ -35,17 +35,26 @@
                             La imagen debe pesar como máximo 2MB.
                         </p>
                         <div class="flex items-center gap-5 flex-wrap">
-                            <img *ngIf="imageURL === null || imageURL === '' || imageURL === undefined" class="inline-block size-16 rounded-full ring-2 ring-white"
-                                src="/assets/images/user-profile.png" alt="Image Description">
-                            <div *ngIf="imageURL"><img [src]="imageURL" alt="" class="inline-block size-16 rounded-full ring-2 ring-white animate__animated animate__fadeIn"></div>
+                            <!-- <img *ngIf="imageURL === null || imageURL === '' || imageURL === undefined"
+                                class="object-cover inline-block size-16 rounded-full ring-2 ring-white"
+                                src="/assets/images/user-profile.png" alt="Image Description"> -->
+                            <div *ngIf="imageURL">
+                                <img [src]="imageURL" (load)="onLoad()" [ngStyle]="{ display: hasLoaded ? '' : 'none' }"
+                                    class="object-cover inline-block size-16 rounded-full ring-2 ring-white animate__animated animate__fadeIn">
+                                <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
+                                    <img class="image-12-XX2 inline-block size-16 rounded-full ring-2 ring-white" *ngIf="!hasLoaded" src="assets/svg/loader.svg">
+                                </div>
+                            </div>
                             <div class="flex gap-2 flex-wrap">
                                 <div>
-                                    <input #fileInput type="file" id="file" accept="image/*" (change)="onImageSelect(fileInput)" class="hidden overflow-hidden">
+                                    <input #fileInput type="file" id="file" accept="image/*"
+                                        (change)="onImageSelect(fileInput)" class="hidden overflow-hidden">
                                     <button type="button" (click)="selectImage(fileInput)"
                                         class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition duration-300">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                            stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus size-4">
+                                            stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-plus size-4">
                                             <path d="M5 12h14" />
                                             <path d="M12 5v14" />
                                         </svg>
@@ -54,16 +63,38 @@
                                 </div>
 
                                 <div>
-                                    <button type="button" [disabled]="isProfilePhotoChanged" (click)="updatePhoto()"
+                                    <button type="button" [disabled]="isProfilePhotoChanged || uploadPhotoProgress"
+                                        (click)="updatePhoto()"
                                         class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none transition duration-300">
-                                        <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24"
-                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                            <polyline points="17 8 12 3 7 8" />
-                                            <line x1="12" x2="12" y1="3" y2="15" />
-                                        </svg>
-                                        Actualizar foto
+                                        <span *ngIf="!uploadPhotoProgress" class="flex items-center space-x-2">
+                                            <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg"
+                                                width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                                <polyline points="17 8 12 3 7 8" />
+                                                <line x1="12" x2="12" y1="3" y2="15" />
+                                            </svg>
+                                            <span>Actualizar foto</span>
+                                        </span>
+
+                                        <span *ngIf="uploadPhotoProgress" class="flex items-center space-x-2">
+                                            <span class="visually-hidden">Actualizando</span>
+                                            <span class="spinner-border spinner-border-sm" role="status"
+                                                aria-hidden="true">
+                                                <svg aria-hidden="true"
+                                                    class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
+                                                    viewBox="0 0 100 101" fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg">
+                                                    <path
+                                                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                                        fill="currentColor" />
+                                                    <path
+                                                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                                        fill="currentFill" />
+                                                </svg>
+                                            </span>
+                                        </span>
                                     </button>
                                 </div>
                             </div>
@@ -82,8 +113,26 @@
                     <!-- End Col -->
 
                     <div class="sm:col-span-9">
-                        <input id="af-submit-application-current-company" type="text"
+                        <input id="af-submit-application-current-company" type="text" formControlName="nombre_completo"
                             class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+
+                        <div class="mt-2 mb-2">
+                            <div class="invalid" *ngIf="nombre_completo.dirty && nombre_completo.hasError('required')">
+                                ¡El nombre es requerido 🧐!
+                            </div>
+                            <div class="invalid"
+                                *ngIf="nombre_completo.dirty && nombre_completo.hasError('invalidCharacters')">
+                                ¡El nombre contiene caracteres inválidos 😤!
+                            </div>
+                            <div class="valid"
+                                *ngIf="nombre_completo.valid && nombre_completo.dirty && !nombre_completo.hasError('invalidCharacters')">
+                                ¡El nombre es válido ✅!
+                            </div>
+                            <div class="invalid"
+                                *ngIf="nombre_completo.dirty && nombre_completo.getError('length') === 'short'">
+                                ¡El nombre es muy corto! Debe tener al menos 6 caracteres ❌!
+                            </div>
+                        </div>
                     </div>
                     <!-- End Col -->
 
@@ -98,8 +147,21 @@
                     <!-- End Col -->
 
                     <div class="sm:col-span-9">
-                        <input id="af-submit-application-current-company" type="text"
+                        <input id="af-submit-application-current-company" type="text" formControlName="username"
                             class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+
+                        <div class="mt-2 mb-2">
+                            <div class="invalid" *ngIf="username.dirty && username.hasError('required')">
+                                ¡El nombre de usuario es requerido 😤!
+                            </div>
+                            <div class="invalid" *ngIf="username.dirty && username.hasError('invalidCharacters')">
+                                ¡El nombre de usuario solo puede contener letras minúsculas, números y tildes ❌!
+                            </div>
+                            <div class="valid"
+                                *ngIf="username.valid && username.dirty && !username.hasError('invalidCharacters')">
+                                ¡El nombre de usuario es válido ✅!
+                            </div>
+                        </div>
                     </div>
                     <!-- End Col -->
 
@@ -112,7 +174,7 @@
                     <!-- End Col -->
 
                     <div class="sm:col-span-9">
-                        <input id="af-submit-application-email" type="email"
+                        <input id="af-submit-application-email" type="email" formControlName="email"
                             class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
                     </div>
                     <!-- End Col -->
@@ -128,10 +190,12 @@
                     <!-- End Col -->
 
                     <div class="sm:col-span-9">
-                        <textarea id="af-submit-application-bio"
+                        <textarea id="af-submit-application-bio" formControlName="descripcion" (input)="onInput($event)"
                             class="resize-none py-2 px-3 block w-full border border-gray-200 rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-non focus:outline-none focus:ring-1 transition duration-300e"
                             rows="6"
                             placeholder="Añade una breve descripción sobre ti o cualquier otra cosa que quieras compartir."></textarea>
+                        <p class="mt-3 text-sm leading-6 flex justify-end text-gray-500">{{ remainingCharactersText }}
+                        </p>
                     </div>
                     <!-- End Col -->
 
@@ -158,45 +222,144 @@
                     <!-- End Col -->
 
                     <div class="sm:col-span-9">
-                        <input id="af-submit-application-linkedin-url" type="text"
+                        <input id="af-submit-application-linkedin-url" type="text" formControlName="linkedin"
                             class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+
+                        <div class="mt-2 mb-2">
+
+                            <div class="invalid" *ngIf="linkedin.dirty && linkedin.hasError('invalidUrl')">
+                                ¡Por favor, ingrese una URL de LinkedIn válida ❌!
+                            </div>
+                            <div class="valid"
+                                *ngIf="linkedin.valid && linkedin.dirty && !linkedin.hasError('invalidUrl') && linkedin.hasError('required')">
+                                ¡URL de LinkedIn válido ✅!
+                            </div>
+                        </div>
                     </div>
                     <!-- End Col -->
 
                     <div class="sm:col-span-3">
                         <label for="af-submit-application-twitter-url"
                             class="inline-block text-sm font-medium text-gray-500 mt-2.5">
-                            Twitter URL
+                            Telegram URL
                         </label>
                     </div>
                     <!-- End Col -->
 
                     <div class="sm:col-span-9">
-                        <input id="af-submit-application-twitter-url" type="text"
+                        <input id="af-submit-application-twitter-url" type="text" formControlName="telegram"
                             class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+
+                        <div class="mt-2 mb-2">
+
+                            <div class="invalid" *ngIf="telegram.dirty && telegram.hasError('invalidUrl')">
+                                ¡Por favor, ingrese una URL de Telegram válida ❌!
+                            </div>
+                            <div class="valid"
+                                *ngIf="telegram.valid && telegram.dirty && !telegram.hasError('invalidUrl') && telegram.hasError('required')">
+                                ¡URL de Telegram válido ✅!
+                            </div>
+                        </div>
                     </div>
                     <!-- End Col -->
 
                     <div class="sm:col-span-3">
                         <label for="af-submit-application-github-url"
                             class="inline-block text-sm font-medium text-gray-500 mt-2.5">
-                            Github URL
+                            Youtube URL
                         </label>
                     </div>
                     <!-- End Col -->
 
                     <div class="sm:col-span-9">
-                        <input id="af-submit-application-github-url" type="text"
+                        <input id="af-submit-application-github-url" type="text" formControlName="youtube"
                             class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+
+                        <div class="mt-2 mb-2">
+
+                            <div class="invalid" *ngIf="youtube.dirty && youtube.hasError('invalidUrl')">
+                                ¡Por favor, ingrese una URL de Youtube válida ❌!
+                            </div>
+                            <div class="valid"
+                                *ngIf="youtube.valid && youtube.dirty && !youtube.hasError('invalidUrl') && youtube.hasError('required')">
+                                ¡URL de Youtube válido ✅!
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <label for="af-submit-application-github-url"
+                            class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            Instagram URL
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-github-url" type="text" formControlName="instagram"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+
+                        <div class="mt-2 mb-2">
+
+                            <div class="invalid" *ngIf="instagram.dirty && instagram.hasError('invalidUrl')">
+                                ¡Por favor, ingrese una URL de Instagram válida ❌!
+                            </div>
+                            <div class="valid"
+                                *ngIf="instagram.valid && instagram.dirty && !instagram.hasError('invalidUrl') && instagram.hasError('required')">
+                                ¡URL de Instagram válido ✅!
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-3">
+                        <label for="af-submit-application-github-url"
+                            class="inline-block text-sm font-medium text-gray-500 mt-2.5">
+                            Facebook URL
+                        </label>
+                    </div>
+                    <!-- End Col -->
+
+                    <div class="sm:col-span-9">
+                        <input id="af-submit-application-github-url" type="text" formControlName="facebook"
+                            class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300">
+
+                        <div class="mt-2 mb-2">
+
+                            <div class="invalid" *ngIf="facebook.dirty && facebook.hasError('invalidUrl')">
+                                ¡Por favor, ingrese una URL de Facebook válida ❌!
+                            </div>
+                            <div class="valid"
+                                *ngIf="facebook.valid && facebook.dirty && !facebook.hasError('invalidUrl') && facebook.hasError('required')">
+                                ¡URL de Facebook válido ✅!
+                            </div>
+                        </div>
                     </div>
                     <!-- End Col -->
                 </div>
                 <!-- End Section -->
 
                 <div class="flex justify-end">
-                    <button type="button"
-                        class="w-auto py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none transition duration-300">
-                        Actualizar
+                    <button type="submit"
+                        class="w-auto py-3 px-4 inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none transition duration-300"
+                        [disabled]="!formEditProfile.valid || uploadProfileProgress">
+                        <span *ngIf="!uploadProfileProgress">Guardar</span>
+
+                        <span *ngIf="uploadProfileProgress" class="flex items-center space-x-2">
+                            <span class="visually-hidden">Guardando</span>
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true">
+                                <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
+                                    viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                        fill="currentColor" />
+                                    <path
+                                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                        fill="currentFill" />
+                                </svg>
+                            </span>
+                        </span>
                     </button>
                 </div>
             </form>
@@ -207,4 +370,7 @@
 
     <!-- Alert -->
     <app-alert *ngIf="showAlert"></app-alert>
+
+    <!-- TOAST NOTIFICATION -->
+    <app-toast></app-toast>
 </div>

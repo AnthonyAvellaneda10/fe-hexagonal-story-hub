@@ -1,0 +1,11 @@
+export interface UploadProfileUser {
+    email:           string;
+    nombre_completo: string;
+    username:        string;
+    descripcion:     string | null;
+    linkedin:        string | null;
+    telegram:        string | null;
+    instagram:       string | null;
+    facebook:        string | null;
+    youtube:         string | null;
+}

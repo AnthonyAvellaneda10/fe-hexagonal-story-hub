@@ -20,9 +20,11 @@
                 <div class="hs-dropdown relative inline-flex [--placement:bottom-right]" [class.show]="openShow">
                     <button id="hs-dropdown-with-header" type="button" (click)="toggleMenu()"
                         class="w-[2.375rem] h-[2.375rem] inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-gray-800 hover:bg-gray-100 disabled:opacity-50 disabled:pointer-events-none">
-                        <img class="inline-block size-[38px] rounded-full ring-2 ring-white"
-                            src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-4.0.3&amp;ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&amp;auto=format&amp;fit=facearea&amp;facepad=2&amp;w=320&amp;h=320&amp;q=80"
-                            alt="Image Description">
+                        <img class="object-cover inline-block size-[38px] rounded-full ring-2 ring-white"
+                            [src]="profileImageUrl" (load)="onLoad()" [ngStyle]="{ display: hasLoaded ? '' : 'none' }">
+                        <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
+                            <img class="image-12-XX2 inline-block size-[38px] rounded-full ring-2 ring-white" *ngIf="!hasLoaded" src="assets/svg/loader.svg">
+                        </div>
                     </button>
 
                     <div class="hs-dropdown-menu transition-[opacity,margin] duration hs-dropdown-open:opacity-100 min-w-60 bg-white shadow-md rounded-lg p-2"

@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener } from '@angular/core';
+import { UserProfileService } from 'src/app/core/service/user-profile.service';
 
 @Component({
   selector: 'app-header-user',
@@ -9,6 +10,10 @@ export class HeaderUserComponent {
   openShow: boolean = false;
   openDropDown: boolean = false;
   closeDropDown: boolean = true;
+  profileImageUrl: string = '';
+  public hasLoaded: boolean = false;
+  
+  constructor( private userProfileService: UserProfileService ) { }
 
   toggleMenu() {
     this.openShow = !this.openShow;
@@ -32,6 +37,18 @@ export class HeaderUserComponent {
     this.openShow = false;
     this.openDropDown = false;
     this.closeDropDown = true;
+  }
+
+  ngOnInit(): void {
+    this.userProfileService.currentProfileImage.subscribe(imageUrl => {
+      this.profileImageUrl = imageUrl;
+    });
+  }
+
+  onLoad() {
+    setTimeout(() => {
+      this.hasLoaded = true;
+    }, 650);
   }
 
 }
