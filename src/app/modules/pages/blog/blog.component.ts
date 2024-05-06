@@ -3,7 +3,9 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DetailBlogBySlug } from 'src/app/core/models/blog-detail-by-slug.model';
 import { AlertService } from 'src/app/core/service/alert.service';
+import { AuthService } from 'src/app/core/service/auth.service';
 import { BlogService } from 'src/app/core/service/blog.service';
+import { BodyClassService } from 'src/app/core/service/body-class.service';
 
 @Component({
   selector: 'app-blog',
@@ -18,7 +20,23 @@ export class BlogComponent {
   showError: boolean = false;
   loaderClasses: string = "relative flex justify-center items-center h-50";
 
-  constructor(private blogService: BlogService, private router: Router, private route: ActivatedRoute, private alertService: AlertService, private title: Title) {
+  isOpenModal: boolean = false;
+
+  facebookShareLink!: string;
+  twitterShareLink!: string;
+  linkedinShareLink!: string;
+
+  message!: string;
+  isShowMessage: boolean = false;
+
+  constructor(
+    private blogService: BlogService,
+    private router: Router,
+    private route: ActivatedRoute,
+    private alertService: AlertService,
+    private title: Title,
+    private authService: AuthService,
+    private bodyClassService: BodyClassService) {
 
     this.route.params.subscribe(params => {
       const idFromParams = params['slug']; // Obtiene el parámetro como cadena
@@ -43,7 +61,9 @@ export class BlogComponent {
 
   ngOnInit(): void {
     // Agregar clases de Tailwind CSS al body
-    document.body.classList.add('relative', 'min-h-screen', 'pb-60');
+    this.bodyClassService.addClass('relative');
+    this.bodyClassService.addClass('min-h-screen');
+    this.bodyClassService.addClass('pb-60');
   }
 
   private mostrarIndicadorDeCarga() {
@@ -61,6 +81,9 @@ export class BlogComponent {
     this.blogService.obtenerDetalleDeBlogPorSlug(this.slug).subscribe(
       response => {
         this.detailBlog = response;
+        this.facebookShareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${`Lee` + ' ' + encodeURIComponent(this.detailBlog.titulo)}`;
+        this.twitterShareLink = `https://twitter.com/intent/tweet?text=${`Lee` + ' ' + encodeURIComponent(`${this.detailBlog.titulo} ${window.location.href}`)}`;
+        this.linkedinShareLink = `https://www.linkedin.com/shareArticle?url=${encodeURIComponent(window.location.href)}&title=${`Lee` + ' ' + encodeURIComponent(this.detailBlog.titulo)}`;
         this.title.setTitle(this.detailBlog.titulo + " | Story Hub");
         // Se oculta el loader
         this.ocultarIndicadorDeCarga();
@@ -81,5 +104,51 @@ export class BlogComponent {
     );
   }
 
+  darLike(blogId: number): void {
 
+    this.authService.userDetails$.subscribe(userDetails => {
+      if (userDetails) {
+        console.log("Likeado el blog con ID:", blogId);
+      } else {
+        // Manejar el caso en el que userDetails es null
+        // console.error("userDetails es null");
+        this.router.navigate(['/login']);
+      }
+    });
+  }
+
+  openModal() {
+    this.isOpenModal = true;
+    this.bodyClassService.addClass('overflow-hidden');
+  }
+
+  closeModal() {
+    this.isOpenModal = false;
+    this.bodyClassService.removeClass('overflow-hidden');
+  }
+
+  copiarLink() {
+    // Obtener la URL actual
+    const currentUrl = window.location.href;
+
+    // Copiar la URL al portapapeles
+    navigator.clipboard.writeText(currentUrl)
+      .then(() => {
+        this.message = 'URL copiada al portapapeles ✅';
+        this.isShowMessage = true;
+
+        setTimeout(() => {
+          this.isShowMessage = false;
+        }, 2000)
+
+      })
+      .catch(err => {
+        this.message = 'Error al copiar la URL al portapapeles ❌';
+        this.isShowMessage = true;
+
+        setTimeout(() => {
+          this.isShowMessage = false;
+        }, 2000)
+      });
+  }
 }

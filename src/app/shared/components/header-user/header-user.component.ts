@@ -1,4 +1,7 @@
 import { Component, ElementRef, HostListener } from '@angular/core';
+import { Router } from '@angular/router';
+import { ProfilePicture } from 'src/app/core/models/profile-picture.model';
+import { AuthService } from 'src/app/core/service/auth.service';
 import { UserProfileService } from 'src/app/core/service/user-profile.service';
 
 @Component({
@@ -12,8 +15,11 @@ export class HeaderUserComponent {
   closeDropDown: boolean = true;
   profileImageUrl: string = '';
   public hasLoaded: boolean = false;
+
+  userDetails !: any;
+  emailUser !: string;
   
-  constructor( private userProfileService: UserProfileService ) { }
+  constructor( private userProfileService: UserProfileService, private router: Router, private authService: AuthService ) { }
 
   toggleMenu() {
     this.openShow = !this.openShow;
@@ -40,15 +46,52 @@ export class HeaderUserComponent {
   }
 
   ngOnInit(): void {
-    this.userProfileService.currentProfileImage.subscribe(imageUrl => {
-      this.profileImageUrl = imageUrl;
-    });
+    // Obtener la ruta actual
+    const currentUrl = this.router.url;
+
+    // Comprobar si la ruta actual coincide con la ruta '.../settings/edit-profile'
+    if (currentUrl.includes('/settings/edit-profile')) {
+      // Si coincide, utilizar el servicio UserProfileService
+
+      this.userProfileService.currentProfileInfo.subscribe(info => {
+        this.profileImageUrl = info.imageUrl;
+        this.emailUser = info.email;
+      });
+    } else {
+      // Si no coincide, utilizar el servicio AuthService
+      this.authService.userDetails$.subscribe(userDetails => {
+        if (userDetails) {
+          this.userDetails = userDetails;
+          this.getProfilePicture(this.userDetails.email);
+        } else {
+          console.log("Usuario no encontrado");
+        }
+      });
+    }
+  }
+
+  getProfilePicture(email: string) {
+    this.authService.obtenerFotoDePerfil(email).subscribe(
+      (response: ProfilePicture) => {
+        this.profileImageUrl = response.imagen_perfil;
+      },
+      (error) => {
+        console.log(error);
+      }
+    )
   }
 
   onLoad() {
     setTimeout(() => {
       this.hasLoaded = true;
     }, 650);
+  }
+
+  logout() {
+    localStorage.clear();
+    setTimeout(() => {
+      window.location.reload();
+    }, 500);
   }
 
 }

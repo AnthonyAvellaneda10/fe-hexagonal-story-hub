@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Register } from 'src/app/core/models/register.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
+import { BodyClassService } from 'src/app/core/service/body-class.service';
 
 @Component({
   selector: 'app-register',
@@ -18,7 +19,16 @@ export class RegisterComponent {
   toastCounter: number = 0;
   registerInProgress: boolean = false;
 
-  constructor( private formBuilder: FormBuilder, private authService: AuthService, private router: Router, private alertService: AlertService ) {
+  constructor( 
+    private bodyClassService: BodyClassService, 
+    private formBuilder: FormBuilder, 
+    private authService: AuthService, 
+    private router: Router, 
+    private alertService: AlertService ) {  }
+
+  ngOnInit(): void {
+    this.bodyClassService.addClass('relative');
+    this.bodyClassService.addClass('min-h-screen');
   }
 
   formRegister = this.formBuilder.group({

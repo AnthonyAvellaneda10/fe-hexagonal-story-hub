@@ -1,6 +1,10 @@
 import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
+import { UpdatePasswordUser } from 'src/app/core/models/update-password-user.model';
+import { AlertService } from 'src/app/core/service/alert.service';
+import { AuthService } from 'src/app/core/service/auth.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
+import { UserProfileService } from 'src/app/core/service/user-profile.service';
 
 @Component({
   selector: 'app-change-password',
@@ -13,10 +17,29 @@ export class ChangePasswordComponent {
   eyeIcon : boolean = false;
   eyeIconNew : boolean = false;
 
-  constructor( private menuStateService: MenuStateService, private formBuilder: FormBuilder ) {}
+  updateProgress: boolean = false;
+
+  email !: string;
+
+  constructor( 
+    private menuStateService: MenuStateService, 
+    private formBuilder: FormBuilder, 
+    private userProfileService: UserProfileService, 
+    private alertService: AlertService,
+    private authService: AuthService ) {}
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('projects-accordion'); // Ajusta esto según el ID del menú activo
+
+    this.authService.userDetails$.subscribe(userDetails => {
+      if (userDetails) {
+        this.email = userDetails.email;
+      } else {
+        // Manejar el caso en el que userDetails es null
+        // console.error("userDetails es null");
+        console.log("Usuario no encontrado")
+      }
+    });
   }
 
   formResetPassword = this.formBuilder.group({
@@ -56,7 +79,38 @@ export class ChangePasswordComponent {
   }
 
   resetPassword() {
-    console.log('Cambiando la contraseña...');
+    const currentPassword = this.formResetPassword.value.currentPassword || '';
+    const newPassword = this.formResetPassword.value.newPassword || '';
+
+    
+    const updatePasswordUser: UpdatePasswordUser = {
+      email: this.email,
+      current_password : currentPassword,
+      new_password: newPassword
+    };
+    
+    this.updateProgress = true;
+
+    this.userProfileService.actualizarPassword(updatePasswordUser).subscribe(
+      (response) => {
+        
+        this.alertService.sendToast(response);
+
+        setTimeout(() => {
+          this.updateProgress = false;
+        }, response.duration);
+
+        // Reestablecer el formulario
+        this.formResetPassword.reset();
+      },
+      (error) => {
+        this.alertService.sendToast(error.error);
+
+        setTimeout(() => {
+          this.updateProgress = false;
+        }, error.error.duration);
+      }
+    )
   }
 
   resetForm() {

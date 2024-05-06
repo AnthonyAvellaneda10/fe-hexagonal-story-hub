@@ -11,4 +11,5 @@ export interface UserResponse {
     id_usuario:    number | null;
     email:         string | null;
     imagen_perfil: string | null;
+    username:      string | null;
 }

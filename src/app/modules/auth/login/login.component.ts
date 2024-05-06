@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Login } from 'src/app/core/models/login.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
+import { BodyClassService } from 'src/app/core/service/body-class.service';
 
 @Component({
   selector: 'app-login',
@@ -17,10 +18,13 @@ export class LoginComponent {
   toastCounter: number = 0;
   loginInProgress: boolean = false;
 
-  constructor( private alertService: AlertService, private formBuilder: FormBuilder, private authService: AuthService, private router: Router ) {
+  constructor( private alertService: AlertService, private formBuilder: FormBuilder, private authService: AuthService, private router: Router, private bodyClassService: BodyClassService) {
   }
 
-
+  ngOnInit(): void {
+    this.bodyClassService.addClass('relative');
+    this.bodyClassService.addClass('min-h-screen');
+  }
 
   formLogin = this.formBuilder.group({
     'email': ['', [Validators.required, Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'), this.emailValidator]],
@@ -87,6 +91,14 @@ export class LoginComponent {
       (response) => {
 
         this.alertService.sendToast(response);
+
+        const userDetails = {
+          id_usuario: response.userResponse?.id_usuario,
+          email: response.userResponse?.email,
+          username: response.userResponse?.username,
+        }
+
+        this.authService.setUserDetails(userDetails);
 
         setTimeout(() => {
           this.loginInProgress = false;

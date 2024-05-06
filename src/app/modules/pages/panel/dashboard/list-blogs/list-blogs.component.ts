@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Alert } from 'src/app/core/models/alert.model';
 import { ListBlogUser } from 'src/app/core/models/listBlog.model';
+import { AuthService } from 'src/app/core/service/auth.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 
@@ -16,12 +17,21 @@ export class ListBlogsComponent {
   alerta: Alert | null = null;
   errors!: string;
 
-  constructor(private menuStateService: MenuStateService, private blogService: BlogService) { }
+  constructor(private menuStateService: MenuStateService, private blogService: BlogService, private authService: AuthService) { }
 
   ngOnInit(): void {
     this.menuStateService.setActiveMenuItem('account-accordion'); // Ajusta esto según el ID del menú activo
 
-    this.obtenerBlogsDelUsuario('grettel.avellaneda.p68@gmail.com');
+    this.authService.userDetails$.subscribe(userDetails => {
+      if (userDetails) {
+        this.obtenerBlogsDelUsuario(userDetails.email);
+      } else {
+        // Manejar el caso en el que userDetails es null
+        // console.error("userDetails es null");
+        console.log("Usuario no encontrado")
+      }
+    });
+
   }
 
   obtenerBlogsDelUsuario(email: string): void {
