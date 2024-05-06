@@ -1,4 +1,7 @@
 import { Component, HostListener } from '@angular/core';
+import { Router } from '@angular/router';
+import { ProfilePicture } from 'src/app/core/models/profile-picture.model';
+import { AuthService } from 'src/app/core/service/auth.service';
 
 @Component({
   selector: 'app-navbar',
@@ -13,9 +16,45 @@ export class NavbarComponent {
   openShow: boolean = false;
   openDropDown: boolean = false;
   closeDropDown: boolean = true;
+  userDetails !: any;
+
+  profilePicture !: string;
+  public hasLoaded: boolean = false;
+
+  constructor(private authService: AuthService, private router: Router) { }
+
+  ngOnInit(): void {
+    this.authService.userDetails$.subscribe(userDetails => {
+      if (userDetails) {
+        this.userDetails = userDetails;
+        this.getProfilePicture(this.userDetails.email);
+      } else {
+        // Manejar el caso en el que userDetails es null
+        // console.error("userDetails es null");
+        console.log("Usuario no encontrado")
+      }
+    });
+  }
+
+
+  getProfilePicture(email: string) {
+    this.authService.obtenerFotoDePerfil(email).subscribe(
+      (response: ProfilePicture) => {
+        this.profilePicture = response.imagen_perfil;
+      },
+      (error) => {
+        console.log(error);
+      }
+    )
+  }
+
+  onLoad() {
+    setTimeout(() => {
+      this.hasLoaded = true;
+    }, 650);
+  }
 
   toggleCollapse(): void {
-    console.log("Hizo click")
     this.isCollapsed = !this.isCollapsed;
     this.collapseHeight = 'auto';
   }
@@ -44,4 +83,10 @@ export class NavbarComponent {
     this.closeDropDown = true;
   }
 
+  logout() {
+    localStorage.clear();
+    setTimeout(() => {
+      window.location.reload();
+    }, 1000);
+  }
 }

@@ -3,6 +3,7 @@ import { Storage, deleteObject, getDownloadURL, ref, uploadBytes, uploadBytesRes
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { UserAddBlog } from 'src/app/core/models/user-add-blog.model';
 import { AlertService } from 'src/app/core/service/alert.service';
+import { AuthService } from 'src/app/core/service/auth.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 
@@ -46,15 +47,34 @@ export class EditorComponent {
   // Declara una variable para el contador de toasts
   toastCounter: number = 0;
 
+  emailUser !: string;
+  idUser !: string;
+  usernameUser !: string;
+
+  counter: number = 1; // Declaración de la variable counter
+
   constructor(
     private menuStateService: MenuStateService,
     private alertService: AlertService,
     private formBuilder: FormBuilder,
-    private blogService: BlogService
+    private blogService: BlogService,
+    private authService: AuthService
   ) { }
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('account-accordion'); // Ajusta esto según el ID del menú activo
+
+    this.authService.userDetails$.subscribe(userDetails => {
+      if (userDetails) {
+        this.emailUser = userDetails.email;
+        this.idUser = userDetails.id_usuario;
+        this.usernameUser = userDetails.username;
+      } else {
+        // Manejar el caso en el que userDetails es null
+        // console.error("userDetails es null");
+        console.log("Usuario no encontrado")
+      }
+    });
   }
 
   // Lógica para agregar tags
@@ -87,7 +107,6 @@ export class EditorComponent {
 
   onFileSelected(event: any) {
 
-    console.log("Entró a onFileSelected", event);
     const archivoSeleccionado: File = event.target.files[0];
     // Reiniciar el valor del input de archivo
     event.target.value = null;
@@ -153,7 +172,6 @@ export class EditorComponent {
       if (allowedTypes.includes(image.type)) {
         if (image.size <= 2000000) {
           this.fileSelectedBanner = image;
-          console.log("Mostrar en consola archivoSeleccionado 1: ", this.fileSelectedBanner);
           // Resto del código para cargar la imagen y configurar Cropper
           const reader = new FileReader();
           reader.readAsDataURL(image);
@@ -161,12 +179,10 @@ export class EditorComponent {
             this.imageURLBanner = reader.result as string;
           }
         } else {
-          console.log("Tamaño de imagen mayor a 2MB");
           this.showAlert = true;
           this.alertService.setMessage('Tamaño de imagen mayor a 2MB');
         }
       } else {
-        console.log("Tipo de archivo no válido");
         this.showAlert = true;
         this.alertService.setMessage('Solo se permiten archivos PNG, JPG, WebP y AVIF');
       }
@@ -204,11 +220,11 @@ export class EditorComponent {
 
   // Lógica para publicar el blog
   // Función para subir archivos y obtener las URL
-  async uploadFilesAndGetURLs(fileList: File[], path: string): Promise<string[]> {
+  async uploadFilesAndGetURLs(fileList: File[], path: string, pathTitle: string): Promise<string[]> {
     const uploadPromises: Promise<string>[] = [];
 
     fileList.forEach(file => {
-      const filePath = `archivos/user/blog/${path}/${file.name}`;
+      const filePath = `archivos/user/${path}/blogs/${pathTitle}/${file.name}`;
       const fileRef = ref(this._storage, filePath);
       const uploadFile = uploadBytesResumable(fileRef, file);
       const promise = new Promise<string>((resolve, reject) => {
@@ -247,10 +263,11 @@ export class EditorComponent {
       const fileImage = this.fileSelected;
       this.fileList.push(filePathBanner);
       this.fileList.push(fileImage);
-      const blogTitle = this.formAddBlog.value.blogTitle || '';
+      const username = this.usernameUser;
+      const blogTitle = (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + (this.counter++);
 
       // Subir archivos solo si no hay errores al publicar el blog
-      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
+      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, username, blogTitle);
 
       // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
       this.getFormData(true, stringURL);
@@ -274,10 +291,11 @@ export class EditorComponent {
       const fileImage = this.fileSelected;
       this.fileList.push(filePathBanner);
       this.fileList.push(fileImage);
-      const blogTitle = this.formAddBlog.value.blogTitle || '';
+      const username = this.usernameUser;
+      const blogTitle = (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + (this.counter++);
 
       // Subir archivos solo si no hay errores al guardar el borrador
-      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, blogTitle);
+      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, username, blogTitle);
 
       // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
       this.getFormData(false, stringURL);
@@ -313,7 +331,7 @@ export class EditorComponent {
       contenido_blog: contenidoDelBlog,
       publicado: isPublish,
       userIDResponse: {
-        id_usuario: 1
+        id_usuario: parseInt(this.idUser, 10)
       },
       tags: this.tags
     };

@@ -23,26 +23,40 @@
                                 <span class="text-base">Escribir</span>
                             </a>
 
-                            <a routerLink="/login"
-                                class="rounded-md bg-teal-600 hover:bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow transition-all duration-300">
-                                Login
-                            </a>
-
-                            <div class="hidden sm:flex">
-                                <a routerLink="/register"
-                                    class="rounded-md bg-gray-100 hover:bg-gray-200 px-5 py-2.5 text-sm font-medium text-teal-600 transition-all duration-300">
-                                    Registro
+                            <ng-container *ngIf="!userDetails">
+                                <a routerLink="/login"
+                                    class="rounded-md bg-teal-600 hover:bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow transition-all duration-300">
+                                    Login
                                 </a>
-                            </div>
+                                <div class="hidden sm:flex">
+                                    <a routerLink="/register"
+                                        class="rounded-md bg-gray-100 hover:bg-gray-200 px-5 py-2.5 text-sm font-medium text-teal-600 transition-all duration-300">
+                                        Registro
+                                    </a>
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="userDetails">
+                                <div class="hidden sm:flex">
+                                    <button (click)="logout()"
+                                    class="rounded-md bg-gray-100 hover:bg-gray-200 px-5 py-2.5 text-sm font-medium text-teal-600 transition duration-300">
+                                        Cerrar sesión
+                                    </button>
+                                </div>
+                            </ng-container>
                         </div>
 
                         <div class="hs-dropdown relative inline-flex [--placement:bottom-right]" [class.show]="openShow"
-                            *ngIf="user">
+                            *ngIf="userDetails">
                             <button id="hs-dropdown-with-header" type="button" (click)="toggleMenu()"
                                 class="w-[2.375rem] h-[2.375rem] inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-gray-800 hover:bg-gray-100 disabled:opacity-50 disabled:pointer-events-none">
                                 <img class="object-cover inline-block size-[38px] rounded-full ring-2 ring-white"
-                                    src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-4.0.3&amp;ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&amp;auto=format&amp;fit=facearea&amp;facepad=2&amp;w=320&amp;h=320&amp;q=80"
-                                    alt="Image Description">
+                                    [src]="profilePicture" (load)="onLoad()"
+                                    [ngStyle]="{ display: hasLoaded ? '' : 'none' }" alt="Image Description">
+                                <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
+                                    <img class="image-12-XX2 inline-block size-[38px] rounded-full ring-2 ring-white"
+                                        *ngIf="!hasLoaded" src="assets/svg/loader.svg">
+                                </div>
                             </button>
 
                             <div class="hs-dropdown-menu transition-[opacity,margin] duration hs-dropdown-open:opacity-100 min-w-60 bg-white shadow-md rounded-lg p-2"
@@ -50,7 +64,7 @@
                                 aria-labelledby="hs-dropdown-with-header">
                                 <div class="py-3 px-5 -m-2 bg-gray-100 rounded-t-lg">
                                     <p class="text-sm text-gray-500">Registrado como</p>
-                                    <p class="text-sm font-medium text-gray-800">james@site.com</p>
+                                    <p class="text-sm font-medium text-gray-800">{{userDetails.email}}</p>
                                 </div>
                                 <div class="mt-2 py-2 first:pt-0 last:pb-0">
                                     <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 transition-all duration-300"
@@ -90,7 +104,7 @@
                                         </svg>
                                         Ajustes
                                     </a>
-                                    <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-red-500 hover:bg-gray-100 focus:ring-2 focus:ring-red-500 transition-all duration-300"
+                                    <!-- <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-red-500 hover:bg-gray-100 focus:ring-2 focus:ring-red-500 transition-all duration-300"
                                         routerLink="/settings/change-password">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -101,7 +115,7 @@
                                             <line x1="21" x2="9" y1="12" y2="12" />
                                         </svg>
                                         Cerrar sesión
-                                    </a>
+                                    </a> -->
                                 </div>
                             </div>
                         </div>
@@ -145,11 +159,17 @@
                         <span class="text-xl mr-1"><i class="uil uil-file-edit-alt"></i></span>
                         <span>Escribir</span>
                     </a>
-                    <a routerLink="/register"
+                    <a routerLink="/register" *ngIf="!userDetails"
                         class="flex font-medium transition duration-300 p-2 rounded-lg items-center gap-2 write">
                         <span class="text-xl mr-1"><i class="uil uil-user-plus"></i></span>
                         <span>Registro</span>
                     </a>
+
+                    <button *ngIf="userDetails" (click)="logout()"
+                        class="flex font-medium transition duration-300 p-2 rounded-lg items-center gap-2 write">
+                        <span class="text-xl mr-1"><i class="uil uil-signout"></i></span>
+                        <span>Cerrar sesión</span>
+                    </button>
                 </div>
             </div>
         </nav>

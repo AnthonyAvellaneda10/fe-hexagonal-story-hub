@@ -5,6 +5,7 @@ import { GetProfileByEmail } from 'src/app/core/models/detail-profile-by-email.m
 import { UploadPhotoUser } from 'src/app/core/models/upload-photo-user.model';
 import { UploadProfileUser } from 'src/app/core/models/upload-profile-user.model';
 import { AlertService } from 'src/app/core/service/alert.service';
+import { AuthService } from 'src/app/core/service/auth.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 import { UserProfileService } from 'src/app/core/service/user-profile.service';
 
@@ -33,11 +34,15 @@ export class EditProfileComponent {
 
   public hasLoaded: boolean = false;
 
+  emailUser !: string;
+  usernameUser !: string;
+
   constructor(
     private menuStateService: MenuStateService,
     private alertService: AlertService,
     private formBuilder: FormBuilder,
-    private userProfileService: UserProfileService) { }
+    private userProfileService: UserProfileService,
+    private authService: AuthService ) { }
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('projects-accordion'); // Ajusta esto según el ID del menú activo.
@@ -54,6 +59,17 @@ export class EditProfileComponent {
       'facebook': ['', [this.facebookValidator]],
     });
 
+    this.authService.userDetails$.subscribe(userDetails => {
+      if (userDetails) {
+        this.emailUser = userDetails.email;
+        this.usernameUser = userDetails.username;
+      } else {
+        // Manejar el caso en el que userDetails es null
+        // console.error("userDetails es null");
+        console.log("Usuario no encontrado")
+      }
+    });
+
     this.getUserProfileByEmail();
   }
 
@@ -68,7 +84,7 @@ export class EditProfileComponent {
         this.photoUserBD = response.imagen_perfil;
 
         // Obtener la imagen de perfil y enviarla al servicio
-        this.userProfileService.changeProfileImage(this.photoUserBD);
+        this.userProfileService.changeProfileInfo(this.photoUserBD, this.emailUser);
 
         // Deshabilitar el control de formulario de correo electrónico
         this.formEditProfile.get('email')?.disable();
@@ -292,7 +308,7 @@ export class EditProfileComponent {
   private readonly _storage = inject(Storage);
 
   async uploadFileAndGetURL(file: File, path: string): Promise<string> {
-    const filePath = `archivos/user/profile/${path}/${file.name}`;
+    const filePath = `archivos/user/${path}/photos/${file.name}`;
     const fileRef = ref(this._storage, filePath);
     const uploadFile = uploadBytesResumable(fileRef, file);
 
@@ -322,9 +338,9 @@ export class EditProfileComponent {
   async uploadFile(): Promise<void> {
     try {
       const filePath = this.fileSelected;
-      const email = 'anthony.avellaneda.p@uni.pe';
+      const username = this.usernameUser;
 
-      const url = await this.uploadFileAndGetURL(filePath, email);
+      const url = await this.uploadFileAndGetURL(filePath, username);
       this.savePhoto(url);
       // Aquí puedes guardar la URL en la variable 'url' o hacer lo que necesites con ella
     } catch (error) {
@@ -337,7 +353,7 @@ export class EditProfileComponent {
     this.uploadPhotoProgress = true;
 
     const uploadPhoto: UploadPhotoUser = {
-      email: 'grettel.avellaneda.p68@gmail.com',
+      email: this.emailUser,
       imagen_perfil: url
 
     };
@@ -346,7 +362,7 @@ export class EditProfileComponent {
       (response) => {
         this.imageURL = url;
         this.alertService.sendToast(response);
-        this.userProfileService.changeProfileImage(this.imageURL);
+        this.userProfileService.changeProfileInfo(this.imageURL, this.emailUser);
 
         setTimeout(() => {
           this.uploadPhotoProgress = false;
@@ -380,7 +396,7 @@ export class EditProfileComponent {
     const { nombre_completo, username, descripcion, linkedin, telegram, youtube, instagram, facebook } = this.formEditProfile.value;
 
     const updateProfile: UploadProfileUser = {
-      email: 'grettel.avellaneda.p68@gmail.com',
+      email: this.emailUser,
       nombre_completo: nombre_completo,
       username: username,
       descripcion: descripcion ? descripcion : null,

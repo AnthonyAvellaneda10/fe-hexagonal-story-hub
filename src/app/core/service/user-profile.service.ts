@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { UploadPhotoUser } from '../models/upload-photo-user.model';
 import { UploadProfileUser } from '../models/upload-profile-user.model';
+import { UpdatePasswordUser } from '../models/update-password-user.model';
 
 @Injectable({
   providedIn: 'root'
@@ -35,10 +36,13 @@ export class UserProfileService {
     return this.http.post<any>(`${this.URL_API}api/update/profile`, informacionPersonal, this.httpOptions);
   }
 
-  private profileImageSource = new BehaviorSubject<string>('');
-  currentProfileImage = this.profileImageSource.asObservable();
+  actualizarPassword(updatePasswordUser: UpdatePasswordUser): Observable<any> {
+    return this.http.put<any>(`${this.URL_API}api/update/password`, updatePasswordUser, this.httpOptions);
+  }
 
-  changeProfileImage(imageUrl: string) {
-    this.profileImageSource.next(imageUrl);
+  private profileInfoSource = new BehaviorSubject<{ imageUrl: string, email: string }>({ imageUrl: '', email: '' });
+  currentProfileInfo = this.profileInfoSource.asObservable();
+  changeProfileInfo(imageUrl: string, email: string) {
+    this.profileInfoSource.next({ imageUrl, email });
   }
 }
