@@ -42,7 +42,7 @@ export class EditProfileComponent {
     private alertService: AlertService,
     private formBuilder: FormBuilder,
     private userProfileService: UserProfileService,
-    private authService: AuthService ) { }
+    private authService: AuthService) { }
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('projects-accordion'); // Ajusta esto según el ID del menú activo.
@@ -61,8 +61,16 @@ export class EditProfileComponent {
 
     this.authService.userDetails$.subscribe(userDetails => {
       if (userDetails) {
-        this.emailUser = userDetails.email;
-        this.usernameUser = userDetails.username;
+        // Obtener los detalles del usuario del almacenamiento local
+        const userDetailsString = localStorage.getItem('userDetails');
+        if (userDetailsString !== null) {
+          // Parsear los detalles del usuario como un objeto JSON
+          const userDetails = JSON.parse(userDetailsString);
+          // console.log("userDetails:", userDetails);
+          this.emailUser = userDetails.email;
+          this.usernameUser = userDetails.username;
+        }
+
       } else {
         // Manejar el caso en el que userDetails es null
         // console.error("userDetails es null");
@@ -74,26 +82,47 @@ export class EditProfileComponent {
   }
 
   getUserProfileByEmail() {
-    this.userProfileService.obtenerPerfilDelUsuarioPorEmail('grettel.avellaneda.p68@gmail.com').subscribe(
-      (response: GetProfileByEmail) => {
+    // Obtener los detalles del usuario del almacenamiento local
+    const userDetailsString = localStorage.getItem('userDetails');
+    // Verificar si userDetailsString no es null
+    if (userDetailsString !== null) {
+      // Parsear los detalles del usuario como un objeto JSON
+      const userDetails = JSON.parse(userDetailsString);
+      // Verificar si userDetails tiene la propiedad id_usuario
+      if ('email' in userDetails) {
+        // Capturar el id_usuario
+        const email = userDetails.email;
+        this.userProfileService.obtenerPerfilDelUsuarioPorEmail(email).subscribe(
+          (response: GetProfileByEmail) => {
 
-        // Guardar copia de los valores originales solo la primera vez
-        this.formEditProfile.patchValue(response);
+            console.log("response 5:", response);
 
-        this.imageURL = response.imagen_perfil;
-        this.photoUserBD = response.imagen_perfil;
+            // Guardar copia de los valores originales solo la primera vez
+            this.formEditProfile.patchValue(response);
 
-        // Obtener la imagen de perfil y enviarla al servicio
-        this.userProfileService.changeProfileInfo(this.photoUserBD, this.emailUser);
+            this.imageURL = response.imagen_perfil;
+            this.photoUserBD = response.imagen_perfil;
 
-        // Deshabilitar el control de formulario de correo electrónico
-        this.formEditProfile.get('email')?.disable();
+            // Obtener la imagen de perfil y enviarla al servicio
+            this.userProfileService.changeProfileInfo(this.photoUserBD, this.emailUser, this.usernameUser);
 
-      },
-      (error) => {
-        console.log(error);
+            // Deshabilitar el control de formulario de correo electrónico
+            this.formEditProfile.get('email')?.disable();
+
+            // Calcular los caracteres restantes para la descripción inicial
+            this.updateRemainingCharacters(response.descripcion!);
+          },
+          (error) => {
+            console.log(error);
+          }
+        )
+      } else {
+        console.log('Los detalles del usuario no contienen la propiedad id_usuario.');
       }
-    )
+    } else {
+      console.log('No se encontraron detalles de usuario en el almacenamiento local.');
+    }
+
   }
 
 
@@ -157,6 +186,10 @@ export class EditProfileComponent {
       return { length: 'short' };
     }
 
+    if (value.length > 50) {
+      return { length: 'long' };
+    }
+
     return null; // Nombre válido
   }
 
@@ -170,6 +203,10 @@ export class EditProfileComponent {
     // Verificar si el username contiene caracteres no permitidos
     if (!/^[a-z0-9áéíóúüñ]+$/.test(value)) {
       return { invalidCharacters: true };
+    }
+
+    if (value.length > 20) {
+      return { length: 'long' };
     }
 
     return null; // Username válido
@@ -291,15 +328,16 @@ export class EditProfileComponent {
     const textarea = event.target as HTMLTextAreaElement;
     let text = textarea.value;
 
-    // Limitar el texto a la longitud máxima
     if (text.length > this.maxCharacters) {
       text = text.substr(0, this.maxCharacters);
       textarea.value = text;
     }
 
-    this.remainingCharacters = this.maxCharacters - text.length;
+    this.updateRemainingCharacters(text);
+  }
 
-    // Personalizar el texto del contador de caracteres
+  updateRemainingCharacters(text: string) {
+    this.remainingCharacters = this.maxCharacters - text.length;
     const remainingText = this.remainingCharacters === 1 ? 'caracter' : 'caracteres';
     this.remainingCharactersText = `Queda ${this.remainingCharacters} ${remainingText}`;
   }
@@ -362,7 +400,7 @@ export class EditProfileComponent {
       (response) => {
         this.imageURL = url;
         this.alertService.sendToast(response);
-        this.userProfileService.changeProfileInfo(this.imageURL, this.emailUser);
+        this.userProfileService.changeProfileInfo(this.imageURL, this.emailUser, this.usernameUser);
 
         setTimeout(() => {
           this.uploadPhotoProgress = false;

@@ -41,18 +41,34 @@
                             <p class="text-sm font-medium text-gray-800">{{ emailUser }}</p>
                         </div>
                         <div class="mt-2 py-2 first:pt-0 last:pb-0">
-                            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 transition-all duration-300"
-                                routerLink="/user/tomStark">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round" class="lucide lucide-user-round-check size-4">
-                                    <path d="M2 21a8 8 0 0 1 13.292-6" />
-                                    <circle cx="10" cy="8" r="5" />
-                                    <path d="m16 19 2 2 4-4" />
-                                </svg>
-                                Perfil
-                            </a>
-                            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 transition-all duration-300"
+                            <ng-container *ngIf="userDetails; else elseTemplate">
+                                <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
+                                    routerLink="/user/{{userDetails?.username}}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-user-round-check size-4">
+                                        <path d="M2 21a8 8 0 0 1 13.292-6" />
+                                        <circle cx="10" cy="8" r="5" />
+                                        <path d="m16 19 2 2 4-4" />
+                                    </svg>
+                                    Perfil
+                                </a>
+                            </ng-container>
+
+                            <ng-template #elseTemplate>
+                                <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
+                                    routerLink="/user/{{usernameUser}}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-user-round-check size-4">
+                                        <path d="M2 21a8 8 0 0 1 13.292-6" />
+                                        <circle cx="10" cy="8" r="5" />
+                                        <path d="m16 19 2 2 4-4" />
+                                    </svg>
+                                    Perfil
+                                </a>
+                            </ng-template>
+                            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
                                 routerLink="/dashboard/blogs">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -64,7 +80,7 @@
                                 </svg>
                                 Dashboard
                             </a>
-                            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 transition-all duration-300"
+                            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
                                 routerLink="/settings/edit-profile">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"

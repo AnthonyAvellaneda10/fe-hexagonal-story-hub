@@ -51,6 +51,13 @@
                                 <div class="invalid" *ngIf="blogTitle.dirty && blogTitle.hasError('required')">
                                     ¡El título del blog es requerido 🧐!
                                 </div>
+                                <div class="invalid" *ngIf="blogTitle.dirty && blogTitle.hasError('invalidCharacters')">
+                                    ¡El título del blog contiene caracteres inválidos 😤!
+                                </div>
+                                <div class="invalid"
+                                    *ngIf="blogTitle.dirty && blogTitle.getError('length') === 'long'">
+                                    Capacidad máxima superada (máximo 80 caracteres) ❌!
+                                </div>
                             </div>
                         </div>
                         <!-- FIN TÍTULO DEL BLOG -->
@@ -66,12 +73,19 @@
                                 class="resize-none py-2 px-3 block w-full border border-gray-200 rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:ring-1 focus:outline-none transition duration-300"
                                 rows="6"
                                 placeholder="Coloca una breve descripción, mencionando por ejemplo de que trata tu blog, para que los demás visitantes puedan entender mejor."></textarea>
-                            <p class="mt-3 text-sm text-gray-500 leading-6 flex justify-end">Queda 200 caracteres </p>
+                            <!-- <p class="mt-3 text-sm text-gray-500 leading-6 flex justify-end">Queda 200 caracteres </p> -->
 
                             <div class="mt-2 mb-2">
                                 <div class="invalid"
                                     *ngIf="shortDescription.dirty && shortDescription.hasError('required')">
                                     ¡La breve descripción es requerido 🧐!
+                                </div>
+                                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('invalidCharacters')">
+                                    ¡La breve descripción contiene caracteres inválidos 😤!
+                                </div>
+                                <div class="invalid"
+                                    *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
+                                    Capacidad máxima superada (máximo 200 caracteres) ❌!
                                 </div>
                             </div>
                         </div>
@@ -129,6 +143,13 @@
                                     *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.hasError('required')">
                                     ¡Coloca una breve descripción de la imagen 🧐!
                                 </div>
+                                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('invalidCharacters')">
+                                    ¡La breve descripción de la imagen contiene caracteres inválidos 😤!
+                                </div>
+                                <div class="invalid"
+                                    *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
+                                    Capacidad máxima superada (máximo 200 caracteres) ❌!
+                                </div>
                             </div>
                         </div>
                         <!-- FIN DESCRIPCION DE LA IMAGEN -->
@@ -148,6 +169,13 @@
                                 <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.hasError('required')">
                                     ¡Coloca el contenido de tu blog 🧐!
                                 </div>
+                                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('invalidCharacters')">
+                                    ¡El contenido de tu blog contiene caracteres inválidos 😤!
+                                </div>
+                                <div class="invalid"
+                                    *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
+                                    Capacidad máxima superada (máximo 1000 caracteres) ❌!
+                                </div>
                             </div>
                         </div>
                         <!-- FIN CONTENIDO -->
@@ -159,10 +187,56 @@
                                 Tags
                             </label>
 
-                            <input id="af-submit-project-url" type="text"
-                                class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300"
-                                placeholder="Añade tags relacionados con tu blog" [disabled]="tags.length >= tagsLimit"
-                                (keydown.enter)="addTag($event)">
+                            <br>
+
+                            <div>
+                                <button (click)="openDropdown()" type="button" aria-haspopup="listbox" class="w-full">
+                                    <input id="af-submit-project-url" type="text"
+                                        class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300"
+                                        placeholder="Añade tags relacionados con tu blog"
+                                        [disabled]="tags.length >= tagsLimit" (keydown.enter)="addTag($event)"
+                                        (input)="filterTags($event)" (blur)="handleInputBlur($event)">
+                                </button>
+                            </div>
+                            <div>
+                                <div class="relative mt-2">
+                                    <ul id="dropdown"
+                                        class="relative z-10 mt-1 max-h-56 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm opacity-0 hidden transition-opacity duration-500"
+                                        tabindex="-1" role="listbox" aria-labelledby="listbox-label"
+                                        aria-activedescendant="listbox-option-3">
+                                        <ng-container *ngIf="messageAlert; else noTags">
+                                            <li class="relative cursor-pointer select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50 pointer-events-none"
+                                                id="listbox-option" role="option">
+                                                <div class="flex items-center">
+                                                    <span
+                                                        class="ml-3 block truncate font-normal text-sm">{{messageAlert}}</span>
+                                                </div>
+                                            </li>
+                                        </ng-container>
+
+                                        <ng-template #noTags>
+                                            <li *ngIf="filteredTags.length === 0"
+                                                class="relative cursor-pointer select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50 pointer-events-none"
+                                                id="listbox-option-0" role="option">
+                                                <div class="flex items-center">
+                                                    <span class="ml-3 block truncate font-normal text-sm">No hay dicho
+                                                        tag,
+                                                        agrégalo dando enter</span>
+                                                </div>
+                                            </li>
+                                            <li class="relative cursor-pointer select-none py-2 pl-3 pr-9 text-gray-900 hover:bg-teal-600 hover:text-white transition-all duration-300"
+                                                id="listbox-option-{{i}}" role="option"
+                                                *ngFor="let tag of filteredTags; let i = index"
+                                                (click)="selectTag(tag)">
+                                                <div class="flex items-center">
+                                                    <span class="ml-3 block truncate font-normal">{{ tag.nombre
+                                                        }}</span>
+                                                </div>
+                                            </li>
+                                        </ng-template>
+                                    </ul>
+                                </div>
+                            </div>
 
                             <div class="flex items-center gap-2 flex-wrap" *ngIf="tags.length > 0">
                                 <span *ngFor="let tag of tags; let i = index"
@@ -199,9 +273,14 @@
                                 <span class="flex items-center space-x-2">
                                     <span>Guardando borrador</span>
                                     <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true">
-                                        <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
-                                            <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
+                                        <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
+                                            viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                                fill="currentColor" />
+                                            <path
+                                                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                                fill="currentFill" />
                                         </svg>
                                     </span>
                                 </span>
@@ -218,15 +297,19 @@
                                 <span class="flex items-center space-x-2">
                                     <span>Publicando</span>
                                     <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true">
-                                        <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600" viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z" fill="currentColor"/>
-                                            <path d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z" fill="currentFill"/>
+                                        <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
+                                            viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path
+                                                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                                                fill="currentColor" />
+                                            <path
+                                                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                                                fill="currentFill" />
                                         </svg>
                                     </span>
                                 </span>
                             </ng-template>
                         </button>
-
                     </div>
                 </div>
             </div>

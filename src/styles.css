@@ -9,7 +9,18 @@
 
 :root {
     --bs-form-invalid-color: #dc3545;
-	--bs-form-valid-color: #198754;
+    --bs-form-valid-color: #198754;
+
+    --Moderate-blue: #0f766e;
+    --Soft-Red: hsl(358, 79%, 66%);
+    --Light-grayish-blue: #0d9488;
+    --Pale-red: hsl(357, 100%, 86%);
+
+    --Dark-blue: hsl(212, 24%, 26%);
+    --Grayish-Blue: hsl(211, 10%, 45%);
+    --Light-gray: hsl(223, 19%, 93%);
+    --Very-light-gray: hsl(228, 33%, 97%);
+    --White: hsl(0, 0%, 100%);
 }
 
 .shadow-staff {

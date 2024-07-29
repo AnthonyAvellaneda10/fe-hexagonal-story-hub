@@ -28,6 +28,8 @@ export class BlogComponent {
 
   message!: string;
   isShowMessage: boolean = false;
+  emailUser!: string;
+  idUser!: number;
 
   constructor(
     private blogService: BlogService,
@@ -49,6 +51,22 @@ export class BlogComponent {
         } else {
           // Asigna el id y llama a obtenerInfoUser si el parámetro es una cadena
           this.slug = idFromParams;
+          // Obtener los detalles del usuario del almacenamiento local
+          const userDetailsString = localStorage.getItem('userDetails');
+          // Verificar si userDetailsString no es null
+          if (userDetailsString !== null) {
+            // Parsear los detalles del usuario como un objeto JSON
+            const userDetails = JSON.parse(userDetailsString);
+            if ('email' in userDetails) {
+              this.emailUser = userDetails.email;
+              this.idUser = userDetails.id_usuario;
+            } else {
+              this.idUser = 0;
+            }
+          } else {
+            this.idUser = 0;
+          }
+          
           this.obtenerDetalleBlog();
         }
       } else {
@@ -64,6 +82,11 @@ export class BlogComponent {
     this.bodyClassService.addClass('relative');
     this.bodyClassService.addClass('min-h-screen');
     this.bodyClassService.addClass('pb-60');
+
+    // let userDetails = this.authService.getUserDetails();
+    // if (userDetails) {
+    //   this.message = `Hola ${userDetails.email}!`;
+    // }
   }
 
   private mostrarIndicadorDeCarga() {
@@ -78,7 +101,7 @@ export class BlogComponent {
     // Se muestra el loader
     this.mostrarIndicadorDeCarga();
 
-    this.blogService.obtenerDetalleDeBlogPorSlug(this.slug).subscribe(
+    this.blogService.obtenerDetalleDeBlogPorSlug(this.slug, this.idUser).subscribe(
       response => {
         this.detailBlog = response;
         this.facebookShareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${`Lee` + ' ' + encodeURIComponent(this.detailBlog.titulo)}`;
@@ -100,18 +123,35 @@ export class BlogComponent {
         this.showError = true;
         // Se oculta el loader
         this.ocultarIndicadorDeCarga();
+
+        console.log("Error:", error);
       }
     );
   }
 
   darLike(blogId: number): void {
-
     this.authService.userDetails$.subscribe(userDetails => {
       if (userDetails) {
-        console.log("Likeado el blog con ID:", blogId);
+        const updateLike = {
+          id_blog: blogId,
+          id_usuario: userDetails.id_usuario
+        };
+
+        this.blogService.darLike(updateLike).subscribe(
+          (response) => {
+            if (response.message === "Se registró el like" || response.message === "Like dado con exito") {
+              this.detailBlog.likes++;
+              this.detailBlog.likedByUser = true;
+          } else if (response.message === "Like quitado con exito") {
+              this.detailBlog.likes--;
+              this.detailBlog.likedByUser = false;
+          }
+          },
+          (error) => {
+            console.error("Error al dar like:", error);
+          }
+        );
       } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
         this.router.navigate(['/login']);
       }
     });
@@ -150,5 +190,24 @@ export class BlogComponent {
           this.isShowMessage = false;
         }, 2000)
       });
+  }
+
+  showModal() {
+    let dialogModal = document.getElementById('modelConfirm');
+    dialogModal?.classList.remove('hidden');
+    this.bodyClassService.addClass('overflow-hidden');
+    setTimeout(() => {
+      dialogModal?.classList.remove('opacity-0');
+      dialogModal?.classList.add('flex');
+    }, 20);
+  }
+  hideModal() {
+    let dialogModal = document.getElementById('modelConfirm');
+    dialogModal?.classList.add('opacity-0');
+    this.bodyClassService.removeClass('overflow-hidden');
+    setTimeout(() => {
+      dialogModal?.classList.remove('flex');
+      dialogModal?.classList.add('hidden');
+    }, 500);
   }
 }

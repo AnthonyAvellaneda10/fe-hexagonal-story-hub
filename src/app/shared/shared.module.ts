@@ -10,6 +10,14 @@ import { AlertComponent } from './components/alert/alert.component';
 import { ErrorPageComponent } from './components/error-page/error-page.component';
 import { LoaderComponent } from './components/loader/loader.component';
 import { ToastComponent } from './components/toast/toast.component';
+import { ModalBlogComponent } from './components/modal-blog/modal-blog.component';
+import { ModalNotificationComponent } from './components/modal-notification/modal-notification.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { PostsComponent } from './components/posts/posts.component';
+import { ModalCommentComponent } from './components/modal-comment/modal-comment.component';
+import { CommentComponent } from './components/comment/comment.component';
+import { ModalCommentNotificationComponent } from './components/modal-comment-notification/modal-comment-notification.component';
+import { GenerarMilesPipe } from './pipes/generar-miles.pipe';
 
 
 
@@ -24,10 +32,19 @@ import { ToastComponent } from './components/toast/toast.component';
     SidebarUserComponent,
     SimilarBlogsComponent,
     ToastComponent,
+    ModalBlogComponent,
+    ModalNotificationComponent,
+    PostsComponent,
+    ModalCommentComponent,
+    CommentComponent,
+    ModalCommentNotificationComponent,
+    GenerarMilesPipe,
   ],
   imports: [
     CommonModule,
     RouterModule,
+    FormsModule,
+    ReactiveFormsModule
   ],
   exports: [
     AlertComponent,
@@ -39,6 +56,10 @@ import { ToastComponent } from './components/toast/toast.component';
     SidebarUserComponent,
     SimilarBlogsComponent,
     ToastComponent,
+    ModalBlogComponent,
+    ModalNotificationComponent,
+    PostsComponent,
+    GenerarMilesPipe,
   ]
 })
 export class SharedModule { }

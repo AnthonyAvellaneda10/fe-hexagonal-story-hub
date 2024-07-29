@@ -47,6 +47,20 @@
                                         </li>
                                     </ul>
                                 </div>
+
+                                <div *ngIf="detailBlog.email === emailUser">
+                                    <button type="button" routerLink="/dashboard/blogs"
+                                        class="py-1.5 px-2.5 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 transition-all duration-300">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil">
+                                            <path
+                                                d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                                            <path d="m15 5 4 4" />
+                                        </svg>
+                                        Editar
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -71,7 +85,7 @@
 
                     <div>
                         <a *ngFor="let tag of detailBlog.tag"
-                            class="m-1 inline-flex items-center gap-1.5 py-2 px-3 rounded-full text-sm bg-gray-100 text-gray-800 hover:bg-gray-200"
+                            class="m-1 inline-flex items-center gap-1.5 py-2 px-3 rounded-full text-sm bg-gray-100 text-gray-800 hover:bg-gray-200 transition-all duration-300"
                             href="#">
                             {{ tag.nombre }}
                         </a>
@@ -88,21 +102,44 @@
                 <div class="flex items-center gap-x-1.5">
                     <!-- Button -->
                     <div class="hs-tooltip inline-block">
-                        <button type="button" (click)="darLike(detailBlog.id_blog)"
-                            class="hs-tooltip-toggle flex items-center gap-x-2 text-sm text-gray-500 hover:text-gray-800">
-                            <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path
-                                    d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                            </svg>
-                            875
-                            <span
-                                class="hs-tooltip-content hs-tooltip-shown:opacity-100 hs-tooltip-shown:visible opacity-0 transition-opacity inline-block absolute invisible z-10 py-1 px-2 bg-gray-900 text-xs font-medium text-white rounded shadow-sm"
-                                role="tooltip">
-                                Likes
-                            </span>
-                        </button>
+                        <ng-container *ngIf="(idUser !== 0 || idUser === null); else noLike">
+                            <button type="button" (click)="darLike(detailBlog.id_blog)"
+                                class="hs-tooltip-toggle flex items-center gap-x-2 text-sm"
+                                [ngClass]="{'text-[#ff3b4a]': detailBlog.likedByUser, 'text-gray-500 hover:text-gray-800': !detailBlog.likedByUser}">
+                                <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24"
+                                    height="24" viewBox="0 0 24 24" fill="none"
+                                    [attr.fill]="detailBlog.likedByUser ? 'currentColor' : 'none'" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                                </svg>
+                                {{ detailBlog.likes }}
+                                <span
+                                    class="hs-tooltip-content hs-tooltip-shown:opacity-100 hs-tooltip-shown:visible opacity-0 transition-opacity inline-block absolute invisible z-10 py-1 px-2 bg-gray-900 text-xs font-medium text-white rounded shadow-sm"
+                                    role="tooltip">
+                                    Likes
+                                </span>
+                            </button>
+                        </ng-container>
+
+                        <ng-template #noLike>
+                            <button type="button" routerLink="/login"
+                                class="hs-tooltip-toggle flex items-center gap-x-2 text-sm text-gray-500 hover:text-gray-800">
+                                <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24"
+                                    height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                                </svg>
+                                {{ detailBlog.likes | mostrarMiles }}
+                                <span
+                                    class="hs-tooltip-content hs-tooltip-shown:opacity-100 hs-tooltip-shown:visible opacity-0 transition-opacity inline-block absolute invisible z-10 py-1 px-2 bg-gray-900 text-xs font-medium text-white rounded shadow-sm"
+                                    role="tooltip">
+                                    Likes
+                                </span>
+                            </button>
+                        </ng-template>
+
                     </div>
                     <!-- Button -->
 
@@ -118,7 +155,7 @@
                                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                                 <circle cx="12" cy="12" r="3" />
                             </svg>
-                            {{ detailBlog.vistas }}
+                            {{ detailBlog.vistas | mostrarMiles }}
                             <span
                                 class="hs-tooltip-content hs-tooltip-shown:opacity-100 hs-tooltip-shown:visible opacity-0 transition-opacity inline-block absolute invisible z-10 py-1 px-2 bg-gray-900 text-xs font-medium text-white rounded shadow-sm"
                                 role="tooltip">
@@ -132,7 +169,7 @@
 
                     <!-- Button -->
                     <div class="hs-dropdown relative inline-flex">
-                        <button type="button" id="blog-article-share-dropdown" (click)="openModal()"
+                        <button type="button" id="blog-article-share-dropdown" (click)="showModal()"
                             class="hs-dropdown-toggle flex items-center gap-x-2 text-sm text-gray-500 hover:text-gray-800">
                             <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -159,12 +196,12 @@
 </div>
 
 <!-- Modal -->
-<div *ngIf="isOpenModal" id="modelConfirm"
-    class="fixed z-50 inset-0 bg-gray-900 bg-opacity-60 overflow-y-auto h-full w-full px-4 flex justify-center items-center">
+<div id="modelConfirm"
+    class="fixed z-50 inset-0 bg-gray-900 bg-opacity-60 overflow-y-auto h-full w-full px-4 justify-center items-center opacity-0 hidden transition-opacity duration-500">
     <div class="relative mx-auto shadow-xl rounded-md bg-white max-w-md">
 
         <div class="flex justify-end p-2">
-            <button (click)="closeModal()" type="button"
+            <button (click)="hideModal()" type="button"
                 class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
                     <path fill-rule="evenodd"
@@ -179,7 +216,8 @@
         </div>
 
         <div class="bg-white w-full h-auto py-8 flex items-center justify-center gap-4 flex-wrap rounded-md">
-            <a href="{{ facebookShareLink }}" target="_blank" class="group transition-all duration-500 hover:-translate-y-2">
+            <a href="{{ facebookShareLink }}" target="_blank"
+                class="group transition-all duration-500 hover:-translate-y-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 93 92" fill="none">
                     <rect x="1.13867" width="91.5618" height="91.5618" rx="15" fill="#337FFF" />
                     <path
@@ -188,7 +226,8 @@
                 </svg>
             </a>
 
-            <a href="{{ twitterShareLink }}" target="_blank" class="group transition-all duration-500 hover:-translate-y-2">
+            <a href="{{ twitterShareLink }}" target="_blank"
+                class="group transition-all duration-500 hover:-translate-y-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 93 92" fill="none">
                     <rect x="0.138672" width="91.5618" height="91.5618" rx="15" fill="black" />
                     <path
@@ -196,7 +235,8 @@
                         fill="white" />
                 </svg>
             </a>
-            <a href="{{ linkedinShareLink }}" target="_blank" class="group transition-all duration-500 hover:-translate-y-2">
+            <a href="{{ linkedinShareLink }}" target="_blank"
+                class="group transition-all duration-500 hover:-translate-y-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 93 93" fill="none">
                     <rect x="1.13867" y="1" width="91.5618" height="91.5618" rx="15" fill="#006699" />
                     <path
@@ -205,7 +245,8 @@
                 </svg>
             </a>
             <button class="group transition-all duration-500 hover:-translate-y-2" (click)="copiarLink()">
-                <svg width= "38" height= "38" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="p-1 border border-gray-400 rounded-xl">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    class="p-1 border border-gray-400 rounded-xl">
                     <path
                         d="M17.1008 11.6999L18.6008 10.1999C19.9262 8.87439 19.9262 6.72536 18.6008 5.39987C17.2753 4.07439 15.1262 4.07439 13.8008 5.39987L10.8008 8.39987C9.47527 9.72536 9.47527 11.8744 10.8008 13.1999"
                         stroke="black" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
@@ -223,6 +264,9 @@
         </div>
     </div>
 </div>
-<app-similar-blogs></app-similar-blogs>
+
+<div *ngIf="detailBlog">
+    <app-posts [idBlog]="detailBlog.id_blog"></app-posts>
+</div>
 <!-- End Sticky Share Group -->
 <app-footer></app-footer>

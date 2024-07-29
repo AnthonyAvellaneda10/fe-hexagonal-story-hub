@@ -40,9 +40,9 @@ export class UserProfileService {
     return this.http.put<any>(`${this.URL_API}api/update/password`, updatePasswordUser, this.httpOptions);
   }
 
-  private profileInfoSource = new BehaviorSubject<{ imageUrl: string, email: string }>({ imageUrl: '', email: '' });
+  private profileInfoSource = new BehaviorSubject<{ imageUrl: string, email: string, username: string }>({ imageUrl: '', email: '', username: '' });
   currentProfileInfo = this.profileInfoSource.asObservable();
-  changeProfileInfo(imageUrl: string, email: string) {
-    this.profileInfoSource.next({ imageUrl, email });
+  changeProfileInfo(imageUrl: string, email: string, username: string) {
+    this.profileInfoSource.next({ imageUrl, email, username });
   }
 }

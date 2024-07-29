@@ -18,6 +18,7 @@ export class HeaderUserComponent {
 
   userDetails !: any;
   emailUser !: string;
+  usernameUser !: string;
   
   constructor( private userProfileService: UserProfileService, private router: Router, private authService: AuthService ) { }
 
@@ -54,8 +55,10 @@ export class HeaderUserComponent {
       // Si coincide, utilizar el servicio UserProfileService
 
       this.userProfileService.currentProfileInfo.subscribe(info => {
+        console.log(info);
         this.profileImageUrl = info.imageUrl;
         this.emailUser = info.email;
+        this.usernameUser = info.username;
       });
     } else {
       // Si no coincide, utilizar el servicio AuthService
@@ -76,7 +79,10 @@ export class HeaderUserComponent {
         this.profileImageUrl = response.imagen_perfil;
       },
       (error) => {
-        console.log(error);
+        localStorage.removeItem('userDetails');
+        setTimeout(() => {
+          window.location.reload();
+        }, 200);
       }
     )
   }

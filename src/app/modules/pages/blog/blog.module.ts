@@ -8,12 +8,12 @@ import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
   declarations: [
-    BlogComponent
+    BlogComponent,
   ],
   imports: [
     CommonModule,
     BlogRoutingModule,
-    SharedModule
+    SharedModule,
   ]
 })
 export class BlogModule { }

@@ -35,6 +35,7 @@ const firebaseConfig = {
     provideFirebaseApp(() => initializeApp(firebaseConfig)),
     provideStorage(() => getStorage()) 
   ],
+  exports: [],
   providers: [],
   bootstrap: [AppComponent]
 })

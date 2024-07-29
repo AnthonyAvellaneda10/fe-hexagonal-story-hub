@@ -1,6 +1,6 @@
-import { Component, ElementRef, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, inject } from '@angular/core';
 import { Storage, deleteObject, getDownloadURL, ref, uploadBytes, uploadBytesResumable } from '@angular/fire/storage';
-import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
 import { UserAddBlog } from 'src/app/core/models/user-add-blog.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
@@ -40,9 +40,13 @@ export class EditorComponent {
   tags: Tag[] = [];
   tagsLimit: number = 5;
 
+  tagsBaseData: any[] = [];
+  filteredTags: any[] = [];
+
   // Agregar variables de estado
   public isPublishing: boolean = false;
   public isSavingDraft: boolean = false;
+  dropdownOpen = false;
 
   // Declara una variable para el contador de toasts
   toastCounter: number = 0;
@@ -52,6 +56,8 @@ export class EditorComponent {
   usernameUser !: string;
 
   counter: number = 1; // Declaración de la variable counter
+
+  messageAlert !: string;
 
   constructor(
     private menuStateService: MenuStateService,
@@ -75,30 +81,119 @@ export class EditorComponent {
         console.log("Usuario no encontrado")
       }
     });
+
+    this.obtenerTags(); // Asegurarse de obtener los tags al inicializar
   }
 
-  // Lógica para agregar tags
+  private obtenerTags() {
+    this.blogService.obtenerTags().subscribe(
+      response => {
+        console.log("Tags 2:", response);
+        this.tagsBaseData = response;
+        this.filteredTags = this.tagsBaseData;
+      },
+      error => {
+        if (error.status === 404) {
+          console.log(error.error.message);
+          this.messageAlert = error.error.message;
+        }
+      }
+    );
+  }
+
+  toggleDropdown() {
+    this.obtenerTags();
+    this.dropdownOpen = !this.dropdownOpen;
+    let dropdown = document.getElementById('dropdown');
+    if (this.dropdownOpen) {
+      dropdown?.classList.remove('hidden');
+      setTimeout(() => {
+        dropdown?.classList.remove('opacity-0');
+      }, 20);
+    } else {
+      this.closeDropdown();
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    const dropdown = document.getElementById('dropdown');
+    const button = target.closest('button');
+    if (!dropdown?.contains(target) && button?.getAttribute('aria-haspopup') !== 'listbox') {
+      this.closeDropdown();
+    }
+  }
+
+  filterTags(event: any) {
+    const inputValue = (event.target as HTMLInputElement).value.toLowerCase().trim();
+    console.log('Input value:', inputValue);
+    this.filteredTags = this.tagsBaseData.filter(tag => tag.nombre.toLowerCase().includes(inputValue));
+    console.log('Filtered tags:', this.filteredTags);
+
+    if (this.filteredTags.length > 0 || inputValue !== '') {
+      this.openDropdown();
+    } else {
+      this.closeDropdown();
+    }
+  }
+
+  openDropdown() {
+    this.dropdownOpen = true;
+    const dropdown = document.getElementById('dropdown');
+    if (dropdown) {
+      dropdown.classList.remove('hidden');
+      setTimeout(() => {
+        dropdown.classList.remove('opacity-0');
+      }, 20);
+    }
+  }
+
+  closeDropdown() {
+    this.dropdownOpen = false;
+    const dropdown = document.getElementById('dropdown');
+    if (dropdown) {
+      dropdown.classList.add('opacity-0');
+      setTimeout(() => {
+        dropdown.classList.add('hidden');
+      }, 500);
+    }
+  }
+
   addTag(event: any) {
-    event.preventDefault(); // Evitar la acción predeterminada del formulario (recargar la página)
+    event.preventDefault();
     const inputValue = (event.target as HTMLInputElement).value.trim();
     if (inputValue && this.tags.length < this.tagsLimit) {
       this.tags.push({ nombre: inputValue });
-      (event.target as HTMLInputElement).value = ''; // Limpiar el input
+      (event.target as HTMLInputElement).value = '';
+      this.closeDropdown();
     }
-    // Deshabilitar el input si se alcanza el límite de tags
     if (this.tags.length >= this.tagsLimit) {
       (event.target as HTMLInputElement).disabled = true;
-      (event.target as HTMLInputElement).value = ''; // Limpiar el input
+      (event.target as HTMLInputElement).value = '';
     }
   }
 
-  // Lógica para eliminar tags
+  handleInputBlur(event: any) {
+    setTimeout(() => {
+      if (!this.dropdownOpen) {
+        this.closeDropdown();
+      }
+    }, 200);
+  }
+
   removeTag(index: number) {
     this.tags.splice(index, 1);
-    // Habilitar el input al eliminar un tag
     if (this.tags.length < this.tagsLimit) {
       const inputElement = document.getElementById('af-submit-project-url') as HTMLInputElement;
       inputElement.disabled = false;
+    }
+  }
+
+  selectTag(tag: any) {
+    if (this.tags.length < this.tagsLimit && !this.tags.some(t => t.nombre === tag.nombre)) {
+      this.tags.push(tag);
+      this.closeDropdown();
     }
   }
 
@@ -193,14 +288,88 @@ export class EditorComponent {
     }
   }
 
-
-
   formAddBlog = this.formBuilder.group({
-    'blogTitle': ['', [Validators.required]],
-    'shortDescription': ['', [Validators.required]],
-    'shortDescriptionImage': ['', [Validators.required]],
-    'contentBlog': ['', [Validators.required]],
+    'blogTitle': ['', [Validators.required, this.customBlogTitleValidator]],
+    'shortDescription': ['', [Validators.required, this.customShortDescriptionValidator]],
+    'shortDescriptionImage': ['', [Validators.required, this.customShortDescriptionImageValidator]],
+    'contentBlog': ['', [Validators.required, this.customContentBlogValidator]],
   });
+
+  customBlogTitleValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+
+    if (!value) {
+      return { required: true };
+    }
+
+    // Verificar si el titulo del blog contiene caracteres no permitidos
+    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
+      return { invalidCharacters: true };
+    }
+
+    if (value.length > 80) {
+      return { length: 'long' };
+    }
+
+    return null; // Nombre válido
+  }
+
+  customShortDescriptionValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+
+    if (!value) {
+      return { required: true };
+    }
+
+    // Verificar si el titulo del blog contiene caracteres no permitidos
+    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
+      return { invalidCharacters: true };
+    }
+
+    if (value.length > 200) {
+      return { length: 'long' };
+    }
+
+    return null; // Nombre válido
+  }
+
+  customShortDescriptionImageValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+
+    if (!value) {
+      return { required: true };
+    }
+
+    // Verificar si el titulo del blog contiene caracteres no permitidos
+    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
+      return { invalidCharacters: true };
+    }
+
+    if (value.length > 100) {
+      return { length: 'long' };
+    }
+
+    return null; // Nombre válido
+  }
+
+  customContentBlogValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+
+    if (!value) {
+      return { required: true };
+    }
+
+    // Verificar si el titulo del blog contiene caracteres no permitidos
+    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
+      return { invalidCharacters: true };
+    }
+
+    if (value.length > 1000) {
+      return { length: 'long' };
+    }
+
+    return null; // Nombre válido
+  }
 
   get blogTitle() {
     return this.formAddBlog.get('blogTitle') as FormControl;
@@ -347,6 +516,7 @@ export class EditorComponent {
         this.fileList = [];
         this.stringURL = [];
         this.tags = [];
+        this.obtenerTags();
       },
       (error) => {
         if (error.status === 0) {

@@ -113,17 +113,19 @@
                                             <a class="block p-6" href={{blog.img_portada}} target="_blank">
                                                 <div class="flex items-center gap-x-4">
                                                     <img class="object-cover flex-shrink-0 size-[38px] rounded-lg"
-                                                        [src]="blog.img_portada"
-                                                        [alt]="blog.breve_descripcion">
+                                                        [src]="blog.img_portada" [alt]="blog.breve_descripcion">
                                                 </div>
                                             </a>
                                         </td>
                                         <td class="h-px w-72 min-w-72 align-top">
-                                            <a *ngIf="blog.publicado" class="block p-6" href='blog/{{blog.slug}}' target="_blank">
-                                                <span class="block text-sm font-semibold text-gray-800"> {{blog.titulo}} </span>
+                                            <a *ngIf="blog.publicado" class="block p-6" href='blog/{{blog.slug}}'
+                                                target="_blank">
+                                                <span class="block text-sm font-semibold text-gray-800"> {{blog.titulo}}
+                                                </span>
                                             </a>
                                             <div *ngIf="blog.publicado === false" class="block p-6" target="_blank">
-                                                <span class="block text-sm font-semibold text-gray-800"> {{blog.titulo}} </span>
+                                                <span class="block text-sm font-semibold text-gray-800"> {{blog.titulo}}
+                                                </span>
                                             </div>
                                         </td>
                                         <td class="size-px w-72 min-w-72 align-top">
@@ -169,7 +171,7 @@
                                             <div class="p-6 flex gap-2">
                                                 <button
                                                     class="bg-teal-600 relative align-middle select-none font-sans font-medium text-center uppercase transition-all duration-300 disabled:opacity-50 disabled:shadow-none disabled:pointer-events-none w-10 max-w-[40px] h-10 max-h-[40px] rounded-lg text-xs text-white hover:bg-teal-700"
-                                                    type="button" (click)="editBlog(blog.id_blog)">
+                                                    type="button" (click)="editBlog(blog)">
                                                     <span
                                                         class="absolute top-1/2 left-1/2 transform -translate-y-1/2 -translate-x-1/2">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -185,7 +187,7 @@
                                                 </button>
                                                 <button
                                                     class="bg-red-500 relative align-middle select-none font-sans font-medium text-center uppercase transition-all duration-300 disabled:opacity-50 disabled:shadow-none disabled:pointer-events-none w-10 max-w-[40px] h-10 max-h-[40px] rounded-lg text-xs text-white hover:bg-red-600"
-                                                    type="button" (click)="deleteBlog(blog.id_blog)">
+                                                    type="button" (click)="deleteBlog(blog)">
                                                     <span
                                                         class="absolute top-1/2 left-1/2 transform -translate-y-1/2 -translate-x-1/2">
                                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -209,13 +211,13 @@
                                 class="px-6 py-4 grid gap-3 md:flex md:justify-between md:items-center border-t border-gray-200">
                                 <div>
                                     <p class="text-sm text-gray-600">
-                                        <span class="font-semibold text-gray-800">{{blogs.length}}</span>
-                                        {{ blogs.length === 1 ? 'resultado' : 'resultados' }}
+                                        <!-- <span class="font-semibold text-gray-800">{{blogs.length}}</span> -->
+                                        {{ getRangeInfo() }}
                                     </p>
                                 </div>
                                 <div>
                                     <div class="inline-flex gap-x-2">
-                                        <button type="button"
+                                        <button type="button" (click)="onPageChange('previous')" [disabled]="page === 0"
                                             class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none">
                                             <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg"
                                                 width="24" height="24" viewBox="0 0 24 24" fill="none"
@@ -225,7 +227,8 @@
                                             </svg>
                                             Anterior
                                         </button>
-                                        <button type="button"
+                                        <button type="button" (click)="onPageChange('next')"
+                                            [disabled]="page >= totalPages - 1"
                                             class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none">
                                             Siguiente
                                             <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg"
@@ -249,4 +252,9 @@
         <!-- <app-error-page *ngIf="showError"></app-error-page> -->
     </div>
     <!-- End Table Section -->
+
+    <!-- TOAST NOTIFICATION -->
+    <app-toast></app-toast>
 </div>
+
+<app-modal-blog></app-modal-blog>
