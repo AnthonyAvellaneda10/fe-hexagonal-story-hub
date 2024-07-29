@@ -43,7 +43,11 @@ export class NavbarComponent {
         this.profilePicture = response.imagen_perfil;
       },
       (error) => {
-        console.log(error);
+        //console.log("Error 2: ", error);
+        localStorage.removeItem("userDetails");
+        setTimeout(() => {
+          window.location.reload();
+        }, 200);
       }
     )
   }

@@ -42,7 +42,8 @@
                                 <img [src]="imageURL" (load)="onLoad()" [ngStyle]="{ display: hasLoaded ? '' : 'none' }"
                                     class="object-cover inline-block size-16 rounded-full ring-2 ring-white animate__animated animate__fadeIn">
                                 <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
-                                    <img class="image-12-XX2 inline-block size-16 rounded-full ring-2 ring-white" *ngIf="!hasLoaded" src="assets/svg/loader.svg">
+                                    <img class="image-12-XX2 inline-block size-16 rounded-full ring-2 ring-white"
+                                        *ngIf="!hasLoaded" src="assets/svg/loader.svg">
                                 </div>
                             </div>
                             <div class="flex gap-2 flex-wrap">
@@ -132,6 +133,10 @@
                                 *ngIf="nombre_completo.dirty && nombre_completo.getError('length') === 'short'">
                                 ¡El nombre es muy corto! Debe tener al menos 6 caracteres ❌!
                             </div>
+                            <div class="invalid"
+                                *ngIf="nombre_completo.dirty && nombre_completo.getError('length') === 'long'">
+                                Capacidad máxima superada (máximo 50 caracteres) ❌!
+                            </div>
                         </div>
                     </div>
                     <!-- End Col -->
@@ -160,6 +165,9 @@
                             <div class="valid"
                                 *ngIf="username.valid && username.dirty && !username.hasError('invalidCharacters')">
                                 ¡El nombre de usuario es válido ✅!
+                            </div>
+                            <div class="invalid" *ngIf="username.dirty && username.getError('length') === 'long'">
+                                Capacidad máxima superada (máximo 20 caracteres) ❌!
                             </div>
                         </div>
                     </div>
