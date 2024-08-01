@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { UploadPhotoUser } from '../models/upload-photo-user.model';
 import { UploadProfileUser } from '../models/upload-profile-user.model';
 import { UpdatePasswordUser } from '../models/update-password-user.model';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,7 @@ export class UserProfileService {
     })
   };
 
-  URL_API: string = 'http://localhost:8080/';
+  URL_API: string = `${environment.HOST_URL}/`;
 
   obtenerPerfilDelUsuario(username: String): Observable<any> {
     return this.http.get<any>(`${this.URL_API}api/${username}`);

@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { Toast } from '../models/toast.model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Register } from '../models/register.model';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,7 @@ export class AuthService {
 
   constructor( private http: HttpClient ) { }
 
-  URL_API: string = 'http://localhost:8080/api';
+  URL_API: string = `${environment.HOST_URL}/api`;
 
   httpOptions = {
     headers: new HttpHeaders({

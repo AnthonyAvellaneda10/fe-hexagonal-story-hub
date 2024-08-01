@@ -1,6 +1,6 @@
 <div class="comment-wrp">
-    <div class="comment container bg-teal-50" [ngClass]="{'this-user': comment.email === emailUser}">
-        <div class="c-score bg-gray-200">
+    <div class="comment container bg-teal-50 shadow-md" [ngClass]="{'this-user': comment.email === emailUser}">
+        <div class="c-score bg-gray-200" *ngIf="isValid">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                 *ngIf="isValid" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 class="lucide lucide-plus score-control score-plus h-4 w-4 text-teal-300 hover:text-teal-700 transition-all duration-300">
@@ -79,8 +79,8 @@
         </div>
         <div class="c-user">
             <img [src]="comment.imagen_perfil" [alt]="comment.nombre_completo" class="usr-img rounded-full">
-            <p class="usr-name tracking-normal text-[15px]">{{ comment.nombre_completo }}</p> •
-            <p class="cmnt-at tracking-normal text-[14px]">{{ comment.fecha_creacion }}</p>
+            <p routerLink="/user/{{ comment.username }}" class="usr-name tracking-normal text-[15px]">{{ comment.nombre_completo }}</p> •
+            <p class="cmnt-at tracking-normal text-[14px]">{{ comment.fecha_creacion | dayJs: 'fromNow' | capitalizeFirstLetter }}</p>
         </div>
         <p class="c-text">
             <span *ngIf="comment.reply_to" class="reply-to">@{{ comment.reply_to }}, </span>

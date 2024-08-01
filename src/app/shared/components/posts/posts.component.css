@@ -135,8 +135,14 @@ button:hover {
 }
 
 .usr-name {
+    cursor: pointer;
     color: var(--Dark-blue);
     font-weight: 700;
+    transition: all .2s ease-in-out;
+}
+
+.usr-name:hover {
+    color: hsl(212deg 46.75% 41.95%);
 }
 
 .usr-img {

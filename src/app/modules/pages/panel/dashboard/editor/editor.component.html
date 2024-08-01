@@ -56,7 +56,7 @@
                                 </div>
                                 <div class="invalid"
                                     *ngIf="blogTitle.dirty && blogTitle.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 80 caracteres) ❌!
+                                    Capacidad máxima superada (máximo 200 caracteres) ❌!
                                 </div>
                             </div>
                         </div>
@@ -85,7 +85,7 @@
                                 </div>
                                 <div class="invalid"
                                     *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 200 caracteres) ❌!
+                                    Capacidad máxima superada (máximo 350 caracteres) ❌!
                                 </div>
                             </div>
                         </div>
@@ -143,12 +143,12 @@
                                     *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.hasError('required')">
                                     ¡Coloca una breve descripción de la imagen 🧐!
                                 </div>
-                                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('invalidCharacters')">
+                                <div class="invalid" *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.hasError('invalidCharacters')">
                                     ¡La breve descripción de la imagen contiene caracteres inválidos 😤!
                                 </div>
                                 <div class="invalid"
-                                    *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 200 caracteres) ❌!
+                                    *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.getError('length') === 'long'">
+                                    Capacidad máxima superada (máximo 150 caracteres) ❌!
                                 </div>
                             </div>
                         </div>
@@ -169,12 +169,12 @@
                                 <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.hasError('required')">
                                     ¡Coloca el contenido de tu blog 🧐!
                                 </div>
-                                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('invalidCharacters')">
+                                <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.hasError('invalidCharacters')">
                                     ¡El contenido de tu blog contiene caracteres inválidos 😤!
                                 </div>
                                 <div class="invalid"
-                                    *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 1000 caracteres) ❌!
+                                    *ngIf="contentBlog.dirty && contentBlog.getError('length') === 'long'">
+                                    Capacidad máxima superada (máximo 3000 caracteres) ❌!
                                 </div>
                             </div>
                         </div>
@@ -264,7 +264,7 @@
 
                     <div class="mt-5 flex justify-center gap-x-2">
                         <button type="button" (click)="saveDraft()"
-                            [disabled]="!formAddBlog.valid || (fileSelected === undefined || fileSelectedBanner === undefined) || (tags.length < 1) || isSavingDraft || isPublishing"
+                            [disabled]="!formAddBlog.valid || (fileSelected === undefined || fileSelected === null || fileSelectedBanner === undefined || fileSelectedBanner === null || imageURLBanner === null || imageURL === null) || (tags.length < 1) || isSavingDraft || isPublishing"
                             class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none">
                             <ng-container *ngIf="!isSavingDraft; else savingDraft">
                                 Guardar borrador
@@ -288,7 +288,7 @@
                             </ng-template>
                         </button>
                         <button type="button" (click)="publishBlog()"
-                            [disabled]="!formAddBlog.valid || (fileSelected === undefined || fileSelectedBanner === undefined) || (tags.length < 1) || isPublishing || isSavingDraft"
+                            [disabled]="!formAddBlog.valid || (fileSelected === undefined || fileSelected === null || fileSelectedBanner === undefined || fileSelectedBanner === null || imageURLBanner === null || imageURL === null) || (tags.length < 1) || isPublishing || isSavingDraft"
                             class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none">
                             <ng-container *ngIf="!isPublishing; else publishing">
                                 Publicar

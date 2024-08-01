@@ -1,13 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, map } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ComentarioService {
 
-  URL_API: string = 'http://localhost:8080';
+  URL_API: string = `${environment.HOST_URL}`;
 
 
   private commentsSubject: BehaviorSubject<any[]> = new BehaviorSubject<any[]>([]);

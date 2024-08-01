@@ -48,7 +48,7 @@ export class LoginComponent {
       return { length: 'short' };
     }
 
-    if (value.length >= 6 && value.length <= 10) {
+    if (value.length >= 6 && value.length < 10) {
       return { length: 'medium' };
     }
 

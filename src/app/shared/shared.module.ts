@@ -18,6 +18,10 @@ import { ModalCommentComponent } from './components/modal-comment/modal-comment.
 import { CommentComponent } from './components/comment/comment.component';
 import { ModalCommentNotificationComponent } from './components/modal-comment-notification/modal-comment-notification.component';
 import { GenerarMilesPipe } from './pipes/generar-miles.pipe';
+import { DayJsPipe } from './pipes/day-js.pipe';
+import { CapitalizeFirstLetterPipe } from './pipes/capitalize-first-letter.pipe';
+import { NewlinePipe } from './pipes/newline.pipe';
+import { TruncateTextPipe } from './pipes/truncate-text.pipe';
 
 
 
@@ -39,6 +43,10 @@ import { GenerarMilesPipe } from './pipes/generar-miles.pipe';
     CommentComponent,
     ModalCommentNotificationComponent,
     GenerarMilesPipe,
+    DayJsPipe,
+    CapitalizeFirstLetterPipe,
+    NewlinePipe,
+    TruncateTextPipe,
   ],
   imports: [
     CommonModule,
@@ -60,6 +68,10 @@ import { GenerarMilesPipe } from './pipes/generar-miles.pipe';
     ModalNotificationComponent,
     PostsComponent,
     GenerarMilesPipe,
+    DayJsPipe,
+    CapitalizeFirstLetterPipe,
+    NewlinePipe,
+    TruncateTextPipe,
   ]
 })
 export class SharedModule { }

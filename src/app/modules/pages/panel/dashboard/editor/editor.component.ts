@@ -303,11 +303,11 @@ export class EditorComponent {
     }
 
     // Verificar si el titulo del blog contiene caracteres no permitidos
-    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
+    if (!/^[a-zA-ZÀ-ÿ\s,.\-'’:]+$/.test(value)) {
       return { invalidCharacters: true };
-    }
+    }                 
 
-    if (value.length > 80) {
+    if (value.length > 200) {
       return { length: 'long' };
     }
 
@@ -322,11 +322,11 @@ export class EditorComponent {
     }
 
     // Verificar si el titulo del blog contiene caracteres no permitidos
-    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
+    if (!/^[a-zA-ZÀ-ÿ\s,.\-'’:]+$/.test(value)) {
       return { invalidCharacters: true };
-    }
+    }                
 
-    if (value.length > 200) {
+    if (value.length > 350) {
       return { length: 'long' };
     }
 
@@ -341,11 +341,11 @@ export class EditorComponent {
     }
 
     // Verificar si el titulo del blog contiene caracteres no permitidos
-    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
+    if (!/^[a-zA-ZÀ-ÿ\s,.\-'’:]+$/.test(value)) {
       return { invalidCharacters: true };
-    }
+    }           
 
-    if (value.length > 100) {
+    if (value.length > 150) {
       return { length: 'long' };
     }
 
@@ -357,14 +357,9 @@ export class EditorComponent {
 
     if (!value) {
       return { required: true };
-    }
+    }   
 
-    // Verificar si el titulo del blog contiene caracteres no permitidos
-    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
-      return { invalidCharacters: true };
-    }
-
-    if (value.length > 1000) {
+    if (value.length > 3000) {
       return { length: 'long' };
     }
 

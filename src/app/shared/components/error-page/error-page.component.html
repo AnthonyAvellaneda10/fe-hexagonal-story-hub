@@ -39,6 +39,20 @@
                     class="mt-6 inline-block rounded bg-teal-600 px-5 py-3 text-sm font-medium text-white hover:bg-teal-700 focus:outline-none focus:ring transition-all duration-300">
                     Ir al incio
                 </a>
+
+                <ng-container *ngIf="userDetails !== null; else noLogin">
+                    <a routerLink="/dashboard/editor" *ngIf="isHomePage()"
+                        class="mt-6 inline-block rounded bg-teal-600 px-5 py-3 text-sm font-medium text-white hover:bg-teal-700 focus:outline-none focus:ring transition-all duration-300">
+                        Crear blog
+                    </a>
+                </ng-container>
+
+                <ng-template #noLogin>
+                    <a routerLink="/login" *ngIf="isHomePage()"
+                        class="mt-6 inline-block rounded bg-teal-600 px-5 py-3 text-sm font-medium text-white hover:bg-teal-700 focus:outline-none focus:ring transition-all duration-300">
+                        Crear blog
+                    </a>
+                </ng-template>
             </div>
         </div>
     </div>

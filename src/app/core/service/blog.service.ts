@@ -7,6 +7,7 @@ import { ListBlogUser } from '../models/listBlog.model';
 import { UserAddBlog } from '../models/user-add-blog.model';
 import { GetAllBlogs } from '../models/get-all-blogs.model';
 import { Page } from '../models/page.model';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,7 @@ export class BlogService {
 
   constructor(private http: HttpClient) { }
 
-  URL_API: string = 'http://localhost:8080/';
+  URL_API: string = `${environment.HOST_URL}/`;
 
   httpOptions = {
     headers: new HttpHeaders({
