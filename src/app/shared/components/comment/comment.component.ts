@@ -1,4 +1,5 @@
 import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { ComentarioService } from 'src/app/core/service/comentario.service';
 import { ModalCommentService } from 'src/app/core/service/modal-comment.service';
@@ -23,8 +24,9 @@ export class CommentComponent {
   textInput: string = '';
   showReplyForm: { [key: number]: boolean } = {};
   userDetails !: any;
+  slugBlog !: string;
 
-  constructor(private authService: AuthService, private modalCommentService: ModalCommentService, private comentarioService: ComentarioService) { }
+  constructor(private authService: AuthService, private modalCommentService: ModalCommentService, private comentarioService: ComentarioService, private activateRoute: ActivatedRoute) { }
 
   ngOnInit() {
     this.authService.userDetails$.subscribe(userDetails => {
@@ -39,6 +41,10 @@ export class CommentComponent {
 
 
     this.getReplies(this.comment);
+
+    this.slugBlog = this.activateRoute.snapshot.params['slug'];
+
+    
   }
 
   getReplies(comment: any): any[] {
@@ -124,6 +130,7 @@ export class CommentComponent {
         reply_to: this.comment.nombre_user,
         id_usuario: this.comment.id_usuario,
         id_blog: this.idBlog,
+        slug: this.slugBlog
       };
       this.comentarioService.publicarComentario(payload).subscribe(
         response => {

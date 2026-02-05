@@ -24,12 +24,18 @@ export class BlogService {
     })
   };
 
-  private blogsSubject = new BehaviorSubject<ListBlogUser[]>([]);
+  private blogsSubject = new BehaviorSubject<any>(null);
   blogs$ = this.blogsSubject.asObservable();
 
-  obtenerBlogsDelUsuario(email: string, page: number, size: number): Observable<ListBlogUser[]> {
-    return this.http.get<ListBlogUser[]>(`${this.URL_API}api/blog/usuario/${email}?page=${page}&size=${size}`).pipe(
-      tap(blogs => this.blogsSubject.next(blogs))
+  // obtenerBlogsDelUsuario(email: string, page: number, size: number): Observable<ListBlogUser[]> {
+  //   return this.http.get<ListBlogUser[]>(`${this.URL_API}api/blog/usuario/${email}?page=${page}&size=${size}`).pipe(
+  //     tap(blogs => this.blogsSubject.next(blogs))
+  //   );
+  // }
+
+  obtenerBlogsDelUsuario(email: string, page: number, size: number): Observable<any> {
+    return this.http.get<any>(`${this.URL_API}api/blog/usuario/${email}?page=${page}&size=${size}`).pipe(
+      tap(response => this.blogsSubject.next(response))
     );
   }
 
@@ -44,7 +50,7 @@ export class BlogService {
   // }
 
   obtenerTodosLosBlogs(page: number, size: number): Observable<Page<GetAllBlogs>> {
-    return this.http.get<Page<GetAllBlogs>>(`${this.URL_API}api/blog/list-blogs?page=${page}&size=${size}`);
+    return this.http.get<Page<GetAllBlogs>>(`${this.URL_API}api/blogs`);
   }
 
 
@@ -81,22 +87,72 @@ export class BlogService {
 
   editarBlog(payload: any): Observable<any> {
     return this.http.put<any>(`${this.URL_API}api/blog/update-blog`, payload).pipe(
-      tap(() => {
-        const currentBlogs = this.blogsSubject.getValue();
-        const updatedBlogs = currentBlogs.map(blog =>
-          blog.id_blog === payload.id_blog ? { ...blog, ...payload } : blog
-        );
-        this.blogsSubject.next(updatedBlogs);
+      tap((response) => {
+        // Después de la actualización exitosa, obtenemos los blogs actualizados
+        this.refreshBlogsAfterEdit(payload);
+      }),
+      catchError(error => {
+        console.error('Error en editarBlog:', error);
+        return throwError(() => error);
       })
     );
   }
 
+  // Nuevo método para refrescar los blogs después de una edición
+  private refreshBlogsAfterEdit(updatedBlog: any) {
+    const currentState = this.blogsSubject.getValue();
+    if (currentState && currentState.content) {
+      const updatedContent = currentState.content.map((blog: any) => {
+        if (blog.id_blog === updatedBlog.id_blog) {
+          return {
+            ...blog,
+            breve_descripcion: updatedBlog.breve_descripcion,
+            contenido_blog: updatedBlog.contenido_blog,
+            publicado: updatedBlog.publicado
+          };
+        }
+        return blog;
+      });
+
+      this.blogsSubject.next({
+        ...currentState,
+        content: updatedContent
+      });
+    }
+  }
+
+  // eliminarBlog(idBlog: number): Observable<any> {
+  //   return this.http.put<any>(`${this.URL_API}api/blog/delete-blog`, idBlog).pipe(
+  //     tap(() => {
+  //       console.log('Blog eliminado con éxito');
+  //       const currentBlogs = this.blogsSubject.getValue();
+  //       const updatedBlogs = currentBlogs.filter((blog: any) => blog.id_blog !== idBlog);
+  //       this.blogsSubject.next(updatedBlogs);
+        
+  //     })
+  //   );
+  // }
+
   eliminarBlog(idBlog: number): Observable<any> {
     return this.http.put<any>(`${this.URL_API}api/blog/delete-blog`, idBlog).pipe(
-      tap(() => {
+      tap((response) => {
+        console.log('Blog eliminado con éxito');
         const currentBlogs = this.blogsSubject.getValue();
-        const updatedBlogs = currentBlogs.filter(blog => blog.id_blog !== idBlog);
-        this.blogsSubject.next(updatedBlogs);
+        
+        if (currentBlogs && currentBlogs.content) {
+          const updatedContent = currentBlogs.content.filter((blog: any) => blog.id_blog !== idBlog);
+          
+          this.blogsSubject.next({
+            ...currentBlogs,
+            content: updatedContent
+          });
+        }
+        
+        return response;
+      }),
+      catchError(error => {
+        console.error('Error al eliminar el blog:', error);
+        return throwError(() => error);
       })
     );
   }

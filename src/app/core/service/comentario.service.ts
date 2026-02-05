@@ -16,8 +16,8 @@ export class ComentarioService {
 
   constructor(private http: HttpClient) { }
 
-  getComments(id_blog: number): Observable<any> {
-    return this.http.get<any>(this.URL_API + '/api/comentario/obtenerComentariosBlog/' + id_blog).pipe(
+  getComments(slug: string): Observable<any> {
+    return this.http.get<any>(this.URL_API + '/api/comentario/obtenerComentariosBlog/' + slug).pipe(
       map((response: any) => {
         this.commentsSubject.next(response.comments);
         return response;
@@ -29,7 +29,7 @@ export class ComentarioService {
     return this.http.post(this.URL_API + '/api/comentario/publicarComentario', payload)
       .pipe(
         map(response => {
-          this.getComments(payload.id_blog).subscribe();
+          this.getComments(payload.slug).subscribe();
           return response;
         }))
   }
@@ -38,7 +38,7 @@ export class ComentarioService {
     // Lo puedes hacer lo que quieras con el comentario editado
     return this.http.post<any>(`${this.URL_API}/api/comentario/editarComentario`, payload).pipe(
       map(response => {
-        this.getComments(payload.id_blog).subscribe();
+        this.getComments(payload.slug).subscribe();
         return response;
       }))
   }
@@ -47,7 +47,7 @@ export class ComentarioService {
     // Lo puedes hacer lo que quieras con el comentario eliminado
     return this.http.post<any>(`${this.URL_API}/api/comentario/eliminarComentario`, payload).pipe(
       map(response => {
-        this.getComments(payload.id_blog).subscribe();
+        this.getComments(payload.slug).subscribe();
         return response;
       }))
   }

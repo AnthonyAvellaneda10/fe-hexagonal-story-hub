@@ -10,6 +10,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { provideStorage,getStorage } from '@angular/fire/storage';
 import { initializeApp,provideFirebaseApp } from '@angular/fire/app';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { provideHotToastConfig } from '@ngneat/hot-toast';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -36,7 +37,7 @@ const firebaseConfig = {
     provideStorage(() => getStorage()) 
   ],
   exports: [],
-  providers: [],
+  providers: [provideHotToastConfig()],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

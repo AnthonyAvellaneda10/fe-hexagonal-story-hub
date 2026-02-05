@@ -28,9 +28,12 @@ export class PostsComponent {
   idUser !: string;
 
   userDetails !: any;
+  slugBlog !: string;
+
+  loader: boolean = false;
 
   constructor(
-                private route: ActivatedRoute, 
+                private activateRoute: ActivatedRoute, 
                 private router: Router, 
                 private authService: AuthService, 
                 private comentarioService: ComentarioService,
@@ -56,19 +59,24 @@ export class PostsComponent {
       this.comentarios = this.buildComments(comments);
     });
 
-    this.getCommentsProfesor();
+    this.getCommentsProfesor(this.activateRoute.snapshot.params['slug']);
+
+    this.slugBlog = this.activateRoute.snapshot.params['slug'];
   }
 
-  getCommentsProfesor() {
-    this.comentarioService.getComments(1).subscribe(
+  getCommentsProfesor(slug: string) {
+    this.loader = true
+    this.comentarioService.getComments(slug).subscribe(
       response => {
         this.count = response.comments.length;
         this.comentarios = this.buildComments(response.comments); // Accedemos a la propiedad 'comments'
+        this.loader = false
       },
       error => {
         // Manejar el error de forma apropiada, por ejemplo, redirigir o mostrar un mensaje de error
         console.error('Error al obtener los comentarios:', error);
         //this.router.navigate(['/profesores/carreras']);
+        this.loader = false
       }
     );
   }
@@ -187,6 +195,7 @@ export class PostsComponent {
         reply_to: replyTo,
         id_usuario: this.idUser,
         id_blog: this.idBlog,
+        slug: this.slugBlog
       };
       this.comentarioService.publicarComentario(payload).subscribe(
         response => {

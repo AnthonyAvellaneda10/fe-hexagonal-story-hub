@@ -24,7 +24,9 @@ export class ModalCommentComponent {
   userDetails !: any;
   @Input() idBlog !: number;
 
-  constructor(private route: ActivatedRoute, private router: Router, private authService: AuthService, private modalCommentService: ModalCommentService, private comentarioService: ComentarioService) { }
+  slugBlog !: string;
+
+  constructor(private activateRoute: ActivatedRoute, private router: Router, private authService: AuthService, private modalCommentService: ModalCommentService, private comentarioService: ComentarioService) { }
 
   ngOnInit(): void {
     this.modalCommentService.dialogEvent.subscribe((data: any) => {
@@ -56,6 +58,8 @@ export class ModalCommentComponent {
         this.userDetails = null;
       }
     });
+    
+    this.slugBlog = this.activateRoute.snapshot.params['slug'];
   }
 
   private desencriptarId(encryptedId: string): string {
@@ -96,7 +100,8 @@ export class ModalCommentComponent {
       const payload = {
         id_comentario: this.idComentario,
         comentario: this.editingCommentText,
-        id_blog: this.idBlog
+        id_blog: this.idBlog,
+        slug: this.slugBlog
       };
       this.comentarioService.editarComentario(payload).subscribe(
         response => {
@@ -118,7 +123,8 @@ export class ModalCommentComponent {
     } else {
       const payload = {
         id_comentario: this.idComentario,
-        id_blog: this.idBlog
+        id_blog: this.idBlog,
+        slug: this.slugBlog
       };
       this.comentarioService.eliminarComentario(payload).subscribe(
         response => {

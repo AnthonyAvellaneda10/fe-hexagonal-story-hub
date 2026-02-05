@@ -9,7 +9,17 @@ export class NewlinePipe implements PipeTransform {
     if (!value) {
       return value;
     }
-    return value.replace(/\n/g, '<br>');
+    
+    // Primero limpiamos las secuencias de escape múltiples
+    let processed = value.replace(/\\+/g, '\\');
+    
+    // Reemplazamos \n con saltos de línea HTML
+    processed = processed.replace(/\\n/g, '<br>');
+    
+    // Eliminamos cualquier backslash restante
+    processed = processed.replace(/\\/g, '');
+    
+    return processed;
   }
 
 }

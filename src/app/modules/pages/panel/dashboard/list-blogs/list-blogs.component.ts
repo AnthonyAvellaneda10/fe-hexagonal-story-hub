@@ -50,9 +50,12 @@ export class ListBlogsComponent {
 
     this.blogService.blogs$.subscribe(
       (response: any) => {
-        this.blogs = response.content;
-        this.totalElements = response.totalElements;
-        this.totalPages = response.totalPages;
+        if (response?.content) { // Verificamos que response y content existan
+          console.log('Actualizando lista de blogs:', response);
+          this.blogs = response.content;
+          this.totalElements = response.totalElements;
+          this.totalPages = response.totalPages;
+        }
       },
       (error) => {
         if (error.status === 404) {
@@ -107,6 +110,7 @@ export class ListBlogsComponent {
   }
 
   deleteBlog(blog: any): void {
+    console.log("Eliminando el blog:", blog);
     this.modalBlogService.openDialog(blog, 'delete');
   }
 
