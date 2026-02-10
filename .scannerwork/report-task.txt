@@ -2,5 +2,5 @@ projectKey=StoryHubFront
 serverUrl=http://localhost:9000
 serverVersion=25.9.0.112764
 dashboardUrl=http://localhost:9000/dashboard?id=StoryHubFront
-ceTaskId=5d6b2e46-247d-42a3-8203-b43e4a5669bc
-ceTaskUrl=http://localhost:9000/api/ce/task?id=5d6b2e46-247d-42a3-8203-b43e4a5669bc
+ceTaskId=cc9d0f18-9a19-4cbc-8881-a6718fefd4c3
+ceTaskUrl=http://localhost:9000/api/ce/task?id=cc9d0f18-9a19-4cbc-8881-a6718fefd4c3
