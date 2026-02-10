@@ -9,6 +9,8 @@ import { ModalBlogService } from 'src/app/core/service/modal-blog.service';
   styleUrls: ['./modal-blog.component.css']
 })
 export class ModalBlogComponent {
+  editingTitle: string = '';
+  originalTitle: string = '';
   editingBlogContent: string = '';
   originalBlogContent: string = '';
   editingBriefDescription: string = '';
@@ -23,6 +25,7 @@ export class ModalBlogComponent {
   @ViewChild('briefTextarea') briefTextarea!: ElementRef;
   @ViewChild('blogTextarea') blogTextarea!: ElementRef;
   idBlog !: number;
+  titulo !: string;
 
   constructor(private toast: HotToastService, private modalBlogService: ModalBlogService, private blogService: BlogService) { }
 
@@ -31,9 +34,12 @@ export class ModalBlogComponent {
       console.log("Data: ", data);
 
       this.idBlog = data.blog.id_blog;
+      this.titulo = data.blog.titulo;
 
       if (data.type === 'edit') {
         // Formatear el contenido antes de mostrarlo
+        this.originalTitle = data.blog.titulo;
+        this.editingTitle = data.blog.titulo;
         this.originalBlogContent = this.formatContent(data.blog.contenido_blog);
         this.editingBlogContent = this.formatContent(data.blog.contenido_blog);
         this.originalBriefDescription = this.formatContent(data.blog.breve_descripcion);
@@ -70,23 +76,35 @@ export class ModalBlogComponent {
   }
 
   onInputChange() {
-    this.isModified = this.editingBlogContent !== this.originalBlogContent ||
+    this.isModified = this.editingTitle !== this.originalTitle ||
+      this.editingBlogContent !== this.originalBlogContent ||
       this.editingBriefDescription !== this.originalBriefDescription ||
       this.selectedState !== this.originalState;
   }
 
   confirmEdit() {
-    const updatedData = {
-      id_blog: this.idBlog,
-      breve_descripcion: this.editingBriefDescription,
-      contenido_blog: this.editingBlogContent,
-      publicado: this.selectedState === 'Publicado'
-    };
-    console.log("Updated data: ", updatedData);
+    const updatedData: any = {};
+
+    if (this.editingTitle !== this.originalTitle) {
+      updatedData.titulo = this.editingTitle;
+    }
+    if (this.editingBriefDescription !== this.originalBriefDescription) {
+      updatedData.breve_descripcion = this.editingBriefDescription;
+    }
+    if (this.editingBlogContent !== this.originalBlogContent) {
+      updatedData.contenido_blog = this.editingBlogContent;
+    }
+    const isPublicado = this.selectedState === 'Publicado';
+    const wasPublicado = this.originalState === 'Publicado';
+    if (isPublicado !== wasPublicado) {
+      updatedData.publicado = isPublicado;
+    }
+
+    console.log("Updated data (partial snake_case): ", updatedData);
 
     this.isLoading = true;
 
-    this.blogService.editarBlog(updatedData).subscribe(
+    this.blogService.editarBlog(this.idBlog, updatedData).subscribe(
       response => {
         this.toast.success('Se editó el blog correctamente',
           {
@@ -96,7 +114,6 @@ export class ModalBlogComponent {
             icon: '✅',
           }
         );
-        // this.modalBlogService.openDialogNotification(response, 'success');
         this.hideDialog('edit');
       },
       error => {
@@ -107,7 +124,6 @@ export class ModalBlogComponent {
             icon: '❌',
           }
         );
-        // this.modalBlogService.openDialogNotification(error, 'error');
         this.hideDialog('edit');
       }, () => {
         this.isLoading = false;
@@ -123,7 +139,7 @@ export class ModalBlogComponent {
         this.toast.success('Se eliminó el blog correctamente',
           {
             duration: 5000,
-            position: 'bottom-right',
+            position: 'top-right',
             dismissible: true,
             icon: '✅',
           }
@@ -136,7 +152,7 @@ export class ModalBlogComponent {
       error => {
         this.toast.error('Ups! Ocurrió un error al eliminar el blog',
           {
-            position: 'bottom-right',
+            position: 'top-right',
             dismissible: true,
             icon: '❌',
           }

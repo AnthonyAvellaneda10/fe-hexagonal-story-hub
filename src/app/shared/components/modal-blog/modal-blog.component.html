@@ -45,7 +45,7 @@
               </h3>
               <div class="mt-2">
                 <p class="text-sm text-gray-500">
-                  ¿Está seguro de que desea eliminar su blog? Esta acción no se
+                  ¿Está seguro de que desea eliminar <b>{{titulo}}</b>? Esta acción no se
                   puede deshacer.
                 </p>
               </div>
@@ -59,9 +59,9 @@
             class="inline-flex w-full justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-500 sm:ml-3 sm:w-auto transition-all duration-300 disabled:opacity-50 disabled:pointer-events-none"
             (click)="confirmDelete()"
           >
-            <ng-container *ngIf="isLoading; else noLoading">
+            <ng-container *ngIf="isLoading; else noLoadingDelete">
                 <div class="flex items-center gap-2">
-                  <span>Elimando</span>
+                  <span>Eliminando</span>
                   <div
                     class="animate-spin inline-block size-6 border-[2px] border-current border-t-transparent text-red-600 rounded-full"
                     role="status"
@@ -70,7 +70,7 @@
                 </div>
               </ng-container>
 
-              <ng-template #noLoading>
+              <ng-template #noLoadingDelete>
                 <span>Eliminar</span>
               </ng-template>
           </button>
@@ -133,6 +133,23 @@
 
               <div class="mt-2">
                 <form class="mb-6" (ngSubmit)="confirmEdit()">
+                  <div class="text-gray-500 text-sm mb-2 font-medium">
+                    <p>Título:</p>
+                  </div>
+                  <div
+                    class="py-2 px-4 mb-4 bg-white rounded-lg rounded-t-lg border-2 border-teal-700"
+                  >
+                    <input
+                      id="blogTitle"
+                      name="blogTitle"
+                      [(ngModel)]="editingTitle"
+                      class="px-0 w-full text-sm text-stone-950 border-0 focus:ring-0 focus:outline-none placeholder-gray-400"
+                      placeholder="Escribe el título del blog..."
+                      required
+                      (input)="onInputChange()"
+                    />
+                  </div>
+
                   <div class="text-gray-500 text-sm mb-2 font-medium">
                     <p>Breve descripción:</p>
                   </div>
@@ -397,7 +414,7 @@
                       [disabled]="!isModified || isLoading"
                       class="inline-flex items-center py-2.5 px-4 text-xs font-medium text-center text-white bg-teal-700 rounded-lg focus:ring-teal-200 focus:ring-primary-900 hover:bg-teal-800 disabled:pointer-events-none disabled:opacity-50 transition-all duration-300"
                     >
-                      <ng-container *ngIf="isLoading; else noLoading">
+                      <ng-container *ngIf="isLoading; else noLoadingEdit">
                         <div class="flex items-center gap-2">
                           <span>Guardando</span>
                           <div
@@ -408,7 +425,7 @@
                         </div>
                       </ng-container>
 
-                      <ng-template #noLoading>
+                      <ng-template #noLoadingEdit>
                         <span>Guardar</span>
                       </ng-template>
                     </button>

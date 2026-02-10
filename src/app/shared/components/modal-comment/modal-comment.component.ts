@@ -25,14 +25,18 @@ export class ModalCommentComponent {
   @Input() idBlog !: number;
 
   slugBlog !: string;
+  parentComentarioId: number | null = null;
+  replyTo: string | null = null;
 
   constructor(private activateRoute: ActivatedRoute, private router: Router, private authService: AuthService, private modalCommentService: ModalCommentService, private comentarioService: ComentarioService) { }
 
   ngOnInit(): void {
     this.modalCommentService.dialogEvent.subscribe((data: any) => {
-      
+
       // Obtener el id del comentario a editar o eliminar
       this.idComentario = data.comment.id_comentario;
+      this.parentComentarioId = data.comment.parent_comentario_id || null;
+      this.replyTo = data.comment.reply_to || null;
 
       if (data.type === 'edit') {
         this.originalCommentText = data.comment.comentario;
@@ -47,18 +51,12 @@ export class ModalCommentComponent {
       }
     });
 
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.userDetails = userDetails;
-        this.emailUser = userDetails.email;
-        this.idUser = userDetails.id_usuario;
-      } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
-        this.userDetails = null;
-      }
-    });
-    
+    this.userDetails = this.authService.currentUser();
+    if (this.userDetails) {
+      this.emailUser = this.userDetails.email;
+      this.idUser = this.userDetails.id_usuario;
+    }
+
     this.slugBlog = this.activateRoute.snapshot.params['slug'];
   }
 
@@ -97,20 +95,23 @@ export class ModalCommentComponent {
     if (this.userDetails === null) {
       return;
     } else {
-      const payload = {
-        id_comentario: this.idComentario,
-        comentario: this.editingCommentText,
-        id_blog: this.idBlog,
-        slug: this.slugBlog
+      const payload: any = {
+        comentario: this.editingCommentText
       };
-      this.comentarioService.editarComentario(payload).subscribe(
+
+      if (this.parentComentarioId) {
+        payload.parent_comentario_id = this.parentComentarioId;
+        payload.reply_to = this.replyTo;
+      }
+
+      this.comentarioService.editarComentario(this.idBlog, this.idComentario, payload).subscribe(
         response => {
           this.modalCommentService.openDialogNotification(response, 'success');
           this.hideDialog('edit');
         },
         error => {
           this.modalCommentService.openDialogNotification(error, 'error');
-          console.error('Error al enviar comentario:', error);
+          console.error('Error al editar comentario:', error);
         }
       );
     }
@@ -121,19 +122,14 @@ export class ModalCommentComponent {
     if (this.userDetails === null) {
       return;
     } else {
-      const payload = {
-        id_comentario: this.idComentario,
-        id_blog: this.idBlog,
-        slug: this.slugBlog
-      };
-      this.comentarioService.eliminarComentario(payload).subscribe(
+      this.comentarioService.eliminarComentario(this.idBlog, this.idComentario).subscribe(
         response => {
           this.modalCommentService.openDialogNotification(response, 'success');
           this.hideDialog('delete');
         },
         error => {
           this.modalCommentService.openDialogNotification(error, 'error');
-          console.error('Error al enviar comentario:', error);
+          console.error('Error al eliminar comentario:', error);
         }
       );
     }

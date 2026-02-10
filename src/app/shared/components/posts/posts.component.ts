@@ -1,8 +1,10 @@
-import { Component, HostListener, Input } from '@angular/core';
+import { Component, HostListener, Input, effect } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from 'src/app/core/service/auth.service';
+import { BlogService } from 'src/app/core/service/blog.service';
 import { ComentarioService } from 'src/app/core/service/comentario.service';
 import { ModalCommentService } from 'src/app/core/service/modal-comment.service';
+import { CommentResponse } from 'src/app/core/models/comment.model';
 
 @Component({
   selector: 'app-posts',
@@ -13,7 +15,7 @@ export class PostsComponent {
   isAvailable: boolean[] = [];
   isAvailableBox: boolean = false;
   textInput: string[] = [];
-  comentarios: any[] = [];
+  comentarios: CommentResponse[] = [];
   count !: number;
   openCommentId: number | null = null;
   showReplyForm: { [key: number]: boolean } = {};
@@ -33,79 +35,66 @@ export class PostsComponent {
   loader: boolean = false;
 
   constructor(
-                private activateRoute: ActivatedRoute, 
-                private router: Router, 
-                private authService: AuthService, 
-                private comentarioService: ComentarioService,
-                private modalCommentService: ModalCommentService) {
+    private activateRoute: ActivatedRoute,
+    private router: Router,
+    private authService: AuthService,
+    private blogService: BlogService,
+    private comentarioService: ComentarioService,
+    private modalCommentService: ModalCommentService) {
 
-  }
-
-  ngOnInit() {
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.userDetails = userDetails;
-        this.emailUser = userDetails.email;
-        this.idUser = userDetails.id_usuario;
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user) {
+        this.userDetails = user;
+        this.emailUser = user.email;
+        this.idUser = user.id_usuario.toString();
       } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
         this.userDetails = null;
+        this.emailUser = '';
+        this.idUser = '';
       }
     });
 
+  }
+
+  ngOnInit(): void {
     this.comentarioService.comments$.subscribe(comments => {
-      this.count = comments.length;
-      this.comentarios = this.buildComments(comments);
+      this.processComments(comments);
     });
 
-    this.getCommentsProfesor(this.activateRoute.snapshot.params['slug']);
-
+    this.getCommentsProfesor();
     this.slugBlog = this.activateRoute.snapshot.params['slug'];
   }
 
-  getCommentsProfesor(slug: string) {
-    this.loader = true
-    this.comentarioService.getComments(slug).subscribe(
-      response => {
-        this.count = response.comments.length;
-        this.comentarios = this.buildComments(response.comments); // Accedemos a la propiedad 'comments'
-        this.loader = false
+  getCommentsProfesor() {
+    this.loader = true;
+    this.comentarioService.getComments(this.idBlog).subscribe({
+      next: (response) => {
+        this.loader = false;
       },
-      error => {
-        // Manejar el error de forma apropiada, por ejemplo, redirigir o mostrar un mensaje de error
+      error: (error) => {
         console.error('Error al obtener los comentarios:', error);
-        //this.router.navigate(['/profesores/carreras']);
-        this.loader = false
-      }
-    );
-  }
-
-  desencriptarId(encryptedId: string): string {
-    try {
-      return atob(encryptedId);
-    } catch (e) {
-      console.error("Error desencriptando ID", e);
-      throw e; // Relanzar el error para que sea manejado donde se llama la función
-    }
-  }
-
-  buildComments(comments: any[]): any[] {
-    const commentMap = new Map<number, any>();
-
-    comments.forEach(comment => {
-      comment.replies = [];
-      comment.showReplies = false;
-      commentMap.set(comment.id_comentario, comment);
-    });
-
-    comments.forEach(comment => {
-      if (commentMap.has(comment.parent_comentario_id)) {
-        commentMap.get(comment.parent_comentario_id).replies.push(comment);
+        this.loader = false;
       }
     });
+  }
 
-    return comments.filter(comment => comment.parent_comentario_id === null);
+  processComments(comments: CommentResponse[]): void {
+    // El backend ya envía una estructura de árbol en 'replies'.
+    // Usamos el contenido tal cual viene del servicio (ya procesado recursivamente).
+    this.comentarios = comments;
+    this.count = this.calculateTotalComments(comments);
+  }
+
+  calculateTotalComments(comments: CommentResponse[]): number {
+    let total = 0;
+    comments.forEach(comment => {
+      total += 1; // El comentario en sí
+      if (comment.replies && comment.replies.length > 0) {
+        total += this.calculateTotalComments(comment.replies);
+      }
+    });
+    return total;
   }
 
   toggleReplies(comment: any) {
@@ -134,7 +123,7 @@ export class PostsComponent {
     this.isAvailable[index] = input.trim().length > 0;
   }
 
-  onKeydown(event: KeyboardEvent, index: number, parentComment: number | null, replyTo: string | null): void {
+  onKeydown(event: KeyboardEvent, index: number, parentComment: number | null, replyTo: string | null | undefined): void {
     if (event.key === 'Enter') {
       event.preventDefault();
       if (this.isAvailable[index]) {
@@ -143,32 +132,29 @@ export class PostsComponent {
     }
   }
 
-  sendMessage(index: number, parentComment: number | null, replyTo: string | null): void {
+  sendMessage(index: number, parentComment: number | null, replyTo: string | null | undefined): void {
     const cleanedText = this.cleanText(this.textInput[index]);
     if (cleanedText) {
-      // Agregar el mensaje del usuario a la lista de mensajes
       this.postComment(cleanedText, parentComment, replyTo);
     }
-    // Limpiar el área de entrada después de enviar el mensaje
     this.textInput[index] = '';
     this.isAvailable[index] = false;
-    this.showReplyForm[index] = false; // Ocultar el formulario después de enviar el mensaje
+    this.showReplyForm[index] = false;
   }
 
   cancelMessage(index: number): void {
     this.textInput[index] = '';
     this.isAvailable[index] = false;
-    this.showReplyForm[index] = false; // Ocultar el formulario al cancelar
+    this.showReplyForm[index] = false;
   }
 
   cleanText(text: string): string {
-    // Remove leading/trailing spaces and reduce multiple spaces to a single space
     return text.trim().replace(/\s+/g, ' ');
   }
 
   replyComment(comment: any): void {
     this.showReplyForm[comment.id_comentario] = true;
-    this.openCommentId = null; // Cerrar el menú de opciones
+    this.openCommentId = null;
   }
 
   encriptarId(id: string): string {
@@ -176,30 +162,30 @@ export class PostsComponent {
   }
 
   editComment(comment: any) {
-    // Lo puedes hacer lo que quieras con el comentario editado
     this.modalCommentService.openDialog(comment, 'edit');
   }
 
   deleteComment(comment: any) {
-    // Lo puedes hacer lo que quieras con el comentario eliminado
     this.modalCommentService.openDialog(comment, 'delete');
   }
 
-  postComment(message: any, parentComment: number | null, replyTo: string | null) {
-    if (this.userDetails === null) {
+  postComment(message: string, parentComment: number | null, replyTo: string | null | undefined) {
+    const user = this.authService.currentUser();
+    if (!user) {
+      this.router.navigate(['/login']);
       return;
     } else {
-      const payload = {
-        comentario: message,
-        parent_comentario_id: parentComment,
-        reply_to: replyTo,
-        id_usuario: this.idUser,
-        id_blog: this.idBlog,
-        slug: this.slugBlog
+      const payload: any = {
+        comentario: message
       };
-      this.comentarioService.publicarComentario(payload).subscribe(
+
+      if (parentComment !== null) {
+        payload.parent_comentario_id = parentComment;
+        payload.reply_to = replyTo;
+      }
+
+      this.comentarioService.publicarComentario(this.idBlog, payload).subscribe(
         response => {
-          //console.log('Comentario enviado exitosamente:', response);
           this.modalCommentService.openDialogNotification(response, 'success');
           if (parentComment !== null) {
             this.showReplyForm[parentComment] = false;

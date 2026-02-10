@@ -88,25 +88,30 @@
         </p>
     </div>
 
-    <div class="replies comments-wrp">
-        <form class="mb-6" *ngIf="showReplyForm[comment.id_comentario]">
-            <div class="py-2 px-4 mb-4 bg-white rounded-lg rounded-t-lg border-2 border-teal-700">
-                <textarea id="comment" name="comment" rows="6" (input)="onInput($event)" (keydown)="onKeydown($event)"
-                    [(ngModel)]="textInput"
-                    class="resize-none px-0 w-full text-sm text-stone-950 border-0 focus:ring-0 focus:outline-none placeholder-gray-400"
-                    placeholder="Responde a {{ comment.nombre_completo }}..." required></textarea>
+    <div class="grid transition-all duration-300 ease-in-out"
+        [ngClass]="showReplyForm[comment.id_comentario] ? 'grid-rows-[1fr] opacity-100 mb-6' : 'grid-rows-[0fr] opacity-0 mb-0'">
+        <div class="overflow-hidden">
+            <div class="replies comments-wrp">
+                <form>
+                    <div class="py-2 px-4 mb-4 bg-white rounded-lg rounded-t-lg border-2 border-teal-700">
+                        <textarea id="comment" name="comment" rows="6" (input)="onInput($event)" (keydown)="onKeydown($event)"
+                            [(ngModel)]="textInput"
+                            class="resize-none px-0 w-full text-sm text-stone-950 border-0 focus:ring-0 focus:outline-none placeholder-gray-400"
+                            placeholder="Responde a {{ comment.nombre_completo }}..." required></textarea>
+                    </div>
+                    <div class="flex gap-2 pb-4">
+                        <button type="submit" [disabled]="!isAvailable" (click)="sendMessage()"
+                            class="inline-flex items-center py-2.5 px-4 text-xs font-medium text-center text-white bg-teal-700 rounded-lg focus:ring-teal-200 focus:ring-primary-900 hover:bg-teal-800 disabled:pointer-events-none disabled:opacity-50 transition-all duration-300">
+                            Comentar
+                        </button>
+                        <button type="submit" [disabled]="!isAvailable" (click)="cancelMessage()"
+                            class="inline-flex items-center py-2.5 px-4 text-xs font-medium text-center text-white bg-red-500 rounded-lg focus:ring-teal-200 focus:ring-primary-900 hover:bg-red-700 disabled:pointer-events-none disabled:opacity-50 transition-all duration-300">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
             </div>
-            <div class="flex gap-2">
-                <button type="submit" [disabled]="!isAvailable" (click)="sendMessage()"
-                    class="inline-flex items-center py-2.5 px-4 text-xs font-medium text-center text-white bg-teal-700 rounded-lg focus:ring-teal-200 focus:ring-primary-900 hover:bg-teal-800 disabled:pointer-events-none disabled:opacity-50 transition-all duration-300">
-                    Comentar
-                </button>
-                <button type="submit" [disabled]="!isAvailable" (click)="cancelMessage()"
-                    class="inline-flex items-center py-2.5 px-4 text-xs font-medium text-center text-white bg-red-500 rounded-lg focus:ring-teal-200 focus:ring-primary-900 hover:bg-red-700 disabled:pointer-events-none disabled:opacity-50 transition-all duration-300">
-                    Cancelar
-                </button>
-            </div>
-        </form>
+        </div>
     </div>
 
     <button (click)="toggleReplies(comment)"
@@ -127,10 +132,16 @@
         {{ comment.showReplies ? 'Ocultar' : 'Mostrar' }} {{ comment.replies.length }}
         respuesta{{ comment.replies.length > 1 ? 's' : '' }}
     </button>
-    <div class="replies comments-wrp" *ngIf="comment.showReplies">
-        <ng-container *ngFor="let reply of getReplies(comment)">
-            <app-comment [comment]="reply" [openCommentId]="openCommentId" (toggleMenu)="toggleMenu.emit($event)"
-                [isValid]="isValid" [idCurso]="idCurso" [idProfesor]="idProfesor" [emailUser]="emailUser"></app-comment>
-        </ng-container>
+
+    <div class="grid transition-all duration-300 ease-in-out"
+        [ngClass]="comment.showReplies ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'">
+        <div class="overflow-hidden">
+            <div class="replies comments-wrp">
+                <ng-container *ngFor="let reply of getReplies(comment)">
+                    <app-comment [comment]="reply" [openCommentId]="openCommentId" (toggleMenu)="toggleMenu.emit($event)"
+                        [isValid]="isValid" [idCurso]="idCurso" [idProfesor]="idProfesor" [emailUser]="emailUser" [idBlog]="idBlog"></app-comment>
+                </ng-container>
+            </div>
+        </div>
     </div>
 </div>
