@@ -10,9 +10,7 @@ import { AlertService } from 'src/app/core/service/alert.service';
 export class ToastComponent implements OnInit {
   lastToast: Toast | null = null;
 
-  constructor(
-    private readonly alertService: AlertService
-  ) { }
+  constructor(private readonly alertService: AlertService) {}
 
   ngOnInit(): void {
     this.alertService.getToasts().subscribe((toast: Toast) => {

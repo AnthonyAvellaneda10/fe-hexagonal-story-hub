@@ -4,11 +4,16 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'mostrarMiles'
 })
 export class GenerarMilesPipe implements PipeTransform {
-
-  transform(number: number, args?: any): any {
-    if (isNaN(number)) return null; // will only work value is a number
-    if (number === null) return null;
-    if (number === 0) return 0;
+  transform(number: number, _args?: any): any {
+    if (isNaN(number)) {
+      return null;
+    } // will only work value is a number
+    if (number === null) {
+      return null;
+    }
+    if (number === 0) {
+      return 0;
+    }
     let abs = Math.abs(number);
     const rounder = Math.pow(10, 1);
     const isNegative = number < 0; // will also work for Negative numbers
@@ -35,5 +40,4 @@ export class GenerarMilesPipe implements PipeTransform {
 
     return (isNegative ? '-' : '') + abs + key;
   }
-
 }

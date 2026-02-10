@@ -13,8 +13,7 @@ import { ResponseWrapper } from '../models/response-wrapper.model';
   providedIn: 'root'
 })
 export class BlogService {
-
-  constructor(private readonly http: HttpClient) { }
+  constructor(private readonly http: HttpClient) {}
 
   URL_API: string = environment.HOST_URL;
 
@@ -34,17 +33,16 @@ export class BlogService {
   // }
 
   obtenerBlogsDelUsuario(email: string, page: number, size: number): Observable<ResponseWrapper<Page<GetAllBlogs>>> {
-    return this.http.get<ResponseWrapper<Page<GetAllBlogs>>>(`${this.URL_API}/api/blog/usuario/${email}?page=${page}&size=${size}`).pipe(
-      tap(response => this.blogsSubject.next(response.data))
-    );
+    return this.http
+      .get<ResponseWrapper<Page<GetAllBlogs>>>(`${this.URL_API}/api/blog/usuario/${email}?page=${page}&size=${size}`)
+      .pipe(tap((response) => this.blogsSubject.next(response.data)));
   }
 
   getMyBlogs(page: number, size: number): Observable<ResponseWrapper<Page<ListBlogUser>>> {
-    return this.http.get<ResponseWrapper<Page<ListBlogUser>>>(`${this.URL_API}/api/blogs/me?page=${page}&size=${size}`).pipe(
-      tap(response => this.blogsSubject.next(response.data))
-    );
+    return this.http
+      .get<ResponseWrapper<Page<ListBlogUser>>>(`${this.URL_API}/api/blogs/me?page=${page}&size=${size}`)
+      .pipe(tap((response) => this.blogsSubject.next(response.data)));
   }
-
 
   // obtenerTodosLosBlogs(): Observable<GetAllBlogs[]> {
   //   return this.http.get<any[]>(`${this.URL_API}api/blog/list-blogs`).pipe(
@@ -57,18 +55,17 @@ export class BlogService {
 
   obtenerTodosLosBlogs(page: number, size: number): Observable<ResponseWrapper<Page<GetAllBlogs>>> {
     // Probamos con el endpoint que antes funcionaba si 'api/blogs' devuelve vacío
-    return this.http.get<ResponseWrapper<Page<GetAllBlogs>>>(`${this.URL_API}/api/blogs`);
+    return this.http.get<ResponseWrapper<Page<GetAllBlogs>>>(`${this.URL_API}/api/blogs?page=${page}&size=${size}`);
   }
 
-
   loadImage(imageUrl: string): Observable<void> {
-    return new Observable<void>(observer => {
+    return new Observable<void>((observer) => {
       const image = new Image();
       image.onload = () => {
         observer.next();
         observer.complete();
       };
-      image.onerror = error => {
+      image.onerror = (error) => {
         observer.error(error);
       };
       image.src = imageUrl;
@@ -103,8 +100,7 @@ export class BlogService {
         const updatedBlog = response.data || response;
         this.refreshBlogsAfterEdit(id, updatedBlog);
       }),
-      catchError(error => {
-        console.error('Error en editarBlog:', error);
+      catchError((error) => {
         return throwError(() => error);
       })
     );
@@ -146,7 +142,6 @@ export class BlogService {
   eliminarBlog(idBlog: number): Observable<any> {
     return this.http.delete<any>(`${this.URL_API}/api/blogs/${idBlog}`).pipe(
       tap((response) => {
-        console.log('Blog eliminado con éxito');
         const currentBlogs = this.blogsSubject.getValue();
 
         if (currentBlogs?.content) {
@@ -161,8 +156,7 @@ export class BlogService {
 
         return response;
       }),
-      catchError(error => {
-        console.error('Error al eliminar el blog:', error);
+      catchError((error) => {
         return throwError(() => error);
       })
     );
@@ -180,5 +174,4 @@ export class BlogService {
 
     return throwError(() => errorMessage);
   }
-
 }

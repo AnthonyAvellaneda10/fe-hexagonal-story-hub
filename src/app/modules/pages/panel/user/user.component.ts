@@ -12,15 +12,14 @@ import { Page } from 'src/app/core/models/page.model';
   styleUrls: ['./user.component.css']
 })
 export class UserComponent implements OnInit {
-
-  user !: PublicProfileUser;
-  blogs !: PublicProfileBlog[];
-  pagination !: Page<PublicProfileBlog>;
+  user!: PublicProfileUser;
+  blogs!: PublicProfileBlog[];
+  pagination!: Page<PublicProfileBlog>;
   showLoader: boolean = false;
   showError: boolean = false;
   public hasLoaded: boolean = false;
 
-  username !: string;
+  username!: string;
 
   constructor(
     private readonly title: Title,
@@ -28,7 +27,7 @@ export class UserComponent implements OnInit {
     private readonly alertService: AlertService,
     private readonly route: ActivatedRoute
   ) {
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const idFromParams = params['username']; // Obtiene el parámetro como cadena
       if (typeof idFromParams === 'string' && idFromParams) {
         if (!isNaN(Number(idFromParams))) {
@@ -71,15 +70,15 @@ export class UserComponent implements OnInit {
         this.blogs = response.data.blogs.content;
         this.pagination = response.data.blogs;
 
-        this.title.setTitle(this.user.full_name + " | Story Hub");
+        this.title.setTitle(this.user.full_name + ' | Story Hub');
       },
       error: (error) => {
         if (error.status === 0) {
-          this.alertService.setMessageError("Servidor no encontrado");
-          this.title.setTitle("Servidor no encontrado | Story Hub");
+          this.alertService.setMessageError('Servidor no encontrado');
+          this.title.setTitle('Servidor no encontrado | Story Hub');
         } else {
           this.alertService.setMessageError(error.error.message);
-          this.title.setTitle(error.error.message + " | Story Hub");
+          this.title.setTitle(error.error.message + ' | Story Hub');
         }
 
         this.showError = true;

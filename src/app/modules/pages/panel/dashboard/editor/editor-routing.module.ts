@@ -6,7 +6,7 @@ const routes: Routes = [
   {
     path: '',
     component: EditorComponent,
-    title: 'Crea un nuevo blog | Story Hub',
+    title: 'Crea un nuevo blog | Story Hub'
   }
 ];
 
@@ -14,4 +14,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class EditorRoutingModule { }
+export class EditorRoutingModule {}

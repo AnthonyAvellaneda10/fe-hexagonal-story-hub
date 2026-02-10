@@ -1,14 +1,9 @@
 <app-navbar></app-navbar>
 
-<section
-  class="relative min-h-screen bg-gray-50/50 pb-20 animate__animated animate__fadeIn"
-  *ngIf="user"
->
+<section class="relative min-h-screen bg-gray-50/50 pb-20 animate__animated animate__fadeIn" *ngIf="user">
   <!-- Header/Cover Section -->
   <div class="relative h-64 md:h-80 overflow-hidden">
-    <div
-      class="absolute inset-0 bg-gradient-to-r from-teal-600 to-indigo-700"
-    ></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-teal-600 to-indigo-700"></div>
     <img
       src="https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=2000&auto=format&fit=crop"
       alt="Cover"
@@ -17,21 +12,13 @@
   </div>
 
   <!-- Main Content -->
-  <div
-    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 md:-mt-32 relative z-10"
-  >
-    <div
-      class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 overflow-hidden border border-gray-100"
-    >
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 md:-mt-32 relative z-10">
+    <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 overflow-hidden border border-gray-100">
       <div class="p-6 md:p-10 lg:p-12">
-        <div
-          class="flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-10"
-        >
+        <div class="flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-10">
           <!-- Profile Image -->
           <div class="relative">
-            <div
-              class="size-32 md:size-44 rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-gray-100"
-            >
+            <div class="size-32 md:size-44 rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-gray-100">
               <img
                 [src]="user.imagen_perfil"
                 [alt]="user.full_name"
@@ -42,10 +29,7 @@
                 }"
                 class="w-full h-full object-cover transition-opacity duration-300"
               />
-              <div
-                *ngIf="!hasLoaded"
-                class="absolute inset-0 flex items-center justify-center bg-gray-100"
-              >
+              <div *ngIf="!hasLoaded" class="absolute inset-0 flex items-center justify-center bg-gray-100">
                 <div class="animate-pulse w-full h-full bg-gray-200"></div>
               </div>
             </div>
@@ -53,30 +37,19 @@
 
           <!-- User Info & Action -->
           <div class="flex-1 text-center md:text-left">
-            <div
-              class="flex flex-col md:flex-row md:items-center justify-between gap-4"
-            >
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h1
-                  class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight"
-                >
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">
                   {{ user.full_name }}
                 </h1>
-                <p class="text-teal-600 font-medium text-lg mt-1">
-                  @{{ user.username }}
-                </p>
+                <p class="text-teal-600 font-medium text-lg mt-1">@{{ user.username }}</p>
               </div>
               <div class="flex items-center justify-center gap-3">
                 <a
                   [href]="'mailto:' + user.username"
                   class="inline-flex items-center px-6 py-3 border border-transparent text-sm font-semibold rounded-xl shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all duration-300"
                 >
-                  <svg
-                    class="mr-2 -ml-1 size-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg class="mr-2 -ml-1 size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
                       stroke-linejoin="round"
@@ -90,9 +63,7 @@
             </div>
 
             <!-- Social Links -->
-            <div
-              class="mt-6 flex flex-wrap justify-center md:justify-start gap-4"
-            >
+            <div class="mt-6 flex flex-wrap justify-center md:justify-start gap-4">
               <a
                 *ngIf="user.linkedin"
                 [href]="user.linkedin"
@@ -123,17 +94,9 @@
                 target="_blank"
                 class="p-2.5 rounded-xl bg-gray-50 text-gray-500 hover:text-pink-600 hover:bg-pink-50 transition-all duration-300 border border-gray-100"
               >
-                <svg
-                  class="size-6"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                >
+                <svg class="size-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                  <path
-                    d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
-                  ></path>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                 </svg>
               </a>
@@ -168,16 +131,9 @@
         <!-- Description Section -->
         <div class="mt-10 md:mt-12 pt-8 md:pt-10 border-t border-gray-100">
           <div class="max-w-3xl">
-            <h2
-              class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4"
-            >
-              Sobre mí
-            </h2>
+            <h2 class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4">Sobre mí</h2>
             <p class="text-gray-600 text-lg leading-relaxed">
-              {{
-                user.descripcion ||
-                  "Este usuario aún no ha añadido una descripción."
-              }}
+              {{ user.descripcion || 'Este usuario aún no ha añadido una descripción.' }}
             </p>
           </div>
         </div>
@@ -188,11 +144,7 @@
     <div class="mt-16 md:mt-24">
       <div class="flex items-end justify-between mb-10 md:mb-12">
         <div>
-          <h2
-            class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight"
-          >
-            Publicaciones
-          </h2>
+          <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">Publicaciones</h2>
           <p class="text-gray-500 mt-2 text-lg">
             Explora las historias y conocimientos compartidos por
             {{ user.full_name }}
@@ -202,7 +154,7 @@
           <span
             class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-teal-50 text-teal-700 border border-teal-100"
           >
-            {{ blogs.length }} {{ blogs.length === 1 ? "Blog" : "Blogs" }}
+            {{ blogs.length }} {{ blogs.length === 1 ? 'Blog' : 'Blogs' }}
           </span>
         </div>
       </div>
@@ -212,15 +164,8 @@
         *ngIf="blogs.length === 0"
         class="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-200"
       >
-        <div
-          class="inline-flex items-center justify-center size-20 rounded-2xl bg-gray-50 text-gray-400 mb-6"
-        >
-          <svg
-            class="size-10"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
+        <div class="inline-flex items-center justify-center size-20 rounded-2xl bg-gray-50 text-gray-400 mb-6">
+          <svg class="size-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -230,16 +175,11 @@
           </svg>
         </div>
         <h3 class="text-xl font-bold text-gray-900">Sin publicaciones</h3>
-        <p class="text-gray-500 mt-2">
-          Este autor aún no ha publicado ninguna historia.
-        </p>
+        <p class="text-gray-500 mt-2">Este autor aún no ha publicado ninguna historia.</p>
       </div>
 
       <!-- Blog Grid -->
-      <div
-        *ngIf="blogs.length > 0"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-      >
+      <div *ngIf="blogs.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <article
           *ngFor="let blog of blogs"
           class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-teal-500/30 hover:shadow-2xl hover:shadow-teal-500/10 transition-all duration-500 flex flex-col h-full"
@@ -254,23 +194,16 @@
               <span
                 class="px-3 py-1 bg-white/90 backdrop-blur-sm text-xs font-bold rounded-lg text-gray-900 shadow-sm uppercase tracking-wider"
               >
-                {{ blog.tags.length > 0 ? blog.tags[0].name : "Story" }}
+                {{ blog.tags.length > 0 ? blog.tags[0].name : 'Story' }}
               </span>
             </div>
           </div>
           <div class="p-6 md:p-8 flex flex-col flex-1">
-            <div
-              class="flex items-center gap-2 text-xs font-medium text-gray-400 mb-4"
-            >
-              <span>{{ blog.fecha_creacion | date : "mediumDate" }}</span>
+            <div class="flex items-center gap-2 text-xs font-medium text-gray-400 mb-4">
+              <span>{{ blog.fecha_creacion | date: 'mediumDate' }}</span>
               <span>•</span>
               <span class="flex items-center">
-                <svg
-                  class="size-3 mr-1"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
+                <svg class="size-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -295,35 +228,18 @@
             <p class="mt-4 text-gray-500 line-clamp-3 leading-relaxed">
               {{ blog.breve_descripcion }}
             </p>
-            <div
-              class="mt-8 pt-6 border-t border-gray-50 flex items-center justify-between"
-            >
+            <div class="mt-8 pt-6 border-t border-gray-50 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <img
                   [src]="blog.author.imagen_perfil"
                   [alt]="blog.author.full_name"
                   class="size-8 rounded-full object-cover"
                 />
-                <span class="text-sm font-semibold text-gray-700">{{
-                  blog.author.full_name
-                }}</span>
+                <span class="text-sm font-semibold text-gray-700">{{ blog.author.full_name }}</span>
               </div>
-              <a
-                [routerLink]="['/blog', blog.slug]"
-                class="text-teal-600 hover:text-teal-700 transition-colors"
-              >
-                <svg
-                  class="size-6"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M17 8l4 4m0 0l-4 4m4-4H3"
-                  />
+              <a [routerLink]="['/blog', blog.slug]" class="text-teal-600 hover:text-teal-700 transition-colors">
+                <svg class="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </a>
             </div>

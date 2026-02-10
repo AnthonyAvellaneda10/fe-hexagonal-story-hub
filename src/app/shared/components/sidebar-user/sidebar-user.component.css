@@ -1,13 +1,13 @@
 nav ul a.active {
-    background-color: #f3f4f6;
-    pointer-events: none;
+  background-color: #f3f4f6;
+  pointer-events: none;
 }
 
 .hs-accordion button {
-    transition: 0.3s ease-in-out;
+  transition: 0.3s ease-in-out;
 }
 
-.hs-accordion.active button {    
-    font-weight: bold;
-    color: #0d9488;
+.hs-accordion.active button {
+  font-weight: bold;
+  color: #0d9488;
 }

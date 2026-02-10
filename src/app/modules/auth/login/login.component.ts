@@ -18,8 +18,15 @@ export class LoginComponent implements OnInit {
   readonly mailIcon = SVG_ICONS.MAIL;
 
   formLogin = this.formBuilder.group({
-    'email': ['', [Validators.required, Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'), EmailValidators.emailValidator]],
-    'password': ['', [Validators.required, PasswordValidators.customPasswordValidator]],
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'),
+        EmailValidators.emailValidator
+      ]
+    ],
+    password: ['', [Validators.required, PasswordValidators.customPasswordValidator]]
   });
 
   constructor(
@@ -28,7 +35,7 @@ export class LoginComponent implements OnInit {
     private readonly authService: AuthService,
     private readonly router: Router,
     private readonly bodyClassService: BodyClassService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.bodyClassService.addClass('relative');

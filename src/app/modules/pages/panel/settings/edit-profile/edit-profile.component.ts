@@ -10,21 +10,20 @@ import { UserPerfilData } from 'src/app/core/models/user-perfil.model';
 
 @Component({
   selector: 'app-edit-profile',
-  templateUrl: './edit-profile.component.html',
+  templateUrl: './edit-profile.component.html'
 })
 export class EditProfileComponent implements OnInit {
-
   imageURL!: string | null;
   isProfilePhotoChanged: boolean = true;
-  fileSelected !: File;
+  fileSelected!: File;
   showAlert: boolean = false;
-  formEditProfile !: FormGroup;
+  formEditProfile!: FormGroup;
 
   maxCharacters: number = 200;
   remainingCharacters: number = 0;
   remainingCharactersText: string = `Queda ${this.maxCharacters} caracteres`; // Definir la propiedad remainingCharactersText
 
-  originalProfileData !: UserPerfilData;
+  originalProfileData!: UserPerfilData;
 
   photoUserBD: string = '';
   uploadPhotoProgress: boolean = false;
@@ -32,8 +31,8 @@ export class EditProfileComponent implements OnInit {
 
   public hasLoaded: boolean = false;
 
-  emailUser !: string;
-  usernameUser !: string;
+  emailUser!: string;
+  usernameUser!: string;
 
   constructor(
     private readonly menuStateService: MenuStateService,
@@ -41,22 +40,22 @@ export class EditProfileComponent implements OnInit {
     private readonly formBuilder: FormBuilder,
     private readonly userProfileService: UserProfileService,
     private readonly userPerfilService: UserPerfilService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('projects-accordion'); // Ajusta esto según el ID del menú activo.
     this.hasLoaded = this.userProfileService.isProfileImageLoaded;
 
     this.formEditProfile = this.formBuilder.group({
-      'nombre_completo': ['', [Validators.required, this.customNameValidator]],
-      'username': ['', [Validators.required, this.usernameValidator]],
-      'email': [''],
-      'descripcion': [''],
-      'linkedin': ['', [this.linkedinValidator]],
-      'telegram': ['', [this.telegramValidator]],
-      'youtube': ['', [this.youtubeValidator]],
-      'instagram': ['', [this.instagramValidator]],
-      'facebook': ['', [this.facebookValidator]],
+      nombre_completo: ['', [Validators.required, this.customNameValidator]],
+      username: ['', [Validators.required, this.usernameValidator]],
+      email: [''],
+      descripcion: [''],
+      linkedin: ['', [this.linkedinValidator]],
+      telegram: ['', [this.telegramValidator]],
+      youtube: ['', [this.youtubeValidator]],
+      instagram: ['', [this.instagramValidator]],
+      facebook: ['', [this.facebookValidator]]
     });
 
     this.getPerfil();
@@ -65,8 +64,6 @@ export class EditProfileComponent implements OnInit {
   getPerfil() {
     this.userPerfilService.getPerfil().subscribe({
       next: (response: UserPerfilData) => {
-        console.log("Perfil recuperado:", response);
-
         // Actualizar el formulario con los datos recibidos
         // Mapeamos full_name a nombre_completo en el formulario
         this.formEditProfile.patchValue({
@@ -100,12 +97,9 @@ export class EditProfileComponent implements OnInit {
           this.updateRemainingCharacters(response.descripcion);
         }
       },
-      error: (error) => {
-        console.error("Error al recuperar perfil:", error);
-      }
+      error: () => {}
     });
   }
-
 
   // Función para seleccionar una imagen
   selectImage(fileInput: HTMLInputElement): void {
@@ -125,7 +119,7 @@ export class EditProfileComponent implements OnInit {
           reader.onload = () => {
             this.imageURL = reader.result as string;
             this.isProfilePhotoChanged = false;
-          }
+          };
         } else {
           this.showAlert = true;
           this.alertService.setMessage('Tamaño de imagen mayor a 2MB');
@@ -139,7 +133,6 @@ export class EditProfileComponent implements OnInit {
       this.isProfilePhotoChanged = true;
       this.showAlert = true;
       this.alertService.setMessage('No se seleccionó ninguna imagen');
-
     }
   }
 
@@ -147,7 +140,6 @@ export class EditProfileComponent implements OnInit {
     this.isProfilePhotoChanged = true;
     this.uploadFile();
   }
-
 
   customNameValidator(control: AbstractControl): ValidationErrors | null {
     const value = control.value;
@@ -325,13 +317,13 @@ export class EditProfileComponent implements OnInit {
     const uploadFile = uploadBytesResumable(fileRef, file);
 
     return new Promise<string>((resolve, reject) => {
-      uploadFile.on('state_changed',
+      uploadFile.on(
+        'state_changed',
         (snapshot) => {
           const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          console.log('Upload is ' + progress.toFixed(2) + '% done');
+          console.warn(`Upload is ${progress}% done`);
         },
         (error) => {
-          console.error("Error al cargar el archivo: ", error);
           reject(error);
         },
         () => {
@@ -340,7 +332,6 @@ export class EditProfileComponent implements OnInit {
               resolve(url);
             })
             .catch((error) => {
-              console.error("Error al obtener la URL de descarga: ", error);
               reject(error instanceof Error ? error : new Error(String(error)));
             });
         }
@@ -357,18 +348,16 @@ export class EditProfileComponent implements OnInit {
       this.savePhoto(url);
       // Aquí puedes guardar la URL en la variable 'url' o hacer lo que necesites con ella
     } catch (error) {
-      console.error("Error al cambiar la foto del usuario: ", error);
+      /* Handle error */
     }
   }
 
   savePhoto(url: string): void {
-
     this.uploadPhotoProgress = true;
 
     const uploadPhoto: UploadPhotoUser = {
       email: this.emailUser,
       imagen_perfil: url
-
     };
 
     this.userProfileService.actualizarFotoDePerfil(uploadPhoto).subscribe({
@@ -395,7 +384,9 @@ export class EditProfileComponent implements OnInit {
   }
 
   isFormChanged(): boolean {
-    if (!this.originalProfileData) return false;
+    if (!this.originalProfileData) {
+      return false;
+    }
 
     const currentValues = this.formEditProfile.getRawValue(); // Usa getRawValue para incluir controles deshabilitados si es necesario, o usa los valores normales
 
@@ -416,25 +407,31 @@ export class EditProfileComponent implements OnInit {
     try {
       const fileRef = ref(this._storage, url);
       await deleteObject(fileRef);
-      console.log("Archivo eliminado correctamente");
     } catch (error) {
-      console.error("Error al eliminar el archivo: ", error);
+      /* Handle error */
     }
   }
 
   saveProfile(): void {
-    if (!this.originalProfileData) return;
+    if (!this.originalProfileData) {
+      return;
+    }
 
     const currentValues = this.formEditProfile.getRawValue();
     const updatePayload: Partial<UserPerfilData> = {};
 
     // Campos permitidos para actualización según el usuario
     const fieldsToTrack: (keyof UserPerfilData)[] = [
-      'username', 'descripcion', 'linkedin', 'telegram',
-      'instagram', 'facebook', 'youtube'
+      'username',
+      'descripcion',
+      'linkedin',
+      'telegram',
+      'instagram',
+      'facebook',
+      'youtube'
     ];
 
-    fieldsToTrack.forEach(field => {
+    fieldsToTrack.forEach((field) => {
       const currentValue = currentValues[field as string] || null;
       const originalValue = this.originalProfileData[field] || null;
 
@@ -444,7 +441,6 @@ export class EditProfileComponent implements OnInit {
     });
 
     if (Object.keys(updatePayload).length === 0) {
-      console.log("No hay cambios para guardar");
       return;
     }
 

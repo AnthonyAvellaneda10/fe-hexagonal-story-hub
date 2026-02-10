@@ -14,9 +14,7 @@ import { Page } from 'src/app/core/models/page.model';
   styleUrls: ['./list-blogs.component.css']
 })
 export class ListBlogsComponent implements OnInit {
-
-
-  blogs !: ListBlogUser[];
+  blogs!: ListBlogUser[];
   alerta: Alert | null = null;
   errors!: string;
   idBlog!: number;
@@ -26,7 +24,7 @@ export class ListBlogsComponent implements OnInit {
   totalElements: number = 0;
   totalPages: number = 0;
 
-  @ViewChild('hsOverlay') hsOverlay !: ElementRef;
+  @ViewChild('hsOverlay') hsOverlay!: ElementRef;
 
   constructor(
     private readonly menuStateService: MenuStateService,
@@ -34,7 +32,7 @@ export class ListBlogsComponent implements OnInit {
     private readonly renderer: Renderer2,
     private readonly bodyClassService: BodyClassService,
     private readonly modalBlogService: ModalBlogService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.menuStateService.setActiveMenuItem('account-accordion');
@@ -44,7 +42,6 @@ export class ListBlogsComponent implements OnInit {
     this.blogService.blogs$.subscribe({
       next: (response: any) => {
         if (response?.content) {
-          console.log('Actualizando lista de blogs:', response);
           this.blogs = response.content;
           this.totalElements = response.total_elements;
           this.totalPages = response.total_pages;
@@ -106,12 +103,10 @@ export class ListBlogsComponent implements OnInit {
   }
 
   editBlog(blog: any): void {
-    console.log("Editando el blog:", blog);
     this.modalBlogService.openDialog(blog, 'edit');
   }
 
   deleteBlog(blog: any): void {
-    console.log("Eliminando el blog:", blog);
     this.modalBlogService.openDialog(blog, 'delete');
   }
 

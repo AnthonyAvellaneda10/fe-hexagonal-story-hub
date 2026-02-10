@@ -1,7 +1,8 @@
 .hero-blog {
-    max-width: 114rem;
-    height: 40rem;
-    background: url(https://static.platzi.com/media/blog/blog_numpy-cover-ff3cb28a-4d66-4c46-acbd-7aca00ec6e80.png) no-repeat center center / cover;
-    margin: 5rem auto;
-    border-radius: 5px;
+  max-width: 114rem;
+  height: 40rem;
+  background: url(https://static.platzi.com/media/blog/blog_numpy-cover-ff3cb28a-4d66-4c46-acbd-7aca00ec6e80.png)
+    no-repeat center center / cover;
+  margin: 5rem auto;
+  border-radius: 5px;
 }

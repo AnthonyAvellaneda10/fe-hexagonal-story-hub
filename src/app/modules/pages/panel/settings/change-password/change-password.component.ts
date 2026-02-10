@@ -16,8 +16,8 @@ export class ChangePasswordComponent extends PasswordVisibilityMixin implements 
   updateProgress: boolean = false;
 
   formResetPassword = this.formBuilder.group({
-    'currentPassword': ['', [Validators.required, PasswordValidators.customPasswordValidator]],
-    'newPassword': ['', [Validators.required, PasswordValidators.customPasswordValidator]],
+    currentPassword: ['', [Validators.required, PasswordValidators.customPasswordValidator]],
+    newPassword: ['', [Validators.required, PasswordValidators.customPasswordValidator]]
   });
 
   constructor(
@@ -94,4 +94,3 @@ export class ChangePasswordComponent extends PasswordVisibilityMixin implements 
     return currentPassword === newPassword;
   }
 }
-

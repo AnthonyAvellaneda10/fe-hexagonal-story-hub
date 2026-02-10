@@ -26,8 +26,6 @@ import { FormFieldComponent } from './components/form-field/form-field.component
 import { PasswordFieldComponent } from './components/password-field/password-field.component';
 import { LoadingButtonComponent } from './components/loading-button/loading-button.component';
 
-
-
 @NgModule({
   declarations: [
     AlertComponent,
@@ -52,14 +50,9 @@ import { LoadingButtonComponent } from './components/loading-button/loading-butt
     AuthLayoutComponent,
     FormFieldComponent,
     PasswordFieldComponent,
-    LoadingButtonComponent,
+    LoadingButtonComponent
   ],
-  imports: [
-    CommonModule,
-    RouterModule,
-    FormsModule,
-    ReactiveFormsModule
-  ],
+  imports: [CommonModule, RouterModule, FormsModule, ReactiveFormsModule],
   exports: [
     AlertComponent,
     ErrorPageComponent,
@@ -80,7 +73,7 @@ import { LoadingButtonComponent } from './components/loading-button/loading-butt
     AuthLayoutComponent,
     FormFieldComponent,
     PasswordFieldComponent,
-    LoadingButtonComponent,
+    LoadingButtonComponent
   ]
 })
-export class SharedModule { }
+export class SharedModule {}

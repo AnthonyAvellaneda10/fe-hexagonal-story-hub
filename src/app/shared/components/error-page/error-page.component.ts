@@ -8,17 +8,16 @@ import { AlertService } from 'src/app/core/service/alert.service';
   styleUrls: ['./error-page.component.css']
 })
 export class ErrorPageComponent implements OnInit {
+  message!: string;
+  userDetails!: any;
 
-  message !: string;
-  userDetails !: any;
-
-  constructor( 
-    private readonly alertService: AlertService, 
-    private readonly router: Router,
-  ) { }
+  constructor(
+    private readonly alertService: AlertService,
+    private readonly router: Router
+  ) {}
 
   ngOnInit(): void {
-    this.alertService.getMessageError().subscribe(message => {
+    this.alertService.getMessageError().subscribe((message) => {
       this.message = message;
     });
   }

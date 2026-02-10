@@ -8,11 +8,10 @@ import { ResponseWrapper } from 'src/app/core/models/response-wrapper.model';
 
 @Component({
   selector: 'app-home',
-  templateUrl: './home.component.html',
+  templateUrl: './home.component.html'
 })
 export class HomeComponent implements OnInit {
-
-  blogs !: GetAllBlogs[];
+  blogs!: GetAllBlogs[];
   alerta: Alert | null = null;
   showError: boolean = false;
   showLoader: boolean = false;
@@ -20,14 +19,13 @@ export class HomeComponent implements OnInit {
 
   page = 0;
   size = 10;
-  totalPages !: number;
-  totalElements !: number;
+  totalPages!: number;
+  totalElements!: number;
 
   constructor(
     private readonly blogService: BlogService,
     private readonly alertService: AlertService
-  ) { }
-
+  ) {}
 
   private mostrarIndicadorDeCarga() {
     this.showLoader = true;
@@ -54,7 +52,7 @@ export class HomeComponent implements OnInit {
       },
       error: (error) => {
         if (error.status === 0) {
-          this.alertService.setMessageError("Servidor no encontrado");
+          this.alertService.setMessageError('Servidor no encontrado');
         } else {
           this.alertService.setMessageError(error.error.message);
         }
@@ -97,11 +95,12 @@ export class HomeComponent implements OnInit {
       return this.blogs;
     }
     const term = this.searchTerm.toLowerCase();
-    return this.blogs.filter(blog =>
-      blog.titulo.toLowerCase().includes(term) ||
-      blog.author.full_name.toLowerCase().includes(term) ||
-      blog.author.username.toLowerCase().includes(term) ||
-      blog.tags.some(tag => tag.name.toLowerCase().includes(term))
+    return this.blogs.filter(
+      (blog) =>
+        blog.titulo.toLowerCase().includes(term) ||
+        blog.author.full_name.toLowerCase().includes(term) ||
+        blog.author.username.toLowerCase().includes(term) ||
+        blog.tags.some((tag) => tag.name.toLowerCase().includes(term))
     );
   }
 }

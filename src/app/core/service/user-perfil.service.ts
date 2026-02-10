@@ -5,30 +5,30 @@ import { environment } from 'src/environments/environment';
 import { UserPerfilResponse, UserPerfilData } from '../models/user-perfil.model';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class UserPerfilService {
-    private readonly URL_API = `${environment.HOST_URL}/api/users`;
+  private readonly URL_API = `${environment.HOST_URL}/api/users`;
 
-    constructor(private readonly http: HttpClient) { }
+  constructor(private readonly http: HttpClient) {}
 
-    /**
-     * Obtiene el perfil completo del usuario autenticado.
-     */
-    getPerfil(): Observable<UserPerfilData> {
-        return this.http.get<UserPerfilResponse>(`${this.URL_API}/perfil`, {
-            withCredentials: true
-        }).pipe(
-            map(response => response.data)
-        );
-    }
+  /**
+   * Obtiene el perfil completo del usuario autenticado.
+   */
+  getPerfil(): Observable<UserPerfilData> {
+    return this.http
+      .get<UserPerfilResponse>(`${this.URL_API}/perfil`, {
+        withCredentials: true
+      })
+      .pipe(map((response) => response.data));
+  }
 
-    /**
-     * Actualiza parcialmente el perfil del usuario.
-     */
-    updatePerfil(data: Partial<UserPerfilData>): Observable<any> {
-        return this.http.put<any>(`${this.URL_API}/perfil`, data, {
-            withCredentials: true
-        });
-    }
+  /**
+   * Actualiza parcialmente el perfil del usuario.
+   */
+  updatePerfil(data: Partial<UserPerfilData>): Observable<any> {
+    return this.http.put<any>(`${this.URL_API}/perfil`, data, {
+      withCredentials: true
+    });
+  }
 }

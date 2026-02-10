@@ -7,15 +7,14 @@ import { AlertService } from 'src/app/core/service/alert.service';
   styleUrls: ['./alert.component.css']
 })
 export class AlertComponent implements OnInit {
-
   message: string = '';
   showAlert: boolean = false;
   fadeOut: boolean = false;
 
-  constructor( private readonly alertService: AlertService ) { }
+  constructor(private readonly alertService: AlertService) {}
 
   ngOnInit(): void {
-    this.alertService.getMessage().subscribe(message => {
+    this.alertService.getMessage().subscribe((message) => {
       this.message = message;
       this.showAlert = true; // Mostrar la alerta
       this.fadeOut = false; // Ocultar la alerta antes de mostrarla
@@ -28,5 +27,4 @@ export class AlertComponent implements OnInit {
   closeAlert() {
     this.fadeOut = true;
   }
-
 }
