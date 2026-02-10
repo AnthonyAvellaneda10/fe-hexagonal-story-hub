@@ -15,21 +15,21 @@ export class PostsComponent implements OnInit {
   isAvailableBox: boolean = false;
   textInput: string[] = [];
   comentarios: CommentResponse[] = [];
-  count !: number;
+  count!: number;
   openCommentId: number | null = null;
   showReplyForm: { [key: number]: boolean } = {};
 
-  @Input() idBlog !: number;
+  @Input() idBlog!: number;
 
-  idCurso !: number;
-  idProfesor !: number;
+  idCurso!: number;
+  idProfesor!: number;
   isValid!: boolean;
 
-  emailUser !: string;
-  idUser !: string;
+  emailUser!: string;
+  idUser!: string;
 
-  userDetails !: any;
-  slugBlog !: string;
+  userDetails!: any;
+  slugBlog!: string;
 
   loader: boolean = false;
 
@@ -38,8 +38,8 @@ export class PostsComponent implements OnInit {
     private readonly router: Router,
     private readonly authService: AuthService,
     private readonly comentarioService: ComentarioService,
-    private readonly modalCommentService: ModalCommentService) {
-
+    private readonly modalCommentService: ModalCommentService
+  ) {
     effect(() => {
       const user = this.authService.currentUser();
       if (user) {
@@ -52,11 +52,10 @@ export class PostsComponent implements OnInit {
         this.idUser = '';
       }
     });
-
   }
 
   ngOnInit(): void {
-    this.comentarioService.comments$.subscribe(comments => {
+    this.comentarioService.comments$.subscribe((comments) => {
       this.processComments(comments);
     });
 
@@ -67,11 +66,10 @@ export class PostsComponent implements OnInit {
   getCommentsProfesor() {
     this.loader = true;
     this.comentarioService.getComments(this.idBlog).subscribe({
-      next: (response) => {
+      next: () => {
         this.loader = false;
       },
-      error: (error) => {
-        console.error('Error al obtener los comentarios:', error);
+      error: () => {
         this.loader = false;
       }
     });
@@ -86,7 +84,7 @@ export class PostsComponent implements OnInit {
 
   calculateTotalComments(comments: CommentResponse[]): number {
     let total = 0;
-    comments.forEach(comment => {
+    comments.forEach((comment) => {
       total += 1; // El comentario en sí
       if (comment.replies && comment.replies.length > 0) {
         total += this.calculateTotalComments(comment.replies);
@@ -121,7 +119,12 @@ export class PostsComponent implements OnInit {
     this.isAvailable[index] = input.trim().length > 0;
   }
 
-  onKeydown(event: KeyboardEvent, index: number, parentComment: number | null, replyTo: string | null | undefined): void {
+  onKeydown(
+    event: KeyboardEvent,
+    index: number,
+    parentComment: number | null,
+    replyTo: string | null | undefined
+  ): void {
     if (event.key === 'Enter') {
       event.preventDefault();
       if (this.isAvailable[index]) {
@@ -167,11 +170,7 @@ export class PostsComponent implements OnInit {
     this.modalCommentService.openDialog(comment, 'delete');
   }
 
-  postComment(
-    message: string,
-    parentComment: number | null,
-    replyTo: string | null | undefined
-  ) {
+  postComment(message: string, parentComment: number | null, replyTo: string | null | undefined) {
     const user = this.authService.currentUser();
 
     if (!user) {
@@ -189,17 +188,15 @@ export class PostsComponent implements OnInit {
     }
 
     this.comentarioService.publicarComentario(this.idBlog, payload).subscribe({
-      next: response => {
+      next: (response) => {
         this.modalCommentService.openDialogNotification(response, 'success');
         if (parentComment !== null) {
           this.showReplyForm[parentComment] = false;
         }
       },
-      error: error => {
-        console.error('Error al enviar comentario:', error);
+      error: (error) => {
         this.modalCommentService.openDialogNotification(error, 'error');
       }
     });
-
   }
 }

@@ -1,13 +1,13 @@
 .invalid {
-    width: 100%;
-    margin-top: 0.25rem;
-    font-size: .875em;
-    color: var(--bs-form-invalid-color);
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875em;
+  color: var(--bs-form-invalid-color);
 }
 
 .valid {
-    width: 100%;
-    margin-top: 0.25rem;
-    font-size: .875em;
-    color: var(--bs-form-valid-color);
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.875em;
+  color: var(--bs-form-valid-color);
 }

@@ -6,7 +6,7 @@ const routes: Routes = [
   {
     path: '',
     component: EditProfileComponent,
-    title: 'Edita tu perfil | Story Hub',
+    title: 'Edita tu perfil | Story Hub'
   }
 ];
 
@@ -14,4 +14,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class EditProfileRoutingModule { }
+export class EditProfileRoutingModule {}

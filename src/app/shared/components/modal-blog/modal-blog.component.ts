@@ -6,7 +6,7 @@ import { BaseModalDialogComponent } from '../base-modal-dialog/base-modal-dialog
 
 @Component({
   selector: 'app-modal-blog',
-  templateUrl: './modal-blog.component.html',
+  templateUrl: './modal-blog.component.html'
 })
 export class ModalBlogComponent extends BaseModalDialogComponent implements OnInit {
   editingTitle: string = '';
@@ -68,7 +68,8 @@ export class ModalBlogComponent extends BaseModalDialogComponent implements OnIn
   }
 
   onInputChange(): void {
-    this.isModified = this.editingTitle !== this.originalTitle ||
+    this.isModified =
+      this.editingTitle !== this.originalTitle ||
       this.editingBlogContent !== this.originalBlogContent ||
       this.editingBriefDescription !== this.originalBriefDescription ||
       this.selectedState !== this.originalState;
@@ -101,7 +102,7 @@ export class ModalBlogComponent extends BaseModalDialogComponent implements OnIn
           duration: 5000,
           position: 'bottom-right',
           dismissible: true,
-          icon: '✅',
+          icon: '✅'
         });
         this.hideDialog('edit');
       },
@@ -109,7 +110,7 @@ export class ModalBlogComponent extends BaseModalDialogComponent implements OnIn
         this.toast.error('Ups! Ocurrió un error al editar el blog', {
           position: 'bottom-right',
           dismissible: true,
-          icon: '❌',
+          icon: '❌'
         });
         this.hideDialog('edit');
       },
@@ -128,7 +129,7 @@ export class ModalBlogComponent extends BaseModalDialogComponent implements OnIn
           duration: 5000,
           position: 'bottom-right',
           dismissible: true,
-          icon: '✅',
+          icon: '✅'
         });
         this.isModified = false;
         this.hideDialog('delete');
@@ -137,7 +138,7 @@ export class ModalBlogComponent extends BaseModalDialogComponent implements OnIn
         this.toast.error('Ups! Ocurrió un error al eliminar el blog', {
           position: 'bottom-right',
           dismissible: true,
-          icon: '❌',
+          icon: '❌'
         });
         this.hideDialog('delete');
       },
@@ -188,7 +189,9 @@ export class ModalBlogComponent extends BaseModalDialogComponent implements OnIn
   }
 
   private formatContent(content: string): string {
-    if (!content) return '';
+    if (!content) {
+      return '';
+    }
 
     let processed = content.replace(/\\+/g, '\\');
     processed = processed.replace(/\\n/g, '\n');
@@ -197,4 +200,3 @@ export class ModalBlogComponent extends BaseModalDialogComponent implements OnIn
     return processed;
   }
 }
-

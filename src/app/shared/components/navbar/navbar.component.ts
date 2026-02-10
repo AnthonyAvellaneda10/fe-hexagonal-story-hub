@@ -16,11 +16,7 @@ export class NavbarComponent extends BaseDropdownComponent implements OnInit {
   userDetails!: any;
   profilePicture!: string;
 
-  constructor(
-    authService: AuthService,
-    router: Router,
-    userProfileService: UserProfileService
-  ) {
+  constructor(authService: AuthService, router: Router, userProfileService: UserProfileService) {
     super(authService, router, userProfileService);
   }
 
@@ -33,4 +29,3 @@ export class NavbarComponent extends BaseDropdownComponent implements OnInit {
     this.collapseHeight = 'auto';
   }
 }
-

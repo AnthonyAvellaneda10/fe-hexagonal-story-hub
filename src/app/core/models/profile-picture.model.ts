@@ -1,3 +1,3 @@
 export interface ProfilePicture {
-    imagen_perfil: string;
+  imagen_perfil: string;
 }

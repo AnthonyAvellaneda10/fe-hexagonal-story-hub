@@ -4,7 +4,6 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'truncateText'
 })
 export class TruncateTextPipe implements PipeTransform {
-
   transform(value: string, limit: number): string {
     if (value.length <= limit) {
       return value;
@@ -13,5 +12,4 @@ export class TruncateTextPipe implements PipeTransform {
       return value.slice(0, limit) + '...';
     }
   }
-
 }

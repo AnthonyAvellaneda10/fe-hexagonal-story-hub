@@ -15,29 +15,34 @@ import { BodyClassService } from 'src/app/core/service/body-class.service';
   animations: [
     trigger('heartPop', [
       transition(':increment', [
-        animate('300ms ease-out', keyframes([
-          style({ transform: 'scale(1)', offset: 0 }),
-          style({ transform: 'scale(1.4)', offset: 0.5 }),
-          style({ transform: 'scale(1)', offset: 1.0 })
-        ]))
+        animate(
+          '300ms ease-out',
+          keyframes([
+            style({ transform: 'scale(1)', offset: 0 }),
+            style({ transform: 'scale(1.4)', offset: 0.5 }),
+            style({ transform: 'scale(1)', offset: 1.0 })
+          ])
+        )
       ]),
       transition(':decrement', [
-        animate('300ms ease-out', keyframes([
-          style({ transform: 'scale(1)', offset: 0 }),
-          style({ transform: 'scale(0.8)', offset: 0.5 }),
-          style({ transform: 'scale(1)', offset: 1.0 })
-        ]))
+        animate(
+          '300ms ease-out',
+          keyframes([
+            style({ transform: 'scale(1)', offset: 0 }),
+            style({ transform: 'scale(0.8)', offset: 0.5 }),
+            style({ transform: 'scale(1)', offset: 1.0 })
+          ])
+        )
       ])
     ])
   ]
 })
 export class BlogComponent implements OnInit {
-
-  slug !: string;
-  detailBlog !: DetailBlogBySlug;
+  slug!: string;
+  detailBlog!: DetailBlogBySlug;
   showLoader: boolean = false;
   showError: boolean = false;
-  loaderClasses: string = "relative flex justify-center items-center h-50";
+  loaderClasses: string = 'relative flex justify-center items-center h-50';
 
   isOpenModal: boolean = false;
 
@@ -57,8 +62,8 @@ export class BlogComponent implements OnInit {
     private readonly alertService: AlertService,
     private readonly title: Title,
     private readonly authService: AuthService,
-    private readonly bodyClassService: BodyClassService) {
-
+    private readonly bodyClassService: BodyClassService
+  ) {
     effect(() => {
       const user = this.authService.currentUser();
       if (user) {
@@ -70,7 +75,7 @@ export class BlogComponent implements OnInit {
       }
     });
 
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const idFromParams = params['slug']; // Obtiene el parámetro como cadena
       if (typeof idFromParams === 'string' && idFromParams) {
         if (!isNaN(Number(idFromParams))) {
@@ -126,8 +131,8 @@ export class BlogComponent implements OnInit {
       },
       error: (error) => {
         if (error.status === 0) {
-          this.alertService.setMessageError("Servidor no encontrado");
-          this.title.setTitle("Servidor no encontrado | Story Hub");
+          this.alertService.setMessageError('Servidor no encontrado');
+          this.title.setTitle('Servidor no encontrado | Story Hub');
         } else {
           this.alertService.setMessageError(error.error.message);
           this.title.setTitle(`${error.error.message} | Story Hub`);
@@ -138,16 +143,17 @@ export class BlogComponent implements OnInit {
         this.ocultarIndicadorDeCarga();
       }
     });
-
   }
 
-  darLike(blogId: number): void {
+  darLike(): void {
     if (!this.idUser) {
       this.router.navigate(['/login']);
       return;
     }
 
-    if (!this.detailBlog) return;
+    if (!this.detailBlog) {
+      return;
+    }
 
     // Toggle local state immediately for UX
     const wasLiked = this.detailBlog.liked;
@@ -161,8 +167,7 @@ export class BlogComponent implements OnInit {
           this.detailBlog.liked = response.data.liked;
         }
       },
-      error: (error) => {
-        console.error("Error toggling like:", error);
+      error: (_error) => {
         // Revert on error
         this.detailBlog.liked = wasLiked;
         this.detailBlog.likes += wasLiked ? 1 : -1;
@@ -185,28 +190,28 @@ export class BlogComponent implements OnInit {
     const currentUrl = window.location.href;
 
     // Copiar la URL al portapapeles
-    navigator.clipboard.writeText(currentUrl)
+    navigator.clipboard
+      .writeText(currentUrl)
       .then(() => {
         this.message = 'URL copiada al portapapeles ✅';
         this.isShowMessage = true;
 
         setTimeout(() => {
           this.isShowMessage = false;
-        }, 2000)
-
+        }, 2000);
       })
-      .catch(err => {
+      .catch(() => {
         this.message = 'Error al copiar la URL al portapapeles ❌';
         this.isShowMessage = true;
 
         setTimeout(() => {
           this.isShowMessage = false;
-        }, 2000)
+        }, 2000);
       });
   }
 
   showModal() {
-    let dialogModal = document.getElementById('modelConfirm');
+    const dialogModal = document.getElementById('modelConfirm');
     dialogModal?.classList.remove('hidden');
     this.bodyClassService.addClass('overflow-hidden');
     setTimeout(() => {
@@ -215,7 +220,7 @@ export class BlogComponent implements OnInit {
     }, 20);
   }
   hideModal() {
-    let dialogModal = document.getElementById('modelConfirm');
+    const dialogModal = document.getElementById('modelConfirm');
     dialogModal?.classList.add('opacity-0');
     this.bodyClassService.removeClass('overflow-hidden');
     setTimeout(() => {

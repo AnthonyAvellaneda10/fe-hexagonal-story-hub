@@ -5,11 +5,10 @@ import { NavigationEnd, Router } from '@angular/router';
   providedIn: 'root'
 })
 export class BodyClassService {
-
   private classes: string[] = [];
 
-  constructor(private readonly router: Router) { 
-    this.router.events.subscribe(event => {
+  constructor(private readonly router: Router) {
+    this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.clearClasses();
       }
@@ -24,7 +23,7 @@ export class BodyClassService {
   }
 
   removeClass(className: string): void {
-    this.classes = this.classes.filter(c => c !== className);
+    this.classes = this.classes.filter((c) => c !== className);
     this.updateBodyClasses();
   }
 

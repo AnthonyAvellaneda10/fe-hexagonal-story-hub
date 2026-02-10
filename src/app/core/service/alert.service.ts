@@ -6,13 +6,12 @@ import { Toast } from '../models/toast.model';
   providedIn: 'root'
 })
 export class AlertService {
-
   private readonly messageSubject: BehaviorSubject<string> = new BehaviorSubject<string>('');
   private readonly messageSubjectErrorPage: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
   private readonly toastSubject = new Subject<Toast>();
 
-  constructor() { }
+  constructor() {}
 
   getMessage(): Observable<string> {
     return this.messageSubject.asObservable();
@@ -21,7 +20,6 @@ export class AlertService {
   setMessage(message: string): void {
     this.messageSubject.next(message);
   }
-
 
   getMessageError(): Observable<string> {
     return this.messageSubjectErrorPage.asObservable();

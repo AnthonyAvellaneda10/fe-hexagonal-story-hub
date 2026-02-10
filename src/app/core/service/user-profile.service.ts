@@ -11,8 +11,7 @@ import { PublicProfileResponse } from '../models/public-profile.model';
   providedIn: 'root'
 })
 export class UserProfileService {
-
-  constructor(private readonly http: HttpClient) { }
+  constructor(private readonly http: HttpClient) {}
 
   httpOptions = {
     headers: new HttpHeaders({
@@ -42,7 +41,11 @@ export class UserProfileService {
     return this.http.put<any>(`${this.URL_API}api/update/password`, updatePasswordUser, this.httpOptions);
   }
 
-  private readonly profileInfoSource = new BehaviorSubject<{ imageUrl: string, email: string, username: string }>({ imageUrl: '', email: '', username: '' });
+  private readonly profileInfoSource = new BehaviorSubject<{ imageUrl: string; email: string; username: string }>({
+    imageUrl: '',
+    email: '',
+    username: ''
+  });
   currentProfileInfo = this.profileInfoSource.asObservable();
 
   private _isProfileImageLoaded = false;

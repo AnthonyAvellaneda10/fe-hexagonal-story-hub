@@ -10,7 +10,7 @@ export class SidebarUserComponent implements OnInit {
   @Input() breadcrumb1!: string;
   @Input() breadcrumb2!: string;
 
-  constructor( private readonly menuStateService: MenuStateService ) {}
+  constructor(private readonly menuStateService: MenuStateService) {}
 
   activeAccordion: string | null = null;
   isIconsOpen = false;
@@ -18,13 +18,12 @@ export class SidebarUserComponent implements OnInit {
   isMobileSidebarOpen = false;
 
   ngOnInit() {
-    this.menuStateService.activeMenuItem$.subscribe(activeMenuItem => {
+    this.menuStateService.activeMenuItem$.subscribe((activeMenuItem) => {
       this.activeAccordion = activeMenuItem;
     });
   }
 
   toggleSidebar() {
-
     this.isMobileSidebarOpen = !this.isMobileSidebarOpen;
   }
 
@@ -35,5 +34,4 @@ export class SidebarUserComponent implements OnInit {
       this.menuStateService.setActiveMenuItem(id);
     }
   }
-
 }

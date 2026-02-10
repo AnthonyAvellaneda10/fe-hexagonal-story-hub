@@ -6,5 +6,5 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./loader.component.css']
 })
 export class LoaderComponent {
-  @Input() loaderClasses: string = "";
+  @Input() loaderClasses: string = '';
 }

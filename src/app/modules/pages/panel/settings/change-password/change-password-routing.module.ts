@@ -6,7 +6,7 @@ const routes: Routes = [
   {
     path: '',
     component: ChangePasswordComponent,
-    title: 'Cambia tu contraseña | Story Hub',
+    title: 'Cambia tu contraseña | Story Hub'
   }
 ];
 
@@ -14,4 +14,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class ChangePasswordRoutingModule { }
+export class ChangePasswordRoutingModule {}

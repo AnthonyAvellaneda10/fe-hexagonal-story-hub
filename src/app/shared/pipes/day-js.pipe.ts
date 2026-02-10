@@ -9,7 +9,6 @@ dayjs.extend(relativeTime);
   name: 'dayJs'
 })
 export class DayJsPipe implements PipeTransform {
-
   transform(value: string, method: 'fromNow' | 'toNow', withoutSuffix: boolean = false): string {
     switch (method) {
       case 'fromNow':

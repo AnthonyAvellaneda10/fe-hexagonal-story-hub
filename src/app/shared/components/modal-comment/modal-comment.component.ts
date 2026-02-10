@@ -7,7 +7,7 @@ import { BaseModalDialogComponent } from '../base-modal-dialog/base-modal-dialog
 
 @Component({
   selector: 'app-modal-comment',
-  templateUrl: './modal-comment.component.html',
+  templateUrl: './modal-comment.component.html'
 })
 export class ModalCommentComponent extends BaseModalDialogComponent implements OnInit {
   editingCommentText: string = '';
@@ -82,11 +82,11 @@ export class ModalCommentComponent extends BaseModalDialogComponent implements O
     }
 
     this.comentarioService.editarComentario(this.idBlog, this.idComentario, payload).subscribe({
-      next: response => {
+      next: (response) => {
         this.modalCommentService.openDialogNotification(response, 'success');
         this.hideDialog('edit');
       },
-      error: error => {
+      error: (error) => {
         this.modalCommentService.openDialogNotification(error, 'error');
       }
     });
@@ -98,14 +98,13 @@ export class ModalCommentComponent extends BaseModalDialogComponent implements O
     }
 
     this.comentarioService.eliminarComentario(this.idBlog, this.idComentario).subscribe({
-      next: response => {
+      next: (response) => {
         this.modalCommentService.openDialogNotification(response, 'success');
         this.hideDialog('delete');
       },
-      error: error => {
+      error: (error) => {
         this.modalCommentService.openDialogNotification(error, 'error');
       }
     });
   }
 }
-

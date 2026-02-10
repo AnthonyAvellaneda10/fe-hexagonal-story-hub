@@ -19,9 +19,16 @@ export class RegisterComponent implements OnInit {
   readonly userIcon = SVG_ICONS.USER;
 
   formRegister = this.formBuilder.group({
-    'fullName': ['', [Validators.required, NameValidators.customNameValidator]],
-    'email': ['', [Validators.required, Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'), EmailValidators.emailValidator]],
-    'password': ['', [Validators.required, PasswordValidators.customPasswordValidator]]
+    fullName: ['', [Validators.required, NameValidators.customNameValidator]],
+    email: [
+      '',
+      [
+        Validators.required,
+        Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'),
+        EmailValidators.emailValidator
+      ]
+    ],
+    password: ['', [Validators.required, PasswordValidators.customPasswordValidator]]
   });
 
   constructor(
@@ -30,7 +37,7 @@ export class RegisterComponent implements OnInit {
     private readonly authService: AuthService,
     private readonly router: Router,
     private readonly alertService: AlertService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.bodyClassService.addClass('relative');
@@ -55,7 +62,7 @@ export class RegisterComponent implements OnInit {
     const registerUser: Register = {
       nombreCompleto: this.formRegister.value.fullName || '',
       email: this.formRegister.value.email || '',
-      contraseña: this.formRegister.value.password || '',
+      contraseña: this.formRegister.value.password || ''
     };
 
     this.authService.register(registerUser).subscribe({
@@ -73,16 +80,17 @@ export class RegisterComponent implements OnInit {
         this.formRegister.reset();
       },
       error: (error) => {
-        const toast = error.status === 0
-          ? {
-            idToast: Date.now(),
-            message: 'No hay conexión con el servidor',
-            duration: 5000,
-            type: 'danger',
-            statusCode: 0,
-            user_response: null
-          }
-          : error.error;
+        const toast =
+          error.status === 0
+            ? {
+                idToast: Date.now(),
+                message: 'No hay conexión con el servidor',
+                duration: 5000,
+                type: 'danger',
+                statusCode: 0,
+                user_response: null
+              }
+            : error.error;
 
         this.alertService.sendToast(toast);
 

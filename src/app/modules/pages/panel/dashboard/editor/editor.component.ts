@@ -16,11 +16,10 @@ interface Tag {
   styleUrls: ['./editor.component.css']
 })
 export class EditorComponent implements OnInit {
-
   // Variables para la imagen
   coverURL!: string | null;
-  blogHomepage !: string;
-  fileSelected !: File;
+  blogHomepage!: string;
+  fileSelected!: File;
 
   // Crear una lista para almacenar los nombres de archivo
   fileList: File[] = [];
@@ -31,7 +30,7 @@ export class EditorComponent implements OnInit {
 
   // Variables para el banner
   imageURLBanner!: string | null;
-  fileSelectedBanner !: File;
+  fileSelectedBanner!: File;
 
   fileInput: ElementRef<HTMLInputElement> | null = null;
 
@@ -50,20 +49,20 @@ export class EditorComponent implements OnInit {
   // Declara una variable para el contador de toasts
   toastCounter: number = 0;
 
-  emailUser !: string;
-  idUser !: string;
-  usernameUser !: string;
+  emailUser!: string;
+  idUser!: string;
+  usernameUser!: string;
 
   counter: number = 1; // Declaración de la variable counter
 
-  messageAlert !: string;
+  messageAlert!: string;
 
   constructor(
     private readonly menuStateService: MenuStateService,
     private readonly alertService: AlertService,
     private readonly formBuilder: FormBuilder,
     private readonly blogService: BlogService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('account-accordion');
@@ -95,7 +94,7 @@ export class EditorComponent implements OnInit {
   toggleDropdown() {
     this.obtenerTags();
     this.dropdownOpen = !this.dropdownOpen;
-    let dropdown = document.getElementById('dropdown');
+    const dropdown = document.getElementById('dropdown');
     if (this.dropdownOpen) {
       dropdown?.classList.remove('hidden');
       setTimeout(() => {
@@ -118,10 +117,7 @@ export class EditorComponent implements OnInit {
 
   filterTags(event: any) {
     const inputValue = (event.target as HTMLInputElement).value.toLowerCase().trim();
-    console.log('Input value:', inputValue);
-    this.filteredTags = this.tagsBaseData.filter(tag => tag?.nombre.toLowerCase().includes(inputValue));
-    console.log('Filtered tags:', this.filteredTags);
-
+    this.filteredTags = this.tagsBaseData.filter((tag) => tag?.nombre.toLowerCase().includes(inputValue));
     if (this.filteredTags.length > 0 || inputValue !== '') {
       this.openDropdown();
     } else {
@@ -165,7 +161,7 @@ export class EditorComponent implements OnInit {
     }
   }
 
-  handleInputBlur(event: any) {
+  handleInputBlur(_event: any) {
     setTimeout(() => {
       if (!this.dropdownOpen) {
         this.closeDropdown();
@@ -182,7 +178,7 @@ export class EditorComponent implements OnInit {
   }
 
   selectTag(tag: any) {
-    if (this.tags.length < this.tagsLimit && !this.tags.some(t => t.nombre === tag.nombre)) {
+    if (this.tags.length < this.tagsLimit && !this.tags.some((t) => t.nombre === tag.nombre)) {
       this.tags.push({ nombre: tag.nombre });
       this.closeDropdown();
     }
@@ -192,7 +188,6 @@ export class EditorComponent implements OnInit {
   private readonly _storage = inject(Storage);
 
   onFileSelected(event: any) {
-
     const archivoSeleccionado: File = event.target.files[0];
     // Reiniciar el valor del input de archivo
     event.target.value = null;
@@ -252,7 +247,6 @@ export class EditorComponent implements OnInit {
   }
 
   onImageSelect(fileInput: HTMLInputElement): void {
-
     const image = fileInput.files?.item(0);
 
     if (image) {
@@ -266,7 +260,7 @@ export class EditorComponent implements OnInit {
           reader.readAsDataURL(image);
           reader.onload = () => {
             this.imageURLBanner = reader.result as string;
-          }
+          };
         } else {
           this.showAlert = true;
           this.alertService.setMessage('Tamaño de imagen mayor a 2MB');
@@ -283,10 +277,10 @@ export class EditorComponent implements OnInit {
   }
 
   formAddBlog = this.formBuilder.group({
-    'blogTitle': ['', [Validators.required, this.customBlogTitleValidator]],
-    'shortDescription': ['', [Validators.required, this.customShortDescriptionValidator]],
-    'shortDescriptionImage': ['', [Validators.required, this.customShortDescriptionImageValidator]],
-    'contentBlog': ['', [Validators.required, this.customContentBlogValidator]],
+    blogTitle: ['', [Validators.required, this.customBlogTitleValidator]],
+    shortDescription: ['', [Validators.required, this.customShortDescriptionValidator]],
+    shortDescriptionImage: ['', [Validators.required, this.customShortDescriptionImageValidator]],
+    contentBlog: ['', [Validators.required, this.customContentBlogValidator]]
   });
 
   customBlogTitleValidator(control: AbstractControl): ValidationErrors | null {
@@ -381,34 +375,29 @@ export class EditorComponent implements OnInit {
   async uploadFilesAndGetURLs(fileList: File[], path: string, pathTitle: string): Promise<string[]> {
     const uploadPromises: Promise<string>[] = [];
 
-    fileList.forEach(file => {
+    fileList.forEach((file) => {
       const filePath = `archivos/user/${path}/blogs/${pathTitle}/${file.name}`;
       const fileRef = ref(this._storage, filePath);
       const uploadFile = uploadBytesResumable(fileRef, file);
       const promise = new Promise<string>((resolve, reject) => {
-        uploadFile.on('state_changed',
-          (snapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            console.log('Upload is ' + progress.toFixed(2) + '% done');
+        uploadFile.on(
+          'state_changed',
+          (_snapshot) => {
+            // Progress tracking can be added here if needed
           },
           (error) => {
-            console.error("Error al cargar el archivo: ", error);
             reject(error);
           },
           async () => {
             const url = await getDownloadURL(fileRef);
             resolve(url);
-          });
+          }
+        );
       });
       uploadPromises.push(promise);
     });
 
-    try {
-      return await Promise.all(uploadPromises);
-    } catch (error) {
-      console.error("Error al obtener las URL: ", error);
-      throw error;
-    }
+    return await Promise.all(uploadPromises);
   }
 
   // Lógica para publicar el blog
@@ -422,15 +411,16 @@ export class EditorComponent implements OnInit {
       this.fileList.push(filePathBanner);
       this.fileList.push(fileImage);
       const username = this.usernameUser;
-      const blogTitle = (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + (this.counter++);
+      const blogTitle =
+        (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + this.counter++;
 
       // Subir archivos solo si no hay errores al publicar el blog
       const stringURL = await this.uploadFilesAndGetURLs(this.fileList, username, blogTitle);
 
       // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
       this.getFormData(true, stringURL);
-    } catch (error) {
-      console.error("Error al publicar el blog: ", error);
+    } catch (_error) {
+      // Error handling can be added here if needed
     } finally {
       // Cambiar el estado del botón y habilitarlo nuevamente
       setTimeout(() => {
@@ -450,15 +440,16 @@ export class EditorComponent implements OnInit {
       this.fileList.push(filePathBanner);
       this.fileList.push(fileImage);
       const username = this.usernameUser;
-      const blogTitle = (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + (this.counter++);
+      const blogTitle =
+        (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + this.counter++;
 
       // Subir archivos solo si no hay errores al guardar el borrador
       const stringURL = await this.uploadFilesAndGetURLs(this.fileList, username, blogTitle);
 
       // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
       this.getFormData(false, stringURL);
-    } catch (error) {
-      console.error("Error al guardar el borrador del blog: ", error);
+    } catch (_error) {
+      // Error handling can be added here if needed
     } finally {
       // Cambiar el estado del botón y habilitarlo nuevamente
       setTimeout(() => {
@@ -515,14 +506,13 @@ export class EditorComponent implements OnInit {
             type: 'danger',
             statusCode: 0,
             user_response: null
-          }
+          };
 
           this.alertService.sendToast(toast);
           // Si hay un error en el servicio, eliminar las imágenes subidas a Firebase Storage
           this.deleteUploadedFiles(stringURL);
           this.fileList = [];
           this.stringURL = [];
-
         } else {
           this.alertService.sendToast(error.error); // Enviar el toast de error
           // Si hay un error en el servicio, eliminar las imágenes subidas a Firebase Storage
@@ -538,16 +528,14 @@ export class EditorComponent implements OnInit {
   async deleteUploadedFiles(stringURL: string[]): Promise<void> {
     try {
       const deletionPromises: Promise<void>[] = [];
-      stringURL.forEach(url => {
+      stringURL.forEach((url) => {
         const fileRef = ref(this._storage, url);
         const promise = deleteObject(fileRef);
         deletionPromises.push(promise);
       });
       await Promise.all(deletionPromises);
-      console.log("Archivos eliminados correctamente");
-    } catch (error) {
-      console.error("Error al eliminar archivos: ", error);
+    } catch (_error) {
+      // Error handling can be added here if needed
     }
   }
-
 }

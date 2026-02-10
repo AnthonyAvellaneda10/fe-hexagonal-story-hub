@@ -13,11 +13,7 @@ export class HeaderUserComponent extends BaseDropdownComponent implements OnInit
   profileImageUrl: string = '';
   currentUser = this.authService.currentUser;
 
-  constructor(
-    authService: AuthService,
-    router: Router,
-    userProfileService: UserProfileService
-  ) {
+  constructor(authService: AuthService, router: Router, userProfileService: UserProfileService) {
     super(authService, router, userProfileService);
   }
 
@@ -27,10 +23,9 @@ export class HeaderUserComponent extends BaseDropdownComponent implements OnInit
     // Listen to profile updates when in edit-profile page
     const currentUrl = this.router.url;
     if (currentUrl.includes('/settings/edit-profile')) {
-      this.userProfileService.currentProfileInfo.subscribe(info => {
+      this.userProfileService.currentProfileInfo.subscribe((info) => {
         this.profileImageUrl = info.imageUrl;
       });
     }
   }
 }
-

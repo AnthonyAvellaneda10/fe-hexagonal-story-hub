@@ -2,324 +2,431 @@
 <app-sidebar-user breadcrumb1="Dashboard" breadcrumb2="Escribir blog"></app-sidebar-user>
 
 <div class="w-full pt-10 px-4 sm:px-6 md:px-8 lg:ps-72 animate__animated animate__fadeIn">
-    <!-- Card Section -->
-    <div class="max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
-        <form [formGroup]="formAddBlog">
-            <!-- Card -->
-            <div class="bg-white rounded-xl shadow">
-                <div *ngIf="imageURLBanner === null || imageURLBanner === '' || imageURLBanner === undefined"
-                    class="relative h-40 rounded-t-xl bg-no-repeat bg-cover bg-center bg-[url('https://preline.co/assets/svg/examples/abstract-bg-1.svg')]">
-                    <div class="absolute top-0 end-0 p-4">
-                        <input #fileInput type="file" id="file" accept="image/*" (change)="onImageSelect(fileInput)"
-                            class="hidden overflow-hidden">
-                        <button type="button" (click)="selectImage(fileInput)"
-                            class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none">
-                            <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="17 8 12 3 7 8" />
-                                <line x1="12" x2="12" y1="3" y2="15" />
-                            </svg>
-                            Cargar banner
-                        </button>
-                    </div>
+  <!-- Card Section -->
+  <div class="max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
+    <form [formGroup]="formAddBlog">
+      <!-- Card -->
+      <div class="bg-white rounded-xl shadow">
+        <div
+          *ngIf="imageURLBanner === null || imageURLBanner === '' || imageURLBanner === undefined"
+          class="relative h-40 rounded-t-xl bg-no-repeat bg-cover bg-center bg-[url('https://preline.co/assets/svg/examples/abstract-bg-1.svg')]"
+        >
+          <div class="absolute top-0 end-0 p-4">
+            <input
+              #fileInput
+              type="file"
+              id="file"
+              accept="image/*"
+              (change)="onImageSelect(fileInput)"
+              class="hidden overflow-hidden"
+            />
+            <button
+              type="button"
+              (click)="selectImage(fileInput)"
+              class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <svg
+                class="flex-shrink-0 size-4"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
+              </svg>
+              Cargar banner
+            </button>
+          </div>
+        </div>
+
+        <div
+          *ngIf="imageURLBanner"
+          class="relative h-40 rounded-t-xl bg-no-repeat bg-cover bg-center animate__animated animate__fadeIn"
+          [style.backgroundImage]="'url(' + imageURLBanner + ')'"
+        ></div>
+
+        <div class="pt-0 p-4 sm:pt-0 sm:p-7">
+          <!-- Grid -->
+          <div class="space-y-4 sm:space-y-6">
+            <!-- INICIO TÍTULO DEL BLOG -->
+            <div class="mt-10 space-y-2">
+              <label for="af-submit-app-project-name" class="inline-block text-sm font-medium text-gray-800 mt-2.5">
+                Título del blog
+              </label>
+
+              <input
+                id="af-submit-app-project-name"
+                type="text"
+                formControlName="blogTitle"
+                class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300"
+                placeholder="Digita el título de tu blog"
+              />
+
+              <div class="mt-2 mb-2">
+                <div class="invalid" *ngIf="blogTitle.dirty && blogTitle.hasError('required')">
+                  ¡El título del blog es requerido 🧐!
                 </div>
-
-
-                <div *ngIf="imageURLBanner"
-                    class="relative h-40 rounded-t-xl bg-no-repeat bg-cover bg-center animate__animated animate__fadeIn"
-                    [style.backgroundImage]="'url(' + imageURLBanner + ')'">
+                <div class="invalid" *ngIf="blogTitle.dirty && blogTitle.hasError('invalidCharacters')">
+                  ¡El título del blog contiene caracteres inválidos 😤!
                 </div>
-
-                <div class="pt-0 p-4 sm:pt-0 sm:p-7">
-                    <!-- Grid -->
-                    <div class="space-y-4 sm:space-y-6">
-
-                        <!-- INICIO TÍTULO DEL BLOG -->
-                        <div class="mt-10 space-y-2">
-                            <label for="af-submit-app-project-name"
-                                class="inline-block text-sm font-medium text-gray-800 mt-2.5">
-                                Título del blog
-                            </label>
-
-                            <input id="af-submit-app-project-name" type="text" formControlName="blogTitle"
-                                class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300"
-                                placeholder="Digita el título de tu blog">
-
-                            <div class="mt-2 mb-2">
-                                <div class="invalid" *ngIf="blogTitle.dirty && blogTitle.hasError('required')">
-                                    ¡El título del blog es requerido 🧐!
-                                </div>
-                                <div class="invalid" *ngIf="blogTitle.dirty && blogTitle.hasError('invalidCharacters')">
-                                    ¡El título del blog contiene caracteres inválidos 😤!
-                                </div>
-                                <div class="invalid"
-                                    *ngIf="blogTitle.dirty && blogTitle.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 200 caracteres) ❌!
-                                </div>
-                            </div>
-                        </div>
-                        <!-- FIN TÍTULO DEL BLOG -->
-
-                        <!-- INICIO BREVE DESCRIPCION -->
-                        <div class="space-y-2">
-                            <label for="af-submit-app-description"
-                                class="inline-block text-sm font-medium text-gray-800 mt-2.5">
-                                Breve descripción
-                            </label>
-
-                            <textarea id="af-submit-app-description" formControlName="shortDescription"
-                                class="resize-none py-2 px-3 block w-full border border-gray-200 rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:ring-1 focus:outline-none transition duration-300"
-                                rows="6"
-                                placeholder="Coloca una breve descripción, mencionando por ejemplo de que trata tu blog, para que los demás visitantes puedan entender mejor."></textarea>
-
-                            <div class="mt-2 mb-2">
-                                <div class="invalid"
-                                    *ngIf="shortDescription.dirty && shortDescription.hasError('required')">
-                                    ¡La breve descripción es requerido 🧐!
-                                </div>
-                                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('invalidCharacters')">
-                                    ¡La breve descripción contiene caracteres inválidos 😤!
-                                </div>
-                                <div class="invalid"
-                                    *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 350 caracteres) ❌!
-                                </div>
-                            </div>
-                        </div>
-                        <!-- FIN BREVE DESCRIPCION -->
-
-                        <!-- INICIO VISTA PREVIA DE LA IMAGEN -->
-                        <div class="space-y-2">
-                            <label for="af-submit-app-upload-images"
-                                class="inline-block text-sm font-medium text-gray-800 mt-2.5">
-                                Vista previa de la imagen
-                            </label>
-
-                            <label *ngIf="coverURL === null || coverURL === '' || coverURL === undefined"
-                                for="af-submit-app-upload-images"
-                                class="group p-4 sm:p-7 block cursor-pointer text-center border-2 border-dashed border-gray-200 rounded-lg focus-within:outline-none focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2">
-                                <input id="af-submit-app-upload-images" name="af-submit-app-upload-images" type="file"
-                                    #fileInput (change)="onFileSelected($event)" class="sr-only" accept="image/*">
-                                <svg class="size-10 mx-auto text-gray-400" xmlns="http://www.w3.org/2000/svg" width="16"
-                                    height="16" fill="currentColor" viewBox="0 0 16 16">
-                                    <path fill-rule="evenodd"
-                                        d="M7.646 5.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708l2-2z" />
-                                    <path
-                                        d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383zm.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z" />
-                                </svg>
-                                <span class="mt-2 block text-sm text-gray-800">
-                                    Explora tu dispositivo <span class="group-hover:text-teal-700 text-teal-600"></span>
-                                </span>
-                                <span class="mt-1 block text-xs text-gray-500">
-                                    El tamaño del archivo debe ser menor a 3MB
-                                </span>
-                            </label>
-
-                            <div *ngIf="coverURL"
-                                class="animate__animated animate__fadeIn relative w-full h-60 flex justify-center items-center flex-col overflow-hidden mb-8 rounded-2xl">
-                                <img [src]="coverURL"
-                                    class="absolute top-0 left-0 w-full h-full object-cover object-center"
-                                    [alt]="blogHomepage || 'Portada del blog'">
-                            </div>
-                        </div>
-                        <!-- FIN VISTA PREVIA DE LA IMAGEN -->
-
-                        <!-- INICIO DESCRIPCION DE LA IMAGEN -->
-                        <div class="space-y-2">
-                            <label for="af-submit-project-url"
-                                class="inline-block text-sm font-medium text-gray-800 mt-2.5">
-                                Descripción de la imagen
-                            </label>
-
-                            <input id="af-submit-project-url" type="text" formControlName="shortDescriptionImage"
-                                class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300"
-                                placeholder="Coloca una breve descripción de la imagen">
-
-                            <div class="mt-2 mb-2">
-                                <div class="invalid"
-                                    *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.hasError('required')">
-                                    ¡Coloca una breve descripción de la imagen 🧐!
-                                </div>
-                                <div class="invalid" *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.hasError('invalidCharacters')">
-                                    ¡La breve descripción de la imagen contiene caracteres inválidos 😤!
-                                </div>
-                                <div class="invalid"
-                                    *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 150 caracteres) ❌!
-                                </div>
-                            </div>
-                        </div>
-                        <!-- FIN DESCRIPCION DE LA IMAGEN -->
-
-                        <!-- INICIO CONTENIDO -->
-                        <div class="space-y-2">
-                            <label for="af-submit-app-description"
-                                class="inline-block text-sm font-medium text-gray-800 mt-2.5">
-                                Contenido
-                            </label>
-
-                            <textarea id="af-submit-app-description" formControlName="contentBlog"
-                                class="resize-none py-2 px-3 block w-full border border-gray-200 rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:ring-1 focus:outline-none transition duration-300"
-                                rows="6" placeholder="Coloca el contenido de tu blog aquí"></textarea>
-
-                            <div class="mt-2 mb-2">
-                                <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.hasError('required')">
-                                    ¡Coloca el contenido de tu blog 🧐!
-                                </div>
-                                <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.hasError('invalidCharacters')">
-                                    ¡El contenido de tu blog contiene caracteres inválidos 😤!
-                                </div>
-                                <div class="invalid"
-                                    *ngIf="contentBlog.dirty && contentBlog.getError('length') === 'long'">
-                                    Capacidad máxima superada (máximo 3000 caracteres) ❌!
-                                </div>
-                            </div>
-                        </div>
-                        <!-- FIN CONTENIDO -->
-
-                        <!-- INICIO TAGS -->
-                        <div class="space-y-2">
-                            <label for="af-submit-app-category"
-                                class="inline-block text-sm font-medium text-gray-800 mt-2.5">
-                                Tags
-                            </label>
-
-                            <br>
-
-                            <div>
-                                <button (click)="openDropdown()" type="button" aria-haspopup="listbox" class="w-full">
-                                    <input id="af-submit-project-url" type="text"
-                                        class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300"
-                                        placeholder="Añade tags relacionados con tu blog"
-                                        [disabled]="tags.length >= tagsLimit" (keydown.enter)="addTag($event)"
-                                        (input)="filterTags($event)" (blur)="handleInputBlur($event)">
-                                </button>
-                            </div>
-                            <div>
-                                <div class="relative mt-2">
-                                    <ul id="dropdown"
-                                        class="relative z-10 mt-1 max-h-56 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm opacity-0 hidden transition-opacity duration-500">
-                                        <ng-container *ngIf="messageAlert; else noTags">
-                                            <li class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
-                                                id="listbox-option">
-                                                <div class="flex items-center">
-                                                    <span
-                                                        class="ml-3 block truncate font-normal text-sm">{{messageAlert}}</span>
-                                                </div>
-                                            </li>
-                                        </ng-container>
-
-                                        <ng-template #noTags>
-                                            <li *ngIf="filteredTags.length === 0"
-                                                class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
-                                                id="listbox-option-0">
-                                                <div class="flex items-center">
-                                                    <span class="ml-3 block truncate font-normal text-sm">No hay dicho
-                                                        tag,
-                                                        agrégalo dando enter</span>
-                                                </div>
-                                            </li>
-                                            <li class="relative select-none text-gray-900 transition-all duration-300"
-                                                id="listbox-option-{{i}}"
-                                                *ngFor="let tag of filteredTags; let i = index">
-                                                <button type="button" class="w-full text-left py-2 pl-3 pr-9 hover:bg-teal-600 hover:text-white transition-all duration-300" (click)="selectTag(tag)">
-                                                    <div class="flex items-center">
-                                                        <span class="ml-3 block truncate font-normal">{{ tag.nombre
-                                                            }}</span>
-                                                    </div>
-                                                </button>
-                                            </li>
-                                        </ng-template>
-                                    </ul>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center gap-2 flex-wrap" *ngIf="tags.length > 0">
-                                <span *ngFor="let tag of tags; let i = index"
-                                    class="inline-flex items-center justify-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-700">
-                                    <p class="whitespace-nowrap text-sm">{{ tag.nombre }}</p>
-                                    <button
-                                        class="-me-1 ms-1.5 inline-block rounded-full bg-emerald-200 p-0.5 text-emerald-700 transition hover:bg-emerald-300"
-                                        (click)="removeTag(i)">
-                                        <span class="sr-only">Remove badge</span>
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="h-3 w-3">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
-                                </span>
-                            </div>
-                            <p class="mt-3 text-sm text-gray-500 leading-6 flex justify-end">{{ tagsLimit - tags.length
-                                }} tag{{ (tagsLimit - tags.length) === 1 ? ' permitido' : 's permitidos' }}</p>
-                        </div>
-                        <!-- FIN TAGS -->
-
-                    </div>
-                    <!-- End Grid -->
-
-                    <div class="mt-5 flex justify-center gap-x-2">
-                        <button type="button" (click)="saveDraft()"
-                            [disabled]="!formAddBlog.valid || (fileSelected === undefined || fileSelected === null || fileSelectedBanner === undefined || fileSelectedBanner === null || imageURLBanner === null || coverURL === null) || (tags.length < 1) || isSavingDraft || isPublishing"
-                            class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none">
-                            <ng-container *ngIf="!isSavingDraft; else savingDraft">
-                                Guardar borrador
-                            </ng-container>
-                            <ng-template #savingDraft>
-                                <span class="flex items-center space-x-2">
-                                    <span>Guardando borrador</span>
-                                    <span class="spinner-border spinner-border-sm" aria-hidden="true">
-                                        <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
-                                            viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                                                fill="currentColor" />
-                                            <path
-                                                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                                                fill="currentFill" />
-                                        </svg>
-                                    </span>
-                                </span>
-
-                            </ng-template>
-                        </button>
-                        <button type="button" (click)="publishBlog()"
-                            [disabled]="!formAddBlog.valid || (fileSelected === undefined || fileSelected === null || fileSelectedBanner === undefined || fileSelectedBanner === null || imageURLBanner === null || coverURL === null) || (tags.length < 1) || isPublishing || isSavingDraft"
-                            class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none">
-                            <ng-container *ngIf="!isPublishing; else publishing">
-                                Publicar
-                            </ng-container>
-                            <ng-template #publishing>
-                                <span class="flex items-center space-x-2">
-                                    <span>Publicando</span>
-                                    <span class="spinner-border spinner-border-sm" aria-hidden="true">
-                                        <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
-                                            viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                                                fill="currentColor" />
-                                            <path
-                                                d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                                                fill="currentFill" />
-                                        </svg>
-                                    </span>
-                                </span>
-                            </ng-template>
-                        </button>
-                    </div>
+                <div class="invalid" *ngIf="blogTitle.dirty && blogTitle.getError('length') === 'long'">
+                  Capacidad máxima superada (máximo 200 caracteres) ❌!
                 </div>
+              </div>
             </div>
-            <!-- End Card -->
-        </form>
-    </div>
-    <!-- End Card Section -->
+            <!-- FIN TÍTULO DEL BLOG -->
 
-    <!-- Alert -->
-    <app-alert *ngIf="showAlert"></app-alert>
+            <!-- INICIO BREVE DESCRIPCION -->
+            <div class="space-y-2">
+              <label for="af-submit-app-description" class="inline-block text-sm font-medium text-gray-800 mt-2.5">
+                Breve descripción
+              </label>
 
-    <!-- TOAST NOTIFICATION -->
-    <app-toast></app-toast>
+              <textarea
+                id="af-submit-app-description"
+                formControlName="shortDescription"
+                class="resize-none py-2 px-3 block w-full border border-gray-200 rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:ring-1 focus:outline-none transition duration-300"
+                rows="6"
+                placeholder="Coloca una breve descripción, mencionando por ejemplo de que trata tu blog, para que los demás visitantes puedan entender mejor."
+              ></textarea>
 
+              <div class="mt-2 mb-2">
+                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('required')">
+                  ¡La breve descripción es requerido 🧐!
+                </div>
+                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.hasError('invalidCharacters')">
+                  ¡La breve descripción contiene caracteres inválidos 😤!
+                </div>
+                <div class="invalid" *ngIf="shortDescription.dirty && shortDescription.getError('length') === 'long'">
+                  Capacidad máxima superada (máximo 350 caracteres) ❌!
+                </div>
+              </div>
+            </div>
+            <!-- FIN BREVE DESCRIPCION -->
+
+            <!-- INICIO VISTA PREVIA DE LA IMAGEN -->
+            <div class="space-y-2">
+              <label for="af-submit-app-upload-images" class="inline-block text-sm font-medium text-gray-800 mt-2.5">
+                Vista previa de la imagen
+              </label>
+
+              <label
+                *ngIf="coverURL === null || coverURL === '' || coverURL === undefined"
+                for="af-submit-app-upload-images"
+                class="group p-4 sm:p-7 block cursor-pointer text-center border-2 border-dashed border-gray-200 rounded-lg focus-within:outline-none focus-within:ring-2 focus-within:ring-teal-500 focus-within:ring-offset-2"
+              >
+                <input
+                  id="af-submit-app-upload-images"
+                  name="af-submit-app-upload-images"
+                  type="file"
+                  #fileInput
+                  (change)="onFileSelected($event)"
+                  class="sr-only"
+                  accept="image/*"
+                />
+                <svg
+                  class="size-10 mx-auto text-gray-400"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M7.646 5.146a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1-.708.708L8.5 6.707V10.5a.5.5 0 0 1-1 0V6.707L6.354 7.854a.5.5 0 1 1-.708-.708l2-2z"
+                  />
+                  <path
+                    d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383zm.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z"
+                  />
+                </svg>
+                <span class="mt-2 block text-sm text-gray-800">
+                  Explora tu dispositivo <span class="group-hover:text-teal-700 text-teal-600"></span>
+                </span>
+                <span class="mt-1 block text-xs text-gray-500"> El tamaño del archivo debe ser menor a 3MB </span>
+              </label>
+
+              <div
+                *ngIf="coverURL"
+                class="animate__animated animate__fadeIn relative w-full h-60 flex justify-center items-center flex-col overflow-hidden mb-8 rounded-2xl"
+              >
+                <img
+                  [src]="coverURL"
+                  class="absolute top-0 left-0 w-full h-full object-cover object-center"
+                  [alt]="blogHomepage || 'Portada del blog'"
+                />
+              </div>
+            </div>
+            <!-- FIN VISTA PREVIA DE LA IMAGEN -->
+
+            <!-- INICIO DESCRIPCION DE LA IMAGEN -->
+            <div class="space-y-2">
+              <label for="af-submit-project-url" class="inline-block text-sm font-medium text-gray-800 mt-2.5">
+                Descripción de la imagen
+              </label>
+
+              <input
+                id="af-submit-project-url"
+                type="text"
+                formControlName="shortDescriptionImage"
+                class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:outline-none focus:ring-1 transition duration-300"
+                placeholder="Coloca una breve descripción de la imagen"
+              />
+
+              <div class="mt-2 mb-2">
+                <div class="invalid" *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.hasError('required')">
+                  ¡Coloca una breve descripción de la imagen 🧐!
+                </div>
+                <div
+                  class="invalid"
+                  *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.hasError('invalidCharacters')"
+                >
+                  ¡La breve descripción de la imagen contiene caracteres inválidos 😤!
+                </div>
+                <div
+                  class="invalid"
+                  *ngIf="shortDescriptionImage.dirty && shortDescriptionImage.getError('length') === 'long'"
+                >
+                  Capacidad máxima superada (máximo 150 caracteres) ❌!
+                </div>
+              </div>
+            </div>
+            <!-- FIN DESCRIPCION DE LA IMAGEN -->
+
+            <!-- INICIO CONTENIDO -->
+            <div class="space-y-2">
+              <label for="af-submit-app-description" class="inline-block text-sm font-medium text-gray-800 mt-2.5">
+                Contenido
+              </label>
+
+              <textarea
+                id="af-submit-app-description"
+                formControlName="contentBlog"
+                class="resize-none py-2 px-3 block w-full border border-gray-200 rounded-lg text-sm focus:border-teal-500 focus:ring-teal-500 disabled:opacity-50 disabled:pointer-events-none focus:ring-1 focus:outline-none transition duration-300"
+                rows="6"
+                placeholder="Coloca el contenido de tu blog aquí"
+              ></textarea>
+
+              <div class="mt-2 mb-2">
+                <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.hasError('required')">
+                  ¡Coloca el contenido de tu blog 🧐!
+                </div>
+                <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.hasError('invalidCharacters')">
+                  ¡El contenido de tu blog contiene caracteres inválidos 😤!
+                </div>
+                <div class="invalid" *ngIf="contentBlog.dirty && contentBlog.getError('length') === 'long'">
+                  Capacidad máxima superada (máximo 3000 caracteres) ❌!
+                </div>
+              </div>
+            </div>
+            <!-- FIN CONTENIDO -->
+
+            <!-- INICIO TAGS -->
+            <div class="space-y-2">
+              <label for="af-submit-app-category" class="inline-block text-sm font-medium text-gray-800 mt-2.5">
+                Tags
+              </label>
+
+              <br />
+
+              <div>
+                <button (click)="openDropdown()" type="button" aria-haspopup="listbox" class="w-full">
+                  <input
+                    id="af-submit-project-url"
+                    type="text"
+                    class="py-2 px-3 pe-11 block w-full border border-gray-200 shadow-sm text-sm rounded-lg focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300"
+                    placeholder="Añade tags relacionados con tu blog"
+                    [disabled]="tags.length >= tagsLimit"
+                    (keydown.enter)="addTag($event)"
+                    (input)="filterTags($event)"
+                    (blur)="handleInputBlur($event)"
+                  />
+                </button>
+              </div>
+              <div>
+                <div class="relative mt-2">
+                  <ul
+                    id="dropdown"
+                    class="relative z-10 mt-1 max-h-56 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm opacity-0 hidden transition-opacity duration-500"
+                  >
+                    <ng-container *ngIf="messageAlert; else noTags">
+                      <li
+                        class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
+                        id="listbox-option"
+                      >
+                        <div class="flex items-center">
+                          <span class="ml-3 block truncate font-normal text-sm">{{ messageAlert }}</span>
+                        </div>
+                      </li>
+                    </ng-container>
+
+                    <ng-template #noTags>
+                      <li
+                        *ngIf="filteredTags.length === 0"
+                        class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
+                        id="listbox-option-0"
+                      >
+                        <div class="flex items-center">
+                          <span class="ml-3 block truncate font-normal text-sm"
+                            >No hay dicho tag, agrégalo dando enter</span
+                          >
+                        </div>
+                      </li>
+                      <li
+                        class="relative select-none text-gray-900 transition-all duration-300"
+                        id="listbox-option-{{ i }}"
+                        *ngFor="let tag of filteredTags; let i = index"
+                      >
+                        <button
+                          type="button"
+                          class="w-full text-left py-2 pl-3 pr-9 hover:bg-teal-600 hover:text-white transition-all duration-300"
+                          (click)="selectTag(tag)"
+                        >
+                          <div class="flex items-center">
+                            <span class="ml-3 block truncate font-normal">{{ tag.nombre }}</span>
+                          </div>
+                        </button>
+                      </li>
+                    </ng-template>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap" *ngIf="tags.length > 0">
+                <span
+                  *ngFor="let tag of tags; let i = index"
+                  class="inline-flex items-center justify-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-700"
+                >
+                  <p class="whitespace-nowrap text-sm">{{ tag.nombre }}</p>
+                  <button
+                    class="-me-1 ms-1.5 inline-block rounded-full bg-emerald-200 p-0.5 text-emerald-700 transition hover:bg-emerald-300"
+                    (click)="removeTag(i)"
+                  >
+                    <span class="sr-only">Remove badge</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                      class="h-3 w-3"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </span>
+              </div>
+              <p class="mt-3 text-sm text-gray-500 leading-6 flex justify-end">
+                {{ tagsLimit - tags.length }} tag{{ tagsLimit - tags.length === 1 ? ' permitido' : 's permitidos' }}
+              </p>
+            </div>
+            <!-- FIN TAGS -->
+          </div>
+          <!-- End Grid -->
+
+          <div class="mt-5 flex justify-center gap-x-2">
+            <button
+              type="button"
+              (click)="saveDraft()"
+              [disabled]="
+                !formAddBlog.valid ||
+                fileSelected === undefined ||
+                fileSelected === null ||
+                fileSelectedBanner === undefined ||
+                fileSelectedBanner === null ||
+                imageURLBanner === null ||
+                coverURL === null ||
+                tags.length < 1 ||
+                isSavingDraft ||
+                isPublishing
+              "
+              class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <ng-container *ngIf="!isSavingDraft; else savingDraft"> Guardar borrador </ng-container>
+              <ng-template #savingDraft>
+                <span class="flex items-center space-x-2">
+                  <span>Guardando borrador</span>
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true">
+                    <svg
+                      aria-hidden="true"
+                      class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
+                      viewBox="0 0 100 101"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                        fill="currentColor"
+                      />
+                      <path
+                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                        fill="currentFill"
+                      />
+                    </svg>
+                  </span>
+                </span>
+              </ng-template>
+            </button>
+            <button
+              type="button"
+              (click)="publishBlog()"
+              [disabled]="
+                !formAddBlog.valid ||
+                fileSelected === undefined ||
+                fileSelected === null ||
+                fileSelectedBanner === undefined ||
+                fileSelectedBanner === null ||
+                imageURLBanner === null ||
+                coverURL === null ||
+                tags.length < 1 ||
+                isPublishing ||
+                isSavingDraft
+              "
+              class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-semibold rounded-lg border border-transparent bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <ng-container *ngIf="!isPublishing; else publishing"> Publicar </ng-container>
+              <ng-template #publishing>
+                <span class="flex items-center space-x-2">
+                  <span>Publicando</span>
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true">
+                    <svg
+                      aria-hidden="true"
+                      class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
+                      viewBox="0 0 100 101"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+                        fill="currentColor"
+                      />
+                      <path
+                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+                        fill="currentFill"
+                      />
+                    </svg>
+                  </span>
+                </span>
+              </ng-template>
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- End Card -->
+    </form>
+  </div>
+  <!-- End Card Section -->
+
+  <!-- Alert -->
+  <app-alert *ngIf="showAlert"></app-alert>
+
+  <!-- TOAST NOTIFICATION -->
+  <app-toast></app-toast>
 </div>

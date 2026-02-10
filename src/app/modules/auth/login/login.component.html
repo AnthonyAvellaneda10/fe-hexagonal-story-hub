@@ -1,8 +1,8 @@
 <app-auth-layout
   title="¡Bienvenido a Story Hub 🦑!"
   description="Inicia sesión para seguir disfrutando de historias inspiradoras y contenido de calidad"
-  imagePosition="left">
-
+  imagePosition="left"
+>
   <form [formGroup]="formLogin" (ngSubmit)="login()" class="mt-8 grid grid-cols-6 gap-6">
     <app-form-field
       [control]="email"
@@ -12,32 +12,32 @@
       type="email"
       [icon]="mailIcon"
       [validationMessages]="{
-        'required': '¡El correo es requerido 🧐!',
-        'pattern': '¡Ingrese un correo válido ❌!',
-        'invalidEmail': '¡Ingrese un correo válido ❌!',
-        'valid': '¡El correo es válido ✅!'
-      }">
+        required: '¡El correo es requerido 🧐!',
+        pattern: '¡Ingrese un correo válido ❌!',
+        invalidEmail: '¡Ingrese un correo válido ❌!',
+        valid: '¡El correo es válido ✅!'
+      }"
+    >
     </app-form-field>
 
-    <app-password-field
-      [control]="password"
-      label="Contraseña"
-      id="Password"
-      name="password">
-    </app-password-field>
+    <app-password-field [control]="password" label="Contraseña" id="Password" name="password"> </app-password-field>
 
     <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
       <app-loading-button
         [isLoading]="loginInProgress"
         [isDisabled]="formLogin.invalid"
         buttonText="Iniciar sesión"
-        loadingText="Cargando...">
+        loadingText="Cargando..."
+      >
       </app-loading-button>
 
       <p class="mt-4 text-sm text-gray-500 sm:mt-0">
         ¿No tienes una cuenta?
-        <a routerLink="/register"
-           class="text-teal-700 hover:font-bold decoration-2 hover:underline hover:text-teal-600 transition-all duration-300">Registrate</a>.
+        <a
+          routerLink="/register"
+          class="text-teal-700 hover:font-bold decoration-2 hover:underline hover:text-teal-600 transition-all duration-300"
+          >Registrate</a
+        >.
       </p>
     </div>
   </form>

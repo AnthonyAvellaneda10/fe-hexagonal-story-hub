@@ -5,8 +5,7 @@ import { Subject } from 'rxjs';
   providedIn: 'root'
 })
 export class ModalBlogService {
-
-  constructor() { }
+  constructor() {}
 
   dialogEvent = new Subject<any>();
   dialogNotificationEvent = new Subject<any>();

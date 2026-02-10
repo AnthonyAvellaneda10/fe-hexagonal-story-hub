@@ -24,15 +24,15 @@ export class CommentComponent implements OnInit, OnChanges {
   isAvailable: boolean = false;
   textInput: string = '';
   showReplyForm: { [key: number]: boolean } = {};
-  userDetails !: any;
-  slugBlog !: string;
+  userDetails!: any;
+  slugBlog!: string;
 
   constructor(
     private readonly authService: AuthService,
     private readonly modalCommentService: ModalCommentService,
     private readonly comentarioService: ComentarioService,
     private readonly activateRoute: ActivatedRoute
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.userDetails = this.authService.currentUser();
@@ -122,10 +122,10 @@ export class CommentComponent implements OnInit, OnChanges {
       };
 
       this.comentarioService.publicarComentario(this.idBlog, payload).subscribe({
-        next: response => {
+        next: (response) => {
           this.modalCommentService.openDialogNotification(response, 'success');
         },
-        error: error => {
+        error: (error) => {
           this.modalCommentService.openDialogNotification(error, 'error');
         }
       });

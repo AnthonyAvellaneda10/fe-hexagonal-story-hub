@@ -1,5 +1,5 @@
 export interface Register {
-    nombreCompleto: string;
-    email: string;
-    contraseña: string;
+  nombreCompleto: string;
+  email: string;
+  contraseña: string;
 }

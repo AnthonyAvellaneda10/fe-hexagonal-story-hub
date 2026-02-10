@@ -1,8 +1,8 @@
 <app-auth-layout
   title="¡Únete a la comunidad de Story Hub 🦑!"
   description="Comienza a compartir tus propias historias o descubrir nuevas perspectivas. ¡Regístrate ahora y sé parte de nuestra familia!"
-  imagePosition="right">
-
+  imagePosition="right"
+>
   <form [formGroup]="formRegister" (ngSubmit)="register()" class="mt-8 grid grid-cols-6 gap-6">
     <app-form-field
       [control]="fullName"
@@ -12,11 +12,12 @@
       type="text"
       [icon]="userIcon"
       [validationMessages]="{
-        'required': '¡El nombre es requerido 🧐!',
-        'invalidCharacters': '¡El nombre contiene caracteres inválidos 😤!',
-        'length': '¡El nombre es muy corto! Debe tener al menos 6 caracteres ❌!',
-        'valid': '¡El nombre es válido ✅!'
-      }">
+        required: '¡El nombre es requerido 🧐!',
+        invalidCharacters: '¡El nombre contiene caracteres inválidos 😤!',
+        length: '¡El nombre es muy corto! Debe tener al menos 6 caracteres ❌!',
+        valid: '¡El nombre es válido ✅!'
+      }"
+    >
     </app-form-field>
 
     <app-form-field
@@ -27,33 +28,33 @@
       type="email"
       [icon]="mailIcon"
       [validationMessages]="{
-        'required': '¡El correo es requerido 🧐!',
-        'pattern': '¡Ingrese un correo válido ❌!',
-        'uppercaseLetters': '¡Lo sentimos, solo se permiten letras (a-z), números (0-9) y puntos (.) ❌!',
-        'invalidEmail': '¡Ingrese un correo válido ❌!',
-        'valid': '¡El correo es válido ✅!'
-      }">
+        required: '¡El correo es requerido 🧐!',
+        pattern: '¡Ingrese un correo válido ❌!',
+        uppercaseLetters: '¡Lo sentimos, solo se permiten letras (a-z), números (0-9) y puntos (.) ❌!',
+        invalidEmail: '¡Ingrese un correo válido ❌!',
+        valid: '¡El correo es válido ✅!'
+      }"
+    >
     </app-form-field>
 
-    <app-password-field
-      [control]="password"
-      label="Contraseña"
-      id="Password"
-      name="password">
-    </app-password-field>
+    <app-password-field [control]="password" label="Contraseña" id="Password" name="password"> </app-password-field>
 
     <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
       <app-loading-button
         [isLoading]="registerInProgress"
         [isDisabled]="formRegister.invalid"
         buttonText="Crear una cuenta"
-        loadingText="Cargando...">
+        loadingText="Cargando..."
+      >
       </app-loading-button>
 
       <p class="mt-4 text-sm text-gray-500 sm:mt-0">
         ¿Ya tienes una cuenta?
-        <a routerLink="/login"
-           class="text-teal-700 hover:font-bold decoration-2 hover:underline hover:text-teal-600 transition-all duration-300">Iniciar sesión</a>.
+        <a
+          routerLink="/login"
+          class="text-teal-700 hover:font-bold decoration-2 hover:underline hover:text-teal-600 transition-all duration-300"
+          >Iniciar sesión</a
+        >.
       </p>
     </div>
   </form>
