@@ -14,14 +14,13 @@ import { Router } from '@angular/router';
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
     private isRefreshing = false;
-    private refreshTokenSubject: BehaviorSubject<string | null> = new BehaviorSubject<string | null>(null);
+    private readonly refreshTokenSubject: BehaviorSubject<string | null> = new BehaviorSubject<string | null>(null);
 
-    constructor(private authService: AuthService, private router: Router) { }
+    constructor(private readonly authService: AuthService, private readonly router: Router) { }
 
     intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
         const token = this.authService.getAccessToken();
 
-        // Clonamos la petición para añadir withCredentials y el token si existe
         let authReq = request.clone({
             withCredentials: true
         });
@@ -69,7 +68,6 @@ export class AuthInterceptor implements HttpInterceptor {
                     this.isRefreshing = false;
                     this.refreshTokenSubject.next(null);
                     this.authService.clearSession();
-                    // Solo redirigimos a login si no estamos ya en una ruta de auth
                     if (!this.router.url.includes('/login') && !this.router.url.includes('/register')) {
                         this.router.navigate(['/login']);
                     }
@@ -81,7 +79,7 @@ export class AuthInterceptor implements HttpInterceptor {
         return this.refreshTokenSubject.pipe(
             filter(token => token !== null),
             take(1),
-            switchMap((token) => next.handle(this.addTokenHeader(request, token!)))
+            switchMap((token) => next.handle(this.addTokenHeader(request, token)))
         );
     }
 

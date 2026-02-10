@@ -7,10 +7,10 @@ import { Toast } from '../models/toast.model';
 })
 export class AlertService {
 
-  private messageSubject: BehaviorSubject<string> = new BehaviorSubject<string>('');
-  private messageSubjectErrorPage: BehaviorSubject<string> = new BehaviorSubject<string>('');
+  private readonly messageSubject: BehaviorSubject<string> = new BehaviorSubject<string>('');
+  private readonly messageSubjectErrorPage: BehaviorSubject<string> = new BehaviorSubject<string>('');
 
-  private toastSubject = new Subject<Toast>();
+  private readonly toastSubject = new Subject<Toast>();
 
   constructor() { }
 

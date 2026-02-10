@@ -1,9 +1,9 @@
 <!-- Popup para eliminar blog -->
-<div
+<dialog
+  #deleteDialog
   id="dialog-delete"
-  class="relative z-[1000] opacity-0 hidden transition-opacity duration-500"
+  class="relative z-[1000] transition-opacity duration-500"
   aria-labelledby="modal-title"
-  role="dialog"
   aria-modal="true"
 >
   <!-- Modal content for delete -->
@@ -61,10 +61,9 @@
           >
             <ng-container *ngIf="isLoading; else noLoadingDelete">
                 <div class="flex items-center gap-2">
-                  <span>Eliminando</span>
+                  <output class="visually-hidden" aria-live="polite">Eliminando</output>
                   <div
                     class="animate-spin inline-block size-6 border-[2px] border-current border-t-transparent text-red-600 rounded-full"
-                    role="status"
                     aria-label="loading"
                   ></div>
                 </div>
@@ -85,14 +84,14 @@
       </div>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Popup para editar blog -->
-<div
+<dialog
+  #editDialog
   id="dialog-edit"
-  class="relative z-[1000] opacity-0 hidden transition-opacity duration-500"
+  class="relative z-[1000] transition-opacity duration-500"
   aria-labelledby="modal-title"
-  role="dialog"
   aria-modal="true"
 >
   <div
@@ -412,10 +411,9 @@
                     >
                       <ng-container *ngIf="isLoading; else noLoadingEdit">
                         <div class="flex items-center gap-2">
-                          <span>Guardando</span>
+                          <output class="visually-hidden" aria-live="polite">Guardando</output>
                           <div
                             class="animate-spin inline-block size-6 border-[2px] border-current border-t-transparent text-teal-600 rounded-full"
-                            role="status"
                             aria-label="loading"
                           ></div>
                         </div>
@@ -441,6 +439,4 @@
       </div>
     </div>
   </div>
-</div>
-
-<!-- <app-modal-notification></app-modal-notification> -->
+</dialog>

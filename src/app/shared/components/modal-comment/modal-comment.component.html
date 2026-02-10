@@ -1,6 +1,6 @@
 <!-- Popup para eliminar comentario -->
-<div id="dialog-delete" class="relative z-[1000] opacity-0 hidden transition-opacity duration-500"
-    aria-labelledby="modal-title" role="dialog" aria-modal="true">
+<dialog #deleteDialog id="dialog-delete" class="relative z-[1000] transition-opacity duration-500"
+    aria-labelledby="modal-title" aria-modal="true">
     <!-- Modal content for delete -->
     <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
     <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
@@ -37,11 +37,11 @@
             </div>
         </div>
     </div>
-</div>
+</dialog>
 
 <!-- Popup para editar comentario -->
-<div id="dialog-edit" class="relative z-[1000] opacity-0 hidden transition-opacity duration-500"
-    aria-labelledby="modal-title" role="dialog" aria-modal="true">
+<dialog #editDialog id="dialog-edit" class="relative z-[1000] transition-opacity duration-500"
+    aria-labelledby="modal-title" aria-modal="true">
     <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
 
     <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
@@ -72,7 +72,7 @@
                                             #editTextarea
                                             class="resize-none px-0 w-full text-sm text-stone-950 border-0 focus:ring-0 focus:outline-none placeholder-gray-400"
                                             placeholder="Responde a..." required
-                                            (input)="onInputChange($event)"></textarea>
+                                            (input)="onInputChange()"></textarea>
                                     </div>
                                     <div class="flex gap-2">
                                         <button type="submit" [disabled]="!isModified"
@@ -92,6 +92,6 @@
             </div>
         </div>
     </div>
-</div>
+</dialog>
 
 <app-modal-comment-notification></app-modal-comment-notification>

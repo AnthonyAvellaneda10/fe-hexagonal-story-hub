@@ -1,7 +1,6 @@
-import { Component, HostListener, Input, effect } from '@angular/core';
+import { Component, HostListener, Input, OnInit, effect } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from 'src/app/core/service/auth.service';
-import { BlogService } from 'src/app/core/service/blog.service';
 import { ComentarioService } from 'src/app/core/service/comentario.service';
 import { ModalCommentService } from 'src/app/core/service/modal-comment.service';
 import { CommentResponse } from 'src/app/core/models/comment.model';
@@ -11,7 +10,7 @@ import { CommentResponse } from 'src/app/core/models/comment.model';
   templateUrl: './posts.component.html',
   styleUrls: ['./posts.component.css']
 })
-export class PostsComponent {
+export class PostsComponent implements OnInit {
   isAvailable: boolean[] = [];
   isAvailableBox: boolean = false;
   textInput: string[] = [];
@@ -35,12 +34,11 @@ export class PostsComponent {
   loader: boolean = false;
 
   constructor(
-    private activateRoute: ActivatedRoute,
-    private router: Router,
-    private authService: AuthService,
-    private blogService: BlogService,
-    private comentarioService: ComentarioService,
-    private modalCommentService: ModalCommentService) {
+    private readonly activateRoute: ActivatedRoute,
+    private readonly router: Router,
+    private readonly authService: AuthService,
+    private readonly comentarioService: ComentarioService,
+    private readonly modalCommentService: ModalCommentService) {
 
     effect(() => {
       const user = this.authService.currentUser();
@@ -169,34 +167,39 @@ export class PostsComponent {
     this.modalCommentService.openDialog(comment, 'delete');
   }
 
-  postComment(message: string, parentComment: number | null, replyTo: string | null | undefined) {
+  postComment(
+    message: string,
+    parentComment: number | null,
+    replyTo: string | null | undefined
+  ) {
     const user = this.authService.currentUser();
+
     if (!user) {
       this.router.navigate(['/login']);
       return;
-    } else {
-      const payload: any = {
-        comentario: message
-      };
-
-      if (parentComment !== null) {
-        payload.parent_comentario_id = parentComment;
-        payload.reply_to = replyTo;
-      }
-
-      this.comentarioService.publicarComentario(this.idBlog, payload).subscribe(
-        response => {
-          this.modalCommentService.openDialogNotification(response, 'success');
-          if (parentComment !== null) {
-            this.showReplyForm[parentComment] = false;
-          }
-        },
-        error => {
-          console.error('Error al enviar comentario:', error);
-          this.modalCommentService.openDialogNotification(error, 'error');
-        }
-      );
     }
-  }
 
+    const payload: any = {
+      comentario: message
+    };
+
+    if (parentComment !== null) {
+      payload.parent_comentario_id = parentComment;
+      payload.reply_to = replyTo;
+    }
+
+    this.comentarioService.publicarComentario(this.idBlog, payload).subscribe({
+      next: response => {
+        this.modalCommentService.openDialogNotification(response, 'success');
+        if (parentComment !== null) {
+          this.showReplyForm[parentComment] = false;
+        }
+      },
+      error: error => {
+        console.error('Error al enviar comentario:', error);
+        this.modalCommentService.openDialogNotification(error, 'error');
+      }
+    });
+
+  }
 }

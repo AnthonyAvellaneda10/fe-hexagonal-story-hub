@@ -12,7 +12,7 @@ import { PublicProfileResponse } from '../models/public-profile.model';
 })
 export class UserProfileService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   httpOptions = {
     headers: new HttpHeaders({
@@ -22,11 +22,11 @@ export class UserProfileService {
 
   URL_API: string = `${environment.HOST_URL}/`;
 
-  obtenerPerfilDelUsuario(username: String): Observable<PublicProfileResponse> {
+  obtenerPerfilDelUsuario(username: string): Observable<PublicProfileResponse> {
     return this.http.get<PublicProfileResponse>(`${this.URL_API}api/users/${username}`);
   }
 
-  obtenerPerfilDelUsuarioPorEmail(email: String): Observable<any> {
+  obtenerPerfilDelUsuarioPorEmail(email: string): Observable<any> {
     return this.http.get<any>(`${this.URL_API}api/get-profile/${email}`);
   }
 
@@ -42,7 +42,7 @@ export class UserProfileService {
     return this.http.put<any>(`${this.URL_API}api/update/password`, updatePasswordUser, this.httpOptions);
   }
 
-  private profileInfoSource = new BehaviorSubject<{ imageUrl: string, email: string, username: string }>({ imageUrl: '', email: '', username: '' });
+  private readonly profileInfoSource = new BehaviorSubject<{ imageUrl: string, email: string, username: string }>({ imageUrl: '', email: '', username: '' });
   currentProfileInfo = this.profileInfoSource.asObservable();
 
   private _isProfileImageLoaded = false;

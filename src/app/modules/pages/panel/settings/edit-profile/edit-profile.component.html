@@ -35,16 +35,13 @@
                             La imagen debe pesar como máximo 2MB.
                         </p>
                         <div class="flex items-center gap-5 flex-wrap">
-                            <!-- <img *ngIf="imageURL === null || imageURL === '' || imageURL === undefined"
-                                class="object-cover inline-block size-16 rounded-full ring-2 ring-white"
-                                src="/assets/images/user-profile.png" alt="Image Description"> -->
                             <div *ngIf="imageURL">
                                 <img [src]="imageURL" (load)="onLoad()" [ngStyle]="{ display: hasLoaded ? '' : 'none' }"
                                     alt="User profile"
                                     class="object-cover inline-block size-16 rounded-full ring-2 ring-white animate__animated animate__fadeIn">
                                 <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
                                     <img class="image-12-XX2 inline-block size-16 rounded-full ring-2 ring-white"
-                                        *ngIf="!hasLoaded" src="assets/svg/loader.svg" aria-hidden="true">
+                                        *ngIf="!hasLoaded" src="assets/svg/loader.svg" alt="Cargando..." aria-hidden="true">
                                 </div>
                             </div>
                             <div class="flex gap-2 flex-wrap">
@@ -81,8 +78,8 @@
                                         </span>
 
                                         <span *ngIf="uploadPhotoProgress" class="flex items-center space-x-2">
-                                            <span class="visually-hidden">Actualizando</span>
-                                            <span class="spinner-border spinner-border-sm" role="status"
+                                            <output class="visually-hidden" aria-live="polite">Actualizando...</output>
+                                            <span class="spinner-border spinner-border-sm"
                                                 aria-hidden="true">
                                                 <svg aria-hidden="true"
                                                     class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
@@ -356,8 +353,8 @@
                         <span *ngIf="!uploadProfileProgress">Guardar</span>
 
                         <span *ngIf="uploadProfileProgress" class="flex items-center space-x-2">
-                            <span class="visually-hidden">Guardando</span>
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true">
+                            <output class="visually-hidden" aria-live="polite">Guardando...</output>
+                            <span class="spinner-border spinner-border-sm" aria-hidden="true">
                                 <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
                                     viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path

@@ -1,0 +1,15 @@
+/* Progreso rojo */
+progress.red::-webkit-progress-value {
+  background-color: #dc2626;
+}
+progress.red::-moz-progress-bar {
+  background-color: #dc2626;
+}
+
+/* Progreso verde */
+progress.green::-webkit-progress-value {
+  background-color: #14b8a6;
+}
+progress.green::-moz-progress-bar {
+  background-color: #14b8a6;
+}

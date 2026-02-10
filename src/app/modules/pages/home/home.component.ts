@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { Observable, forkJoin, map } from 'rxjs';
+import { Component, OnInit } from '@angular/core';
 import { Alert } from 'src/app/core/models/alert.model';
 import { GetAllBlogs } from 'src/app/core/models/get-all-blogs.model';
 import { Page } from 'src/app/core/models/page.model';
@@ -10,9 +9,8 @@ import { ResponseWrapper } from 'src/app/core/models/response-wrapper.model';
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css']
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
 
   blogs !: GetAllBlogs[];
   alerta: Alert | null = null;
@@ -25,7 +23,10 @@ export class HomeComponent {
   totalPages !: number;
   totalElements !: number;
 
-  constructor(private blogService: BlogService, private alertService: AlertService) { }
+  constructor(
+    private readonly blogService: BlogService,
+    private readonly alertService: AlertService
+  ) { }
 
 
   private mostrarIndicadorDeCarga() {
@@ -43,22 +44,26 @@ export class HomeComponent {
 
   obtenerTodosLosBlogs(): void {
     this.mostrarIndicadorDeCarga();
-    this.blogService.obtenerTodosLosBlogs(this.page, this.size).subscribe(
-      (response: ResponseWrapper<Page<GetAllBlogs>>) => {
+
+    this.blogService.obtenerTodosLosBlogs(this.page, this.size).subscribe({
+      next: (response: ResponseWrapper<Page<GetAllBlogs>>) => {
         this.blogs = response.data.content;
         this.totalPages = response.data.total_pages;
+        this.totalElements = response.data.total_elements;
         this.ocultarIndicadorDeCarga();
       },
-      (error) => {
+      error: (error) => {
         if (error.status === 0) {
           this.alertService.setMessageError("Servidor no encontrado");
         } else {
           this.alertService.setMessageError(error.error.message);
         }
         this.showError = true;
+      },
+      complete: () => {
         this.ocultarIndicadorDeCarga();
       }
-    );
+    });
   }
 
   paginaAnterior(): void {

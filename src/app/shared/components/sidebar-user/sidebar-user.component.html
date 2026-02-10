@@ -147,14 +147,12 @@
     </nav>
 </div>
 
-<div *ngIf="isMobileSidebarOpen" 
+<button *ngIf="isMobileSidebarOpen" 
     (click)="toggleSidebar()" 
     (keydown.enter)="toggleSidebar()"
     (keydown.space)="toggleSidebar(); $event.preventDefault()"
-    tabindex="0"
-    role="button"
     aria-label="Close sidebar"
     id="application-sidebar-backdrop"
     data-hs-overlay-backdrop-template="" style="z-index: 59;"
-    class="transition duration fixed inset-0 bg-gray-900 bg-opacity-50 dark:bg-opacity-80 hs-overlay-backdrop"></div>
+    class="transition duration fixed inset-0 bg-gray-900 bg-opacity-50 dark:bg-opacity-80 hs-overlay-backdrop"></button>
 <!-- End Sidebar -->

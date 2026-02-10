@@ -1,8 +1,6 @@
-import { Component, ElementRef, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { Alert } from 'src/app/core/models/alert.model';
 import { ListBlogUser } from 'src/app/core/models/listBlog.model';
-import { AlertService } from 'src/app/core/service/alert.service';
-import { AuthService } from 'src/app/core/service/auth.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { BodyClassService } from 'src/app/core/service/body-class.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
@@ -15,7 +13,7 @@ import { Page } from 'src/app/core/models/page.model';
   templateUrl: './list-blogs.component.html',
   styleUrls: ['./list-blogs.component.css']
 })
-export class ListBlogsComponent {
+export class ListBlogsComponent implements OnInit {
 
 
   blogs !: ListBlogUser[];
@@ -31,22 +29,20 @@ export class ListBlogsComponent {
   @ViewChild('hsOverlay') hsOverlay !: ElementRef;
 
   constructor(
-    private menuStateService: MenuStateService,
-    private blogService: BlogService,
-    private authService: AuthService,
-    private renderer: Renderer2,
-    private bodyClassService: BodyClassService,
-    private alertService: AlertService,
-    private modalBlogService: ModalBlogService) { }
+    private readonly menuStateService: MenuStateService,
+    private readonly blogService: BlogService,
+    private readonly renderer: Renderer2,
+    private readonly bodyClassService: BodyClassService,
+    private readonly modalBlogService: ModalBlogService
+  ) { }
 
   ngOnInit(): void {
     this.menuStateService.setActiveMenuItem('account-accordion');
 
     this.obtenerMisBlogs();
 
-    this.blogService.blogs$.subscribe(
-      (response: any) => {
-        // If response is already the data (as set in tap(response => this.blogsSubject.next(response.data)))
+    this.blogService.blogs$.subscribe({
+      next: (response: any) => {
         if (response?.content) {
           console.log('Actualizando lista de blogs:', response);
           this.blogs = response.content;
@@ -54,14 +50,14 @@ export class ListBlogsComponent {
           this.totalPages = response.total_pages;
         }
       },
-      (error) => {
+      error: (error) => {
         if (error.status === 404) {
           this.blogs = [];
           this.totalElements = 0;
           this.totalPages = 0;
         }
       }
-    );
+    });
   }
 
   obtenerMisBlogs(): void {
@@ -77,20 +73,20 @@ export class ListBlogsComponent {
   }
 
   obtenerBlogsDelUsuario(email: string, page: number, size: number): void {
-    this.blogService.obtenerBlogsDelUsuario(email, page, size).subscribe(
-      (response: ResponseWrapper<Page<any>>) => {
+    this.blogService.obtenerBlogsDelUsuario(email, page, size).subscribe({
+      next: (response: ResponseWrapper<Page<any>>) => {
         this.blogs = response.data.content;
         this.totalElements = response.data.total_elements;
         this.totalPages = response.data.total_pages;
       },
-      (error) => {
+      error: (error) => {
         if (error.status === 404) {
           this.blogs = [];
           this.totalElements = 0;
           this.totalPages = 0;
         }
       }
-    );
+    });
   }
 
   onPageChange(direction: string): void {

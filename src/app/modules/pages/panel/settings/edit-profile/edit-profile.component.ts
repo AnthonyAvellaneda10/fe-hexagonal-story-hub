@@ -1,9 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Storage, deleteObject, getDownloadURL, ref, uploadBytesResumable } from '@angular/fire/storage';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { UploadPhotoUser } from 'src/app/core/models/upload-photo-user.model';
 import { AlertService } from 'src/app/core/service/alert.service';
-import { AuthService } from 'src/app/core/service/auth.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 import { UserProfileService } from 'src/app/core/service/user-profile.service';
 import { UserPerfilService } from 'src/app/core/service/user-perfil.service';
@@ -12,9 +11,8 @@ import { UserPerfilData } from 'src/app/core/models/user-perfil.model';
 @Component({
   selector: 'app-edit-profile',
   templateUrl: './edit-profile.component.html',
-  styleUrls: ['./edit-profile.component.css']
 })
-export class EditProfileComponent {
+export class EditProfileComponent implements OnInit {
 
   imageURL!: string | null;
   isProfilePhotoChanged: boolean = true;
@@ -38,12 +36,12 @@ export class EditProfileComponent {
   usernameUser !: string;
 
   constructor(
-    private menuStateService: MenuStateService,
-    private alertService: AlertService,
-    private formBuilder: FormBuilder,
-    private userProfileService: UserProfileService,
-    private userPerfilService: UserPerfilService,
-    private authService: AuthService) { }
+    private readonly menuStateService: MenuStateService,
+    private readonly alertService: AlertService,
+    private readonly formBuilder: FormBuilder,
+    private readonly userProfileService: UserProfileService,
+    private readonly userPerfilService: UserPerfilService
+  ) { }
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('projects-accordion'); // Ajusta esto según el ID del menú activo.
@@ -61,31 +59,12 @@ export class EditProfileComponent {
       'facebook': ['', [this.facebookValidator]],
     });
 
-    // this.authService.userDetails$.subscribe(userDetails => {
-    //   if (userDetails) {
-    //     // Obtener los detalles del usuario del almacenamiento local
-    //     const userDetailsString = localStorage.getItem('userDetails');
-    //     if (userDetailsString !== null) {
-    //       // Parsear los detalles del usuario como un objeto JSON
-    //       const userDetails = JSON.parse(userDetailsString);
-    //       // console.log("userDetails:", userDetails);
-    //       this.emailUser = userDetails.email;
-    //       this.usernameUser = userDetails.username;
-    //     }
-
-    //   } else {
-    //     // Manejar el caso en el que userDetails es null
-    //     // console.error("userDetails es null");
-    //     console.log("Usuario no encontrado")
-    //   }
-    // });
-
     this.getPerfil();
   }
 
   getPerfil() {
-    this.userPerfilService.getPerfil().subscribe(
-      (response: UserPerfilData) => {
+    this.userPerfilService.getPerfil().subscribe({
+      next: (response: UserPerfilData) => {
         console.log("Perfil recuperado:", response);
 
         // Actualizar el formulario con los datos recibidos
@@ -121,10 +100,10 @@ export class EditProfileComponent {
           this.updateRemainingCharacters(response.descripcion);
         }
       },
-      (error) => {
+      error: (error) => {
         console.error("Error al recuperar perfil:", error);
       }
-    );
+    });
   }
 
 
@@ -165,7 +144,6 @@ export class EditProfileComponent {
   }
 
   updatePhoto(): void {
-    const filePath = `archivos/${this.fileSelected.name}`;
     this.isProfilePhotoChanged = true;
     this.uploadFile();
   }
@@ -222,11 +200,8 @@ export class EditProfileComponent {
     }
 
     // Verificar si es una URL de LinkedIn válida
-    if (!/^(https?:\/\/)?([\w-]+\.)?linkedin\.com\/(?:\w+\/)?[-a-zA-Z0-9+&@#\/%=~_|!:,.;]*[-a-zA-Z0-9+&@#\/%=~_|]/i.test(value)) {
-      return { invalidUrl: true };
-    }
-
-    return null; // LinkedIn URL válida
+    const regex = /^(https?:\/\/)?([\w-]+\.)?linkedin\.com\/(?:\w+\/)?[\w+&@#/%=~|!:,.;-]*[\w+&@#/%=~|-]$/i;
+    return regex.test(value) ? null : { invalidUrl: true };
   }
 
   facebookValidator(control: AbstractControl): ValidationErrors | null {
@@ -253,11 +228,8 @@ export class EditProfileComponent {
     }
 
     // Verificar si es una URL de Instagram válida
-    if (!/^(https?:\/\/)?(www\.)?instagram\.com\/([a-zA-Z0-9_]){1,30}$/i.test(value)) {
-      return { invalidUrl: true };
-    }
-
-    return null; // Instagram URL válida
+    const regex = /^(https?:\/\/)?(www\.)?instagram\.com\/(\w{1,30})\/?$/i;
+    return regex.test(value) ? null : { invalidUrl: true };
   }
 
   telegramValidator(control: AbstractControl): ValidationErrors | null {
@@ -331,7 +303,7 @@ export class EditProfileComponent {
     let text = textarea.value;
 
     if (text.length > this.maxCharacters) {
-      text = text.substr(0, this.maxCharacters);
+      text = text.slice(0, this.maxCharacters);
       textarea.value = text;
     }
 
@@ -399,8 +371,8 @@ export class EditProfileComponent {
 
     };
 
-    this.userProfileService.actualizarFotoDePerfil(uploadPhoto).subscribe(
-      (response) => {
+    this.userProfileService.actualizarFotoDePerfil(uploadPhoto).subscribe({
+      next: (response) => {
         this.imageURL = url;
         this.alertService.sendToast(response);
         this.userProfileService.changeProfileInfo(this.imageURL, this.emailUser, this.usernameUser);
@@ -409,7 +381,7 @@ export class EditProfileComponent {
           this.uploadPhotoProgress = false;
         }, response.duration);
       },
-      (error) => {
+      error: (error) => {
         this.imageURL = this.photoUserBD;
 
         this.alertService.sendToast(error.error);
@@ -419,7 +391,7 @@ export class EditProfileComponent {
           this.uploadPhotoProgress = false;
         }, error.error.duration);
       }
-    )
+    });
   }
 
   isFormChanged(): boolean {
@@ -478,8 +450,8 @@ export class EditProfileComponent {
 
     this.uploadProfileProgress = true;
 
-    this.userPerfilService.updatePerfil(updatePayload).subscribe(
-      (response) => {
+    this.userPerfilService.updatePerfil(updatePayload).subscribe({
+      next: (response) => {
         this.alertService.sendToast(response);
 
         // Actualizar datos originales después de guardado exitoso
@@ -492,13 +464,13 @@ export class EditProfileComponent {
           this.uploadProfileProgress = false;
         }, response.duration);
       },
-      (error) => {
+      error: (error) => {
         this.alertService.sendToast(error.error);
         setTimeout(() => {
           this.uploadProfileProgress = false;
         }, error.error.duration);
       }
-    )
+    });
   }
 
   onLoad() {

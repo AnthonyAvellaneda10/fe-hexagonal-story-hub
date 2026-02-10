@@ -10,7 +10,7 @@ import { UserPerfilResponse, UserPerfilData } from '../models/user-perfil.model'
 export class UserPerfilService {
     private readonly URL_API = `${environment.HOST_URL}/api/users`;
 
-    constructor(private http: HttpClient) { }
+    constructor(private readonly http: HttpClient) { }
 
     /**
      * Obtiene el perfil completo del usuario autenticado.

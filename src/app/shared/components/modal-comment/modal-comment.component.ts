@@ -1,138 +1,111 @@
-import { Component, ElementRef, Input, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { ComentarioService } from 'src/app/core/service/comentario.service';
 import { ModalCommentService } from 'src/app/core/service/modal-comment.service';
+import { BaseModalDialogComponent } from '../base-modal-dialog/base-modal-dialog.component';
 
 @Component({
   selector: 'app-modal-comment',
   templateUrl: './modal-comment.component.html',
-  styleUrls: ['./modal-comment.component.css']
 })
-export class ModalCommentComponent {
+export class ModalCommentComponent extends BaseModalDialogComponent implements OnInit {
   editingCommentText: string = '';
   originalCommentText: string = '';
   isModified: boolean = false;
+
   @ViewChild('editTextarea') editTextarea!: ElementRef;
-  idCurso !: number;
-  idProfesor !: number;
-  isValid!: boolean;
-  idComentario !: number;
-  emailUser !: string;
-  idUser !: string;
+  @ViewChild('editDialog') protected editDialog!: ElementRef<HTMLDialogElement>;
+  @ViewChild('deleteDialog') protected deleteDialog!: ElementRef<HTMLDialogElement>;
 
-  userDetails !: any;
-  @Input() idBlog !: number;
+  @Input() idBlog!: number;
 
-  slugBlog !: string;
+  idComentario!: number;
   parentComentarioId: number | null = null;
   replyTo: string | null = null;
+  userDetails!: any;
+  slugBlog!: string;
 
-  constructor(private activateRoute: ActivatedRoute, private router: Router, private authService: AuthService, private modalCommentService: ModalCommentService, private comentarioService: ComentarioService) { }
+  constructor(
+    private readonly activateRoute: ActivatedRoute,
+    private readonly authService: AuthService,
+    private readonly modalCommentService: ModalCommentService,
+    private readonly comentarioService: ComentarioService
+  ) {
+    super();
+  }
 
   ngOnInit(): void {
     this.modalCommentService.dialogEvent.subscribe((data: any) => {
-
-      // Obtener el id del comentario a editar o eliminar
       this.idComentario = data.comment.id_comentario;
       this.parentComentarioId = data.comment.parent_comentario_id || null;
       this.replyTo = data.comment.reply_to || null;
 
       if (data.type === 'edit') {
-        this.originalCommentText = data.comment.comentario;
-        this.editingCommentText = data.comment.comentario;
-        this.isModified = false;
-        this.showDialog('edit');
-        setTimeout(() => {
-          this.editTextarea.nativeElement.focus();
-        }, 20); // Delay to ensure the dialog is visible
+        this.initializeEditDialog(data.comment);
       } else if (data.type === 'delete') {
         this.showDialog('delete');
       }
     });
 
     this.userDetails = this.authService.currentUser();
-    if (this.userDetails) {
-      this.emailUser = this.userDetails.email;
-      this.idUser = this.userDetails.id_usuario;
-    }
-
     this.slugBlog = this.activateRoute.snapshot.params['slug'];
   }
 
-  private desencriptarId(encryptedId: string): string {
-    try {
-      return atob(encryptedId);
-    } catch (e) {
-      console.error("Error desencriptando ID", e);
-      throw e; // Relanzar el error para que sea manejado donde se llama la función
-    }
-  }
+  private initializeEditDialog(comment: any): void {
+    this.originalCommentText = comment.comentario;
+    this.editingCommentText = comment.comentario;
+    this.isModified = false;
+    this.showDialog('edit');
 
-  showDialog(dialogType: string) {
-    let dialog: HTMLElement | null = document.getElementById(`dialog-${dialogType}`);
-    dialog?.classList.remove('hidden');
-    document.body.classList.add('overflow-hidden');
     setTimeout(() => {
-      dialog?.classList.remove('opacity-0');
+      this.editTextarea.nativeElement.focus();
     }, 20);
   }
 
-  hideDialog(dialogType: string) {
-    let dialog: HTMLElement | null = document.getElementById(`dialog-${dialogType}`);
-    dialog?.classList.add('opacity-0');
-    document.body.classList.remove('overflow-hidden');
-    setTimeout(() => {
-      dialog?.classList.add('hidden');
-    }, 500);
-  }
-
-  onInputChange(event: any) {
+  onInputChange(): void {
     this.isModified = this.editingCommentText !== this.originalCommentText;
   }
 
-  confirmEdit() {
-    if (this.userDetails === null) {
+  confirmEdit(): void {
+    if (!this.userDetails) {
       return;
-    } else {
-      const payload: any = {
-        comentario: this.editingCommentText
-      };
+    }
 
-      if (this.parentComentarioId) {
-        payload.parent_comentario_id = this.parentComentarioId;
-        payload.reply_to = this.replyTo;
+    const payload: any = {
+      comentario: this.editingCommentText
+    };
+
+    if (this.parentComentarioId) {
+      payload.parent_comentario_id = this.parentComentarioId;
+      payload.reply_to = this.replyTo;
+    }
+
+    this.comentarioService.editarComentario(this.idBlog, this.idComentario, payload).subscribe({
+      next: response => {
+        this.modalCommentService.openDialogNotification(response, 'success');
+        this.hideDialog('edit');
+      },
+      error: error => {
+        this.modalCommentService.openDialogNotification(error, 'error');
       }
-
-      this.comentarioService.editarComentario(this.idBlog, this.idComentario, payload).subscribe(
-        response => {
-          this.modalCommentService.openDialogNotification(response, 'success');
-          this.hideDialog('edit');
-        },
-        error => {
-          this.modalCommentService.openDialogNotification(error, 'error');
-          console.error('Error al editar comentario:', error);
-        }
-      );
-    }
+    });
   }
 
-  confirmDelete() {
-    // Logic to delete the comment
-    if (this.userDetails === null) {
+  confirmDelete(): void {
+    if (!this.userDetails) {
       return;
-    } else {
-      this.comentarioService.eliminarComentario(this.idBlog, this.idComentario).subscribe(
-        response => {
-          this.modalCommentService.openDialogNotification(response, 'success');
-          this.hideDialog('delete');
-        },
-        error => {
-          this.modalCommentService.openDialogNotification(error, 'error');
-          console.error('Error al eliminar comentario:', error);
-        }
-      );
     }
-  }
 
+    this.comentarioService.eliminarComentario(this.idBlog, this.idComentario).subscribe({
+      next: response => {
+        this.modalCommentService.openDialogNotification(response, 'success');
+        this.hideDialog('delete');
+      },
+      error: error => {
+        this.modalCommentService.openDialogNotification(error, 'error');
+      }
+    });
+  }
 }
+

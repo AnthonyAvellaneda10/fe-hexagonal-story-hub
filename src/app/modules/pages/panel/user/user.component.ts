@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { AlertService } from 'src/app/core/service/alert.service';
@@ -11,7 +11,7 @@ import { Page } from 'src/app/core/models/page.model';
   templateUrl: './user.component.html',
   styleUrls: ['./user.component.css']
 })
-export class UserComponent {
+export class UserComponent implements OnInit {
 
   user !: PublicProfileUser;
   blogs !: PublicProfileBlog[];
@@ -22,7 +22,12 @@ export class UserComponent {
 
   username !: string;
 
-  constructor(private title: Title, private userProfileService: UserProfileService, private alertService: AlertService, private route: ActivatedRoute) {
+  constructor(
+    private readonly title: Title,
+    private readonly userProfileService: UserProfileService,
+    private readonly alertService: AlertService,
+    private readonly route: ActivatedRoute
+  ) {
     this.route.params.subscribe(params => {
       const idFromParams = params['username']; // Obtiene el parámetro como cadena
       if (typeof idFromParams === 'string' && idFromParams) {
@@ -58,20 +63,17 @@ export class UserComponent {
   }
 
   obtenerBlogsDelUsuario(username: string): void {
-
-    // Se muestra el loader
     this.mostrarIndicadorDeCarga();
 
-    this.userProfileService.obtenerPerfilDelUsuario(username).subscribe(
-      (response) => {
+    this.userProfileService.obtenerPerfilDelUsuario(username).subscribe({
+      next: (response) => {
         this.user = response.data.user;
         this.blogs = response.data.blogs.content;
         this.pagination = response.data.blogs;
+
         this.title.setTitle(this.user.full_name + " | Story Hub");
-        // Se oculta el loader
-        this.ocultarIndicadorDeCarga();
       },
-      (error) => {
+      error: (error) => {
         if (error.status === 0) {
           this.alertService.setMessageError("Servidor no encontrado");
           this.title.setTitle("Servidor no encontrado | Story Hub");
@@ -79,16 +81,17 @@ export class UserComponent {
           this.alertService.setMessageError(error.error.message);
           this.title.setTitle(error.error.message + " | Story Hub");
         }
-        // Se muestra el error
+
         this.showError = true;
-        // Se oculta el loader
+      },
+      complete: () => {
+        this.hasLoaded = true;
         this.ocultarIndicadorDeCarga();
       }
-    );
+    });
   }
 
   onLoad() {
     this.hasLoaded = true;
   }
-
 }

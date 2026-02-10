@@ -17,16 +17,16 @@ export class AuthService {
   private readonly URL_API = `${environment.HOST_URL}/api/auth`;
 
   // Estado de la sesión en memoria
-  private _accessToken = signal<string | null>(null);
-  private _currentUser = signal<UserSession | null>(null);
-  private _currentUserProfile = signal<UserProfile | null>(null);
+  private readonly _accessToken = signal<string | null>(null);
+  private readonly _currentUser = signal<UserSession | null>(null);
+  private readonly _currentUserProfile = signal<UserProfile | null>(null);
 
   // Getters públicos para los estados
   public readonly accessToken = this._accessToken.asReadonly();
   public readonly currentUser = this._currentUser.asReadonly();
   public readonly currentUserProfile = this._currentUserProfile.asReadonly();
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   /**
    * Intenta iniciar sesión y obtener el access token + datos básicos del usuario.

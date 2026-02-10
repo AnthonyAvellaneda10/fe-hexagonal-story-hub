@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, ReplaySubject, map } from 'rxjs';
+import { BehaviorSubject, Observable, map } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { CommentResponse, CommentPageable } from '../models/comment.model';
+import { CommentPageable } from '../models/comment.model';
 import { ResponseWrapper } from '../models/response-wrapper.model';
 
 @Injectable({
@@ -13,10 +13,10 @@ export class ComentarioService {
   URL_API: string = `${environment.HOST_URL}`;
 
 
-  private commentsSubject: BehaviorSubject<any[]> = new BehaviorSubject<any[]>([]);
+  private readonly commentsSubject: BehaviorSubject<any[]> = new BehaviorSubject<any[]>([]);
   public comments$: Observable<any[]> = this.commentsSubject.asObservable();
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   private getCurrentStateMap(comments: any[], stateMap: Map<number, boolean> = new Map()): Map<number, boolean> {
     comments.forEach(c => {
@@ -27,9 +27,8 @@ export class ComentarioService {
   }
 
   private processComments(comments: any[], stateMap?: Map<number, boolean>): any[] {
-    if (!stateMap) {
-      stateMap = this.getCurrentStateMap(this.commentsSubject.getValue());
-    }
+
+    stateMap ??= this.getCurrentStateMap(this.commentsSubject.getValue());
 
     return comments.map(comment => {
       const processedComment = {
@@ -52,17 +51,25 @@ export class ComentarioService {
     });
   }
 
-  getComments(idBlog: number, forcedState?: Map<number, boolean>): Observable<ResponseWrapper<CommentPageable>> {
-    return this.http.get<ResponseWrapper<CommentPageable>>(this.URL_API + '/api/comments/blog/' + idBlog).pipe(
-      map((response) => {
-        if (response && response.data && response.data.content) {
-          const processedComments = this.processComments(response.data.content, forcedState);
-          this.commentsSubject.next(processedComments);
-        }
-        return response;
-      }));
+  getComments(
+    idBlog: number,
+    forcedState?: Map<number, boolean>
+  ): Observable<ResponseWrapper<CommentPageable>> {
+    return this.http
+      .get<ResponseWrapper<CommentPageable>>(
+        `${this.URL_API}/api/comments/blog/${idBlog}`
+      )
+      .pipe(
+        map(response => {
+          const content = response?.data?.content;
+          if (content) {
+            const processedComments = this.processComments(content, forcedState);
+            this.commentsSubject.next(processedComments);
+          }
+          return response;
+        })
+      );
   }
-
   publicarComentario(idBlog: number, payload: any): Observable<any> {
     return this.http.post(`${this.URL_API}/api/comments/blog/${idBlog}`, payload)
       .pipe(

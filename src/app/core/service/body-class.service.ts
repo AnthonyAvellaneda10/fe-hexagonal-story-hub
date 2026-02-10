@@ -8,7 +8,7 @@ export class BodyClassService {
 
   private classes: string[] = [];
 
-  constructor(private router: Router) { 
+  constructor(private readonly router: Router) { 
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         this.clearClasses();

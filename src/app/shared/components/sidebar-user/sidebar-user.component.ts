@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 
 @Component({
@@ -6,11 +6,11 @@ import { MenuStateService } from 'src/app/core/service/menu-state.service';
   templateUrl: './sidebar-user.component.html',
   styleUrls: ['./sidebar-user.component.css']
 })
-export class SidebarUserComponent {
+export class SidebarUserComponent implements OnInit {
   @Input() breadcrumb1!: string;
   @Input() breadcrumb2!: string;
 
-  constructor( private menuStateService: MenuStateService ) {}
+  constructor( private readonly menuStateService: MenuStateService ) {}
 
   activeAccordion: string | null = null;
   isIconsOpen = false;

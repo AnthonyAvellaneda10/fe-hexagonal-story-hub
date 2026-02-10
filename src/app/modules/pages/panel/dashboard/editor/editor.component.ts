@@ -1,9 +1,8 @@
-import { Component, ElementRef, HostListener, inject } from '@angular/core';
-import { Storage, deleteObject, getDownloadURL, ref, uploadBytes, uploadBytesResumable } from '@angular/fire/storage';
+import { Component, ElementRef, HostListener, inject, OnInit } from '@angular/core';
+import { Storage, deleteObject, getDownloadURL, ref, uploadBytesResumable } from '@angular/fire/storage';
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
 import { UserAddBlog } from 'src/app/core/models/user-add-blog.model';
 import { AlertService } from 'src/app/core/service/alert.service';
-import { AuthService } from 'src/app/core/service/auth.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 
@@ -16,11 +15,11 @@ interface Tag {
   templateUrl: './editor.component.html',
   styleUrls: ['./editor.component.css']
 })
-export class EditorComponent {
+export class EditorComponent implements OnInit {
 
   // Variables para la imagen
-  imageURL!: string | null;
-  nameImage !: string;
+  coverURL!: string | null;
+  blogHomepage !: string;
   fileSelected !: File;
 
   // Crear una lista para almacenar los nombres de archivo
@@ -60,53 +59,37 @@ export class EditorComponent {
   messageAlert !: string;
 
   constructor(
-    private menuStateService: MenuStateService,
-    private alertService: AlertService,
-    private formBuilder: FormBuilder,
-    private blogService: BlogService,
-    private authService: AuthService
+    private readonly menuStateService: MenuStateService,
+    private readonly alertService: AlertService,
+    private readonly formBuilder: FormBuilder,
+    private readonly blogService: BlogService
   ) { }
 
   ngOnInit() {
-    this.menuStateService.setActiveMenuItem('account-accordion'); // Ajusta esto según el ID del menú activo
-
-    // this.authService.userDetails$.subscribe(userDetails => {
-    //   if (userDetails) {
-    //     this.emailUser = userDetails.email;
-    //     this.idUser = userDetails.id_usuario;
-    //     this.usernameUser = userDetails.username;
-    //   } else {
-    //     // Manejar el caso en el que userDetails es null
-    //     // console.error("userDetails es null");
-    //     console.log("Usuario no encontrado")
-    //   }
-    // });
+    this.menuStateService.setActiveMenuItem('account-accordion');
 
     this.obtenerTags(); // Asegurarse de obtener los tags al inicializar
   }
 
   private obtenerTags() {
-    this.blogService.obtenerTags().subscribe(
-      response => {
-        console.log("Tags:", response);
-        // La API devuelve un objeto con un campo 'data' que es el arreglo de tags
-        if (response && response.data) {
+    this.blogService.obtenerTags().subscribe({
+      next: (response) => {
+        if (response?.data) {
           this.tagsBaseData = response.data.map((tag: any) => ({
             id: tag.id,
-            nombre: tag.name // Mapeamos 'name' de la API a 'nombre' usado en el componente
+            nombre: tag.name
           }));
         } else {
           this.tagsBaseData = [];
         }
         this.filteredTags = [...this.tagsBaseData];
       },
-      error => {
-        console.error("Error al obtener tags:", error);
+      error: (error) => {
         if (error.status === 404) {
           this.messageAlert = error.error.message;
         }
       }
-    );
+    });
   }
 
   toggleDropdown() {
@@ -136,7 +119,7 @@ export class EditorComponent {
   filterTags(event: any) {
     const inputValue = (event.target as HTMLInputElement).value.toLowerCase().trim();
     console.log('Input value:', inputValue);
-    this.filteredTags = this.tagsBaseData.filter(tag => tag && tag.nombre && tag.nombre.toLowerCase().includes(inputValue));
+    this.filteredTags = this.tagsBaseData.filter(tag => tag?.nombre.toLowerCase().includes(inputValue));
     console.log('Filtered tags:', this.filteredTags);
 
     if (this.filteredTags.length > 0 || inputValue !== '') {
@@ -238,15 +221,18 @@ export class EditorComponent {
     if (allowedTypes.includes(image.type)) {
       if (image.size <= 2000000) {
         this.fileSelected = image;
-        this.nameImage = image.name;
+        this.blogHomepage = this.fileSelected?.name
+          .replace(/image|img/gi, '') // eliminar palabras redundantes
+          .replace(/\.[^/.]+$/, '') // quitar extensión
+          .trim();
 
         // Configuración del FileReader
         const reader = new FileReader();
 
         // Evento onload para manejar el resultado de la lectura
         reader.onload = () => {
-          // Asignar el resultado a imageURL
-          this.imageURL = reader.result as string;
+          // Asignar el resultado a coverURL
+          this.coverURL = reader.result as string;
         };
 
         // Iniciar la lectura del archivo como una URL de datos (data URL)
@@ -508,20 +494,19 @@ export class EditorComponent {
       tags: this.tags
     };
 
-    // Llamar al servicio para agregar el blog solo si se han subido las imágenes correctamente
-    this.blogService.addBlog(blog).subscribe(
-      (response) => {
+    this.blogService.addBlog(blog).subscribe({
+      next: (response) => {
         this.alertService.sendToast(response);
-        // Realizar acciones adicionales si es necesario
+
         this.formAddBlog.reset();
-        this.imageURL = null;
+        this.coverURL = null;
         this.imageURLBanner = null;
         this.fileList = [];
         this.stringURL = [];
         this.tags = [];
         this.obtenerTags();
       },
-      (error) => {
+      error: (error) => {
         if (error.status === 0) {
           const toast = {
             idToast: this.toastCounter--,
@@ -546,7 +531,7 @@ export class EditorComponent {
           this.stringURL = [];
         }
       }
-    );
+    });
   }
 
   // Función para eliminar los archivos subidos a Firebase Storage en caso de error en el servicio

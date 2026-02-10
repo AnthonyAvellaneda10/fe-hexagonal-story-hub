@@ -1,14 +1,14 @@
-import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { HotToastService } from '@ngneat/hot-toast';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { ModalBlogService } from 'src/app/core/service/modal-blog.service';
+import { BaseModalDialogComponent } from '../base-modal-dialog/base-modal-dialog.component';
 
 @Component({
   selector: 'app-modal-blog',
   templateUrl: './modal-blog.component.html',
-  styleUrls: ['./modal-blog.component.css']
 })
-export class ModalBlogComponent {
+export class ModalBlogComponent extends BaseModalDialogComponent implements OnInit {
   editingTitle: string = '';
   originalTitle: string = '';
   editingBlogContent: string = '';
@@ -19,70 +19,62 @@ export class ModalBlogComponent {
   originalState: string = '';
   isModified: boolean = false;
   dropdownOpen = false;
-
   isLoading = false;
 
   @ViewChild('briefTextarea') briefTextarea!: ElementRef;
   @ViewChild('blogTextarea') blogTextarea!: ElementRef;
-  idBlog !: number;
-  titulo !: string;
+  @ViewChild('editDialog') protected editDialog!: ElementRef<HTMLDialogElement>;
+  @ViewChild('deleteDialog') protected deleteDialog!: ElementRef<HTMLDialogElement>;
 
-  constructor(private toast: HotToastService, private modalBlogService: ModalBlogService, private blogService: BlogService) { }
+  idBlog!: number;
+  titulo!: string;
+
+  constructor(
+    private readonly toast: HotToastService,
+    private readonly modalBlogService: ModalBlogService,
+    private readonly blogService: BlogService
+  ) {
+    super();
+  }
 
   ngOnInit(): void {
     this.modalBlogService.dialogEvent.subscribe((data: any) => {
-      console.log("Data: ", data);
-
       this.idBlog = data.blog.id_blog;
       this.titulo = data.blog.titulo;
 
       if (data.type === 'edit') {
-        // Formatear el contenido antes de mostrarlo
-        this.originalTitle = data.blog.titulo;
-        this.editingTitle = data.blog.titulo;
-        this.originalBlogContent = this.formatContent(data.blog.contenido_blog);
-        this.editingBlogContent = this.formatContent(data.blog.contenido_blog);
-        this.originalBriefDescription = this.formatContent(data.blog.breve_descripcion);
-        this.editingBriefDescription = this.formatContent(data.blog.breve_descripcion);
-        this.originalState = data.blog.publicado ? 'Publicado' : 'Borrador';
-        this.selectedState = this.originalState;
-        this.isModified = false;
-        this.showDialog('edit');
-        setTimeout(() => {
-          this.blogTextarea.nativeElement.focus();
-        }, 20); // Delay to ensure the dialog is visible
+        this.initializeEditDialog(data.blog);
       } else if (data.type === 'delete') {
         this.showDialog('delete');
       }
     });
   }
 
-  showDialog(dialogType: string) {
-    let dialog: HTMLElement | null = document.getElementById(`dialog-${dialogType}`);
-    dialog?.classList.remove('hidden');
-    document.body.classList.add('overflow-hidden');
+  private initializeEditDialog(blog: any): void {
+    this.originalTitle = blog.titulo;
+    this.editingTitle = blog.titulo;
+    this.originalBlogContent = this.formatContent(blog.contenido_blog);
+    this.editingBlogContent = this.formatContent(blog.contenido_blog);
+    this.originalBriefDescription = this.formatContent(blog.breve_descripcion);
+    this.editingBriefDescription = this.formatContent(blog.breve_descripcion);
+    this.originalState = blog.publicado ? 'Publicado' : 'Borrador';
+    this.selectedState = this.originalState;
+    this.isModified = false;
+    this.showDialog('edit');
+
     setTimeout(() => {
-      dialog?.classList.remove('opacity-0');
+      this.blogTextarea.nativeElement.focus();
     }, 20);
   }
 
-  hideDialog(dialogType: string) {
-    let dialog: HTMLElement | null = document.getElementById(`dialog-${dialogType}`);
-    dialog?.classList.add('opacity-0');
-    document.body.classList.remove('overflow-hidden');
-    setTimeout(() => {
-      dialog?.classList.add('hidden');
-    }, 500);
-  }
-
-  onInputChange() {
+  onInputChange(): void {
     this.isModified = this.editingTitle !== this.originalTitle ||
       this.editingBlogContent !== this.originalBlogContent ||
       this.editingBriefDescription !== this.originalBriefDescription ||
       this.selectedState !== this.originalState;
   }
 
-  confirmEdit() {
+  confirmEdit(): void {
     const updatedData: any = {};
 
     if (this.editingTitle !== this.originalTitle) {
@@ -94,80 +86,71 @@ export class ModalBlogComponent {
     if (this.editingBlogContent !== this.originalBlogContent) {
       updatedData.contenido_blog = this.editingBlogContent;
     }
+
     const isPublicado = this.selectedState === 'Publicado';
     const wasPublicado = this.originalState === 'Publicado';
     if (isPublicado !== wasPublicado) {
       updatedData.publicado = isPublicado;
     }
 
-    console.log("Updated data (partial snake_case): ", updatedData);
-
     this.isLoading = true;
 
-    this.blogService.editarBlog(this.idBlog, updatedData).subscribe(
-      response => {
-        this.toast.success('Se editó el blog correctamente',
-          {
-            duration: 5000,
-            position: 'bottom-right',
-            dismissible: true,
-            icon: '✅',
-          }
-        );
+    this.blogService.editarBlog(this.idBlog, updatedData).subscribe({
+      next: () => {
+        this.toast.success('Se editó el blog correctamente', {
+          duration: 5000,
+          position: 'bottom-right',
+          dismissible: true,
+          icon: '✅',
+        });
         this.hideDialog('edit');
       },
-      error => {
-        this.toast.error('Ups! Ocurrió un error al editar el blog',
-          {
-            position: 'bottom-right',
-            dismissible: true,
-            icon: '❌',
-          }
-        );
+      error: () => {
+        this.toast.error('Ups! Ocurrió un error al editar el blog', {
+          position: 'bottom-right',
+          dismissible: true,
+          icon: '❌',
+        });
         this.hideDialog('edit');
-      }, () => {
+      },
+      complete: () => {
         this.isLoading = false;
       }
-    );
+    });
   }
 
-  confirmDelete() {
+  confirmDelete(): void {
     this.isLoading = true;
-    // Logic to delete the comment
-    this.blogService.eliminarBlog(this.idBlog).subscribe(
-      response => {
-        this.toast.success('Se eliminó el blog correctamente',
-          {
-            duration: 5000,
-            position: 'top-right',
-            dismissible: true,
-            icon: '✅',
-          }
-        );
-        // this.modalBlogService.openDialogNotification(response, 'success');
-        this.isModified = false; // Deshabilitar el botón después de éxito
-        this.hideDialog('delete');
 
-      },
-      error => {
-        this.toast.error('Ups! Ocurrió un error al eliminar el blog',
-          {
-            position: 'top-right',
-            dismissible: true,
-            icon: '❌',
-          }
-        );
-        // this.modalBlogService.openDialogNotification(error, 'error');
+    this.blogService.eliminarBlog(this.idBlog).subscribe({
+      next: () => {
+        this.toast.success('Se eliminó el blog correctamente', {
+          duration: 5000,
+          position: 'bottom-right',
+          dismissible: true,
+          icon: '✅',
+        });
+        this.isModified = false;
         this.hideDialog('delete');
-      }, () => {
+      },
+      error: () => {
+        this.toast.error('Ups! Ocurrió un error al eliminar el blog', {
+          position: 'bottom-right',
+          dismissible: true,
+          icon: '❌',
+        });
+        this.hideDialog('delete');
+      },
+      complete: () => {
         this.isLoading = false;
       }
-    );
+    });
   }
 
-  toggleDropdown() {
+  toggleDropdown(): void {
     this.dropdownOpen = !this.dropdownOpen;
-    let dropdown = document.getElementById('dropdown');
+    const dropdown = document.getElementById('dropdown');
+
     if (this.dropdownOpen) {
       dropdown?.classList.remove('hidden');
       setTimeout(() => {
@@ -177,9 +160,10 @@ export class ModalBlogComponent {
       this.closeDropdown();
     }
   }
-  closeDropdown() {
+
+  closeDropdown(): void {
     this.dropdownOpen = false;
-    let dropdown = document.getElementById('dropdown');
+    const dropdown = document.getElementById('dropdown');
     dropdown?.classList.add('opacity-0');
     setTimeout(() => {
       dropdown?.classList.add('hidden');
@@ -187,31 +171,30 @@ export class ModalBlogComponent {
   }
 
   @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent) {
+  onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     const dropdown = document.getElementById('dropdown');
     const button = target.closest('button');
+
     if (!dropdown?.contains(target) && button?.getAttribute('aria-haspopup') !== 'listbox') {
       this.closeDropdown();
     }
   }
 
-  selectState(state: string) {
+  selectState(state: string): void {
     this.selectedState = state;
     this.onInputChange();
     this.closeDropdown();
   }
 
-  // Función para formatear el contenido
   private formatContent(content: string): string {
     if (!content) return '';
-    // Reemplazar múltiples backslashes con uno solo
+
     let processed = content.replace(/\\+/g, '\\');
-    // Reemplazar \n con saltos de línea reales
     processed = processed.replace(/\\n/g, '\n');
-    // Eliminar cualquier backslash restante
     processed = processed.replace(/\\/g, '');
+
     return processed;
   }
-
 }
+

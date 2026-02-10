@@ -1,5 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
-import { trigger, state, style, animate, transition } from '@angular/animations';
+import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { ComentarioService } from 'src/app/core/service/comentario.service';
@@ -11,7 +10,7 @@ import { CommentResponse } from 'src/app/core/models/comment.model';
   templateUrl: './comment.component.html',
   styleUrls: ['./comment.component.css']
 })
-export class CommentComponent {
+export class CommentComponent implements OnInit, OnChanges {
   @Input() comment!: CommentResponse;
   @Input() isValid: any;
   @Input() openCommentId: number | null = null;
@@ -28,7 +27,12 @@ export class CommentComponent {
   userDetails !: any;
   slugBlog !: string;
 
-  constructor(private authService: AuthService, private modalCommentService: ModalCommentService, private comentarioService: ComentarioService, private activateRoute: ActivatedRoute) { }
+  constructor(
+    private readonly authService: AuthService,
+    private readonly modalCommentService: ModalCommentService,
+    private readonly comentarioService: ComentarioService,
+    private readonly activateRoute: ActivatedRoute
+  ) { }
 
   ngOnInit() {
     this.userDetails = this.authService.currentUser();
@@ -116,17 +120,15 @@ export class CommentComponent {
         parent_comentario_id: this.comment.id_comentario,
         reply_to: this.comment.nombre_completo
       };
-      this.comentarioService.publicarComentario(this.idBlog, payload).subscribe(
-        response => {
+
+      this.comentarioService.publicarComentario(this.idBlog, payload).subscribe({
+        next: response => {
           this.modalCommentService.openDialogNotification(response, 'success');
-          this.showReplyForm[this.comment.id_comentario] = false;
         },
-        error => {
-          console.error('Error al enviar comentario:', error);
+        error: error => {
           this.modalCommentService.openDialogNotification(error, 'error');
         }
-      );
+      });
     }
   }
-
 }

@@ -6,7 +6,7 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class MenuStateService {
 
-  private activeMenuItemSubject = new BehaviorSubject<string | null>(null);
+  private readonly activeMenuItemSubject = new BehaviorSubject<string | null>(null);
   activeMenuItem$ = this.activeMenuItemSubject.asObservable();
 
   setActiveMenuItem(menuItemId: string | null) {

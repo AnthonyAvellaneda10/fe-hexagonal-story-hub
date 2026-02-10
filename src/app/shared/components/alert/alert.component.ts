@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { AlertService } from 'src/app/core/service/alert.service';
 
 @Component({
@@ -6,13 +6,13 @@ import { AlertService } from 'src/app/core/service/alert.service';
   templateUrl: './alert.component.html',
   styleUrls: ['./alert.component.css']
 })
-export class AlertComponent {
+export class AlertComponent implements OnInit {
 
   message: string = '';
   showAlert: boolean = false;
   fadeOut: boolean = false;
 
-  constructor( private alertService: AlertService ) { }
+  constructor( private readonly alertService: AlertService ) { }
 
   ngOnInit(): void {
     this.alertService.getMessage().subscribe(message => {

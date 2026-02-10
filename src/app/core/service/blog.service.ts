@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, forkJoin, throwError } from 'rxjs';
-import { map, catchError, switchMap, tap } from 'rxjs/operators';
-import { Alert } from '../models/alert.model';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import { ListBlogUser } from '../models/listBlog.model';
 import { UserAddBlog } from '../models/user-add-blog.model';
 import { GetAllBlogs } from '../models/get-all-blogs.model';
@@ -15,7 +14,7 @@ import { ResponseWrapper } from '../models/response-wrapper.model';
 })
 export class BlogService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private readonly http: HttpClient) { }
 
   URL_API: string = environment.HOST_URL;
 
@@ -25,7 +24,7 @@ export class BlogService {
     })
   };
 
-  private blogsSubject = new BehaviorSubject<any>(null);
+  private readonly blogsSubject = new BehaviorSubject<any>(null);
   blogs$ = this.blogsSubject.asObservable();
 
   // obtenerBlogsDelUsuario(email: string, page: number, size: number): Observable<ListBlogUser[]> {
@@ -81,7 +80,7 @@ export class BlogService {
     return this.http.post<any>(`${this.URL_API}/api/blog/añadir-blog`, blog, this.httpOptions);
   }
 
-  obtenerDetalleDeBlogPorSlug(slug: String): Observable<any> {
+  obtenerDetalleDeBlogPorSlug(slug: string): Observable<any> {
     return this.http.get<any>(`${this.URL_API}/api/blogs/${slug}`);
   }
 
@@ -114,7 +113,7 @@ export class BlogService {
   // Nuevo método para refrescar los blogs después de una edición
   private refreshBlogsAfterEdit(idBlog: number, updatedFields: any) {
     const currentState = this.blogsSubject.getValue();
-    if (currentState && currentState.content) {
+    if (currentState?.content) {
       const updatedContent = currentState.content.map((blog: any) => {
         if (blog.id_blog === idBlog) {
           return {
@@ -150,7 +149,7 @@ export class BlogService {
         console.log('Blog eliminado con éxito');
         const currentBlogs = this.blogsSubject.getValue();
 
-        if (currentBlogs && currentBlogs.content) {
+        if (currentBlogs?.content) {
           const updatedContent = currentBlogs.content.filter((blog: any) => blog.id_blog !== idBlog);
 
           this.blogsSubject.next({
@@ -174,14 +173,12 @@ export class BlogService {
   }
 
   private handleError(error: any) {
-    let errorMessage = 'Error desconocido';
-    if (error.error instanceof ErrorEvent) {
-      // Error del cliente
-      errorMessage = `Error: ${error.error.message}`;
-    } else {
-      // Error del servidor
-      errorMessage = `Error ${error.status}: ${error.error.message}`;
-    }
-    return throwError(errorMessage);
+    const errorMessage =
+      error.error instanceof ErrorEvent
+        ? `Error: ${error.error.message}`
+        : `Error ${error.status}: ${error.error.message}`;
+
+    return throwError(() => errorMessage);
   }
+
 }

@@ -1,5 +1,5 @@
-import { Component, effect } from '@angular/core';
-import { trigger, state, style, animate, transition, keyframes } from '@angular/animations';
+import { Component, effect, OnInit } from '@angular/core';
+import { trigger, style, animate, transition, keyframes } from '@angular/animations';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DetailBlogBySlug } from 'src/app/core/models/blog-detail-by-slug.model';
@@ -7,7 +7,6 @@ import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { BodyClassService } from 'src/app/core/service/body-class.service';
-import { ResponseWrapper } from 'src/app/core/models/response-wrapper.model';
 
 @Component({
   selector: 'app-blog',
@@ -32,7 +31,7 @@ import { ResponseWrapper } from 'src/app/core/models/response-wrapper.model';
     ])
   ]
 })
-export class BlogComponent {
+export class BlogComponent implements OnInit {
 
   slug !: string;
   detailBlog !: DetailBlogBySlug;
@@ -52,13 +51,13 @@ export class BlogComponent {
   idUser!: number;
 
   constructor(
-    private blogService: BlogService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private alertService: AlertService,
-    private title: Title,
-    private authService: AuthService,
-    private bodyClassService: BodyClassService) {
+    private readonly blogService: BlogService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,
+    private readonly alertService: AlertService,
+    private readonly title: Title,
+    private readonly authService: AuthService,
+    private readonly bodyClassService: BodyClassService) {
 
     effect(() => {
       const user = this.authService.currentUser();
@@ -98,11 +97,6 @@ export class BlogComponent {
     this.bodyClassService.addClass('relative');
     this.bodyClassService.addClass('min-h-screen');
     this.bodyClassService.addClass('pb-60');
-
-    // let userDetails = this.authService.getUserDetails();
-    // if (userDetails) {
-    //   this.message = `Hola ${userDetails.email}!`;
-    // }
   }
 
   private mostrarIndicadorDeCarga() {
@@ -117,32 +111,34 @@ export class BlogComponent {
     // Se muestra el loader
     this.mostrarIndicadorDeCarga();
 
-    this.blogService.obtenerDetalleDeBlogPorSlug(this.slug).subscribe(
-      (response: ResponseWrapper<DetailBlogBySlug>) => {
+    this.blogService.obtenerDetalleDeBlogPorSlug(this.slug).subscribe({
+      next: (response) => {
         this.detailBlog = response.data;
-        this.facebookShareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${`Lee` + ' ' + encodeURIComponent(this.detailBlog.titulo)}`;
-        this.twitterShareLink = `https://twitter.com/intent/tweet?text=${`Lee` + ' ' + encodeURIComponent(`${this.detailBlog.titulo} ${window.location.href}`)}`;
-        this.linkedinShareLink = `https://www.linkedin.com/shareArticle?url=${encodeURIComponent(window.location.href)}&title=${`Lee` + ' ' + encodeURIComponent(this.detailBlog.titulo)}`;
-        this.title.setTitle(this.detailBlog.titulo + " | Story Hub");
-        // Se oculta el loader
-        this.ocultarIndicadorDeCarga();
+
+        const mensaje = 'Lee ' + encodeURIComponent(this.detailBlog.titulo);
+        const mensajeTwitter = 'Lee ' + encodeURIComponent(`${this.detailBlog.titulo} ${window.location.href}`);
+
+        this.facebookShareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${mensaje}`;
+        this.twitterShareLink = `https://twitter.com/intent/tweet?text=${mensajeTwitter}`;
+        this.linkedinShareLink = `https://www.linkedin.com/shareArticle?url=${encodeURIComponent(window.location.href)}&title=${mensaje}`;
+
+        this.title.setTitle(`${this.detailBlog.titulo} | Story Hub`);
       },
-      error => {
+      error: (error) => {
         if (error.status === 0) {
           this.alertService.setMessageError("Servidor no encontrado");
           this.title.setTitle("Servidor no encontrado | Story Hub");
         } else {
           this.alertService.setMessageError(error.error.message);
-          this.title.setTitle(error.error.message + " | Story Hub");
+          this.title.setTitle(`${error.error.message} | Story Hub`);
         }
-        // Se muestra el error
         this.showError = true;
-        // Se oculta el loader
+      },
+      complete: () => {
         this.ocultarIndicadorDeCarga();
-
-        console.log("Error:", error);
       }
-    );
+    });
+
   }
 
   darLike(blogId: number): void {
@@ -160,7 +156,7 @@ export class BlogComponent {
 
     this.blogService.toggleBlogLike(this.detailBlog.id_blog).subscribe({
       next: (response) => {
-        if (response && response.data && typeof response.data.likes === 'number') {
+        if (response?.data && typeof response.data.likes === 'number') {
           this.detailBlog.likes = response.data.likes;
           this.detailBlog.liked = response.data.liked;
         }

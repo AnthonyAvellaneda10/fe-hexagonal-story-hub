@@ -22,15 +22,17 @@ export class GenerarMilesPipe implements PipeTransform {
       { key: 'K', value: 1000 }
     ];
 
-    for (let i = 0; i < powers.length; i++) {
-      let reduced = abs / powers[i].value;
+    for (const power of powers) {
+      let reduced = abs / power.value;
       reduced = Math.round(reduced * rounder) / rounder;
+
       if (reduced >= 1) {
         abs = reduced;
-        key = powers[i].key;
+        key = power.key;
         break;
       }
     }
+
     return (isNegative ? '-' : '') + abs + key;
   }
 

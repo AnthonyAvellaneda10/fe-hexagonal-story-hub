@@ -1,23 +1,20 @@
-import { Component } from '@angular/core';
-import { Subscription, interval } from 'rxjs';
+import { Component, OnInit } from '@angular/core';
 import { ModalCommentService } from 'src/app/core/service/modal-comment.service';
+import { BaseNotificationComponent } from '../base-notification/base-notification.component';
 
 @Component({
   selector: 'app-modal-comment-notification',
-  templateUrl: './modal-comment-notification.component.html',
+  templateUrl: '../base-notification/base-notification.component.html',
   styleUrls: ['./modal-comment-notification.component.css']
 })
-export class ModalCommentNotificationComponent {
-  mensaje!: string;
-  progress: number = 100;
-  timeLeft: number = 5;
-  timerSubscription!: Subscription;
+export class ModalCommentNotificationComponent extends BaseNotificationComponent implements OnInit {
 
-  constructor(private modalCommentService: ModalCommentService) { }
+  constructor(private readonly modalCommentService: ModalCommentService) {
+    super();
+  }
 
   ngOnInit(): void {
     this.modalCommentService.dialogNotificationEvent.subscribe((data: any) => {
-      // Obtener el mensaje
       this.mensaje = data.message.message;
       if (data.type === 'success') {
         this.showDialog('success');
@@ -27,40 +24,7 @@ export class ModalCommentNotificationComponent {
     });
   }
 
-  showDialog(dialogType: string) {
-    this.progress = 100;
-    this.timeLeft = 5;
-
-    let dialog: HTMLElement | null = document.getElementById(`dialog-${dialogType}`);
-    dialog?.classList.remove('hidden');
-    setTimeout(() => {
-      dialog?.classList.remove('opacity-0');
-    }, 20);
-
-    this.timerSubscription = interval(50).subscribe(() => {
-      this.progress -= 2;
-      this.timeLeft = +(this.timeLeft - 0.1).toFixed(1);
-
-      if (this.progress <= 0) {
-        this.hideDialog(dialogType);
-      }
-    });
-
-    setTimeout(() => {
-      this.hideDialog(dialogType);
-    }, 5000);
+  getPositionClasses(): string {
+    return 'left-[28px] right-0 bottom-[34px] z-[1000]';
   }
-
-  hideDialog(dialogType: string) {
-    if (this.timerSubscription) {
-      this.timerSubscription.unsubscribe();
-    }
-
-    let dialog: HTMLElement | null = document.getElementById(`dialog-${dialogType}`);
-    dialog?.classList.add('opacity-0');
-    setTimeout(() => {
-      dialog?.classList.add('hidden');
-    }, 500);
-  }
-
 }
