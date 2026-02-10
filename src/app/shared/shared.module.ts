@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FooterComponent } from './components/footer/footer.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { RouterModule } from '@angular/router';
-import { SimilarBlogsComponent } from './components/similar-blogs/similar-blogs.component';
 import { HeaderUserComponent } from './components/header-user/header-user.component';
 import { SidebarUserComponent } from './components/sidebar-user/sidebar-user.component';
 import { AlertComponent } from './components/alert/alert.component';
@@ -22,6 +21,10 @@ import { DayJsPipe } from './pipes/day-js.pipe';
 import { CapitalizeFirstLetterPipe } from './pipes/capitalize-first-letter.pipe';
 import { NewlinePipe } from './pipes/newline.pipe';
 import { TruncateTextPipe } from './pipes/truncate-text.pipe';
+import { AuthLayoutComponent } from './components/auth-layout/auth-layout.component';
+import { FormFieldComponent } from './components/form-field/form-field.component';
+import { PasswordFieldComponent } from './components/password-field/password-field.component';
+import { LoadingButtonComponent } from './components/loading-button/loading-button.component';
 
 
 
@@ -34,7 +37,6 @@ import { TruncateTextPipe } from './pipes/truncate-text.pipe';
     LoaderComponent,
     NavbarComponent,
     SidebarUserComponent,
-    SimilarBlogsComponent,
     ToastComponent,
     ModalBlogComponent,
     ModalNotificationComponent,
@@ -47,6 +49,10 @@ import { TruncateTextPipe } from './pipes/truncate-text.pipe';
     CapitalizeFirstLetterPipe,
     NewlinePipe,
     TruncateTextPipe,
+    AuthLayoutComponent,
+    FormFieldComponent,
+    PasswordFieldComponent,
+    LoadingButtonComponent,
   ],
   imports: [
     CommonModule,
@@ -62,7 +68,6 @@ import { TruncateTextPipe } from './pipes/truncate-text.pipe';
     LoaderComponent,
     NavbarComponent,
     SidebarUserComponent,
-    SimilarBlogsComponent,
     ToastComponent,
     ModalBlogComponent,
     ModalNotificationComponent,
@@ -72,6 +77,10 @@ import { TruncateTextPipe } from './pipes/truncate-text.pipe';
     CapitalizeFirstLetterPipe,
     NewlinePipe,
     TruncateTextPipe,
+    AuthLayoutComponent,
+    FormFieldComponent,
+    PasswordFieldComponent,
+    LoadingButtonComponent,
   ]
 })
 export class SharedModule { }

@@ -1,197 +1,62 @@
-<div
-  class="relative min-h-full h-screen font-custom flex items-center justify-center sm:block animate__animated animate__fadeIn">
+<app-auth-layout
+  title="¡Únete a la comunidad de Story Hub 🦑!"
+  description="Comienza a compartir tus propias historias o descubrir nuevas perspectivas. ¡Regístrate ahora y sé parte de nuestra familia!"
+  imagePosition="right">
 
-  <section class="bg-white">
-    <div class="lg:grid lg:min-h-screen lg:grid-cols-12">
-      <aside class="relative block h-16 lg:order-last lg:col-span-5 lg:h-full xl:col-span-6">
-        <img alt="" src="../../../../assets/images/blog-banner.avif"
-          class="absolute inset-0 h-full w-full object-cover" />
-      </aside>
+  <form [formGroup]="formRegister" (ngSubmit)="register()" class="mt-8 grid grid-cols-6 gap-6">
+    <app-form-field
+      [control]="fullName"
+      label="Nombre completo"
+      id="FirstName"
+      name="first_name"
+      type="text"
+      [icon]="userIcon"
+      [validationMessages]="{
+        'required': '¡El nombre es requerido 🧐!',
+        'invalidCharacters': '¡El nombre contiene caracteres inválidos 😤!',
+        'length': '¡El nombre es muy corto! Debe tener al menos 6 caracteres ❌!',
+        'valid': '¡El nombre es válido ✅!'
+      }">
+    </app-form-field>
 
-      <main class="flex items-center justify-center px-8 py-8 sm:px-12 lg:col-span-7 lg:px-16 lg:py-12 xl:col-span-6">
-        <div class="max-w-xl lg:max-w-3xl">
-          <a class="block text-teal-600" href="#">
-            <span class="sr-only">Home</span>
-            <svg class="h-8 sm:h-10" viewBox="0 0 28 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M0.41 10.3847C1.14777 7.4194 2.85643 4.7861 5.2639 2.90424C7.6714 1.02234 10.6393 0 13.695 0C16.7507 0 19.7186 1.02234 22.1261 2.90424C24.5336 4.7861 26.2422 7.4194 26.98 10.3847H25.78C23.7557 10.3549 21.7729 10.9599 20.11 12.1147C20.014 12.1842 19.9138 12.2477 19.81 12.3047H19.67C19.5662 12.2477 19.466 12.1842 19.37 12.1147C17.6924 10.9866 15.7166 10.3841 13.695 10.3841C11.6734 10.3841 9.6976 10.9866 8.02 12.1147C7.924 12.1842 7.8238 12.2477 7.72 12.3047H7.58C7.4762 12.2477 7.376 12.1842 7.28 12.1147C5.6171 10.9599 3.6343 10.3549 1.61 10.3847H0.41ZM23.62 16.6547C24.236 16.175 24.9995 15.924 25.78 15.9447H27.39V12.7347H25.78C24.4052 12.7181 23.0619 13.146 21.95 13.9547C21.3243 14.416 20.5674 14.6649 19.79 14.6649C19.0126 14.6649 18.2557 14.416 17.63 13.9547C16.4899 13.1611 15.1341 12.7356 13.745 12.7356C12.3559 12.7356 11.0001 13.1611 9.86 13.9547C9.2343 14.416 8.4774 14.6649 7.7 14.6649C6.9226 14.6649 6.1657 14.416 5.54 13.9547C4.4144 13.1356 3.0518 12.7072 1.66 12.7347H0V15.9447H1.61C2.39051 15.924 3.154 16.175 3.77 16.6547C4.908 17.4489 6.2623 17.8747 7.65 17.8747C9.0377 17.8747 10.392 17.4489 11.53 16.6547C12.1468 16.1765 12.9097 15.9257 13.69 15.9447C14.4708 15.9223 15.2348 16.1735 15.85 16.6547C16.9901 17.4484 18.3459 17.8738 19.735 17.8738C21.1241 17.8738 22.4799 17.4484 23.62 16.6547ZM23.62 22.3947C24.236 21.915 24.9995 21.664 25.78 21.6847H27.39V18.4747H25.78C24.4052 18.4581 23.0619 18.886 21.95 19.6947C21.3243 20.156 20.5674 20.4049 19.79 20.4049C19.0126 20.4049 18.2557 20.156 17.63 19.6947C16.4899 18.9011 15.1341 18.4757 13.745 18.4757C12.3559 18.4757 11.0001 18.9011 9.86 19.6947C9.2343 20.156 8.4774 20.4049 7.7 20.4049C6.9226 20.4049 6.1657 20.156 5.54 19.6947C4.4144 18.8757 3.0518 18.4472 1.66 18.4747H0V21.6847H1.61C2.39051 21.664 3.154 21.915 3.77 22.3947C4.908 23.1889 6.2623 23.6147 7.65 23.6147C9.0377 23.6147 10.392 23.1889 11.53 22.3947C12.1468 21.9165 12.9097 21.6657 13.69 21.6847C14.4708 21.6623 15.2348 21.9135 15.85 22.3947C16.9901 23.1884 18.3459 23.6138 19.735 23.6138C21.1241 23.6138 22.4799 23.1884 23.62 22.3947Z"
-                fill="currentColor" />
-            </svg>
-          </a>
+    <app-form-field
+      [control]="email"
+      label="Email"
+      id="Email"
+      name="email"
+      type="email"
+      [icon]="mailIcon"
+      [validationMessages]="{
+        'required': '¡El correo es requerido 🧐!',
+        'pattern': '¡Ingrese un correo válido ❌!',
+        'uppercaseLetters': '¡Lo sentimos, solo se permiten letras (a-z), números (0-9) y puntos (.) ❌!',
+        'invalidEmail': '¡Ingrese un correo válido ❌!',
+        'valid': '¡El correo es válido ✅!'
+      }">
+    </app-form-field>
 
-          <h1 class="mt-6 text-2xl font-bold text-gray-900 sm:text-3xl md:text-4xl">
-            ¡Únete a la comunidad de Story Hub 🦑!
-          </h1>
+    <app-password-field
+      [control]="password"
+      label="Contraseña"
+      id="Password"
+      name="password">
+    </app-password-field>
 
-          <p class="mt-4 leading-relaxed text-gray-500">
-            Comienza a compartir tus propias historias o descubrir nuevas perspectivas. ¡Regístrate ahora y sé parte de
-            nuestra familia!
-          </p>
+    <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
+      <app-loading-button
+        [isLoading]="registerInProgress"
+        [isDisabled]="formRegister.invalid"
+        buttonText="Crear una cuenta"
+        loadingText="Cargando...">
+      </app-loading-button>
 
-          <form [formGroup]="formRegister" (ngSubmit)="register()" class="mt-8 grid grid-cols-6 gap-6">
-            <div class="col-span-6">
-              <label for="FirstName" class="block text-sm font-medium text-gray-700">
-                Nombre completo
-              </label>
-
-              <div class="relative">
-                <input formControlName="fullName" type="text" id="FirstName" name="first_name"
-                  class="mt-1 w-full rounded-md border border-gray-200 p-2 pl-10 pe-12 bg-white text-sm text-gray-700 shadow-sm focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300" />
-                <span class="absolute inset-y-px-5 left-0 grid place-content-center px-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-at-sign size-4 text-gray-400">
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
-                  </svg>
-                </span>
-              </div>
-
-              <div class="mt-2 mb-2">
-                <div class="invalid" *ngIf="fullName.dirty && fullName.hasError('required')">
-                  ¡El nombre es requerido 🧐!
-                </div>
-                <div class="invalid" *ngIf="fullName.dirty && fullName.hasError('invalidCharacters')">
-                  ¡El nombre contiene caracteres inválidos 😤!
-                </div>
-                <div class="valid" *ngIf="fullName.valid && fullName.dirty && !fullName.hasError('invalidCharacters')">
-                  ¡El nombre es válido ✅!
-                </div>
-                <div class="invalid" *ngIf="fullName.dirty && fullName.getError('length') === 'short'">
-                  ¡El nombre es muy corto! Debe tener al menos 6 caracteres ❌!
-                </div>
-              </div>
-
-            </div>
-            <div class="col-span-6">
-              <label for="Email" class="block text-sm font-medium text-gray-700"> Email </label>
-
-              <div class="relative">
-                <input formControlName="email" type="email" id="Email" name="email"
-                  class="mt-1 w-full rounded-md border border-gray-200 p-2 pl-10 pe-12 bg-white text-sm text-gray-700 shadow-sm focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300" />
-                <span class="absolute inset-y-px-5 left-0 grid place-content-center px-4">
-
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-mail size-4 text-gray-400">
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                </span>
-              </div>
-
-              <div class="mt-2 mb-2"
-                *ngIf="email.dirty && (email.valid || email.hasError('required') || email.hasError('pattern') || email.hasError('invalidEmail') || email.hasError('uppercaseLetters'))">
-                <div class="valid" *ngIf="email.valid">
-                  ¡El correo es válido ✅!
-                </div>
-                <div class="invalid" *ngIf="email.hasError('required')">
-                  ¡El correo es requerido 🧐!
-                </div>
-                <div class="invalid" *ngIf="email.hasError('uppercaseLetters')">
-                  ¡Lo sentimos, solo se permiten letras (a-z), números (0-9) y puntos (.) ❌!
-                </div>
-                <div class="invalid" *ngIf="email.hasError('pattern')">
-                  ¡Ingrese un correo válido ❌!
-                </div>
-              </div>
-            </div>
-
-            <div class="col-span-6">
-              <label for="Password" class="block text-sm font-medium text-gray-700"> Contraseña </label>
-
-              <div class="relative">
-                <input formControlName="password" type="{{ passwordFieldType }}" id="Password" name="password"
-                  class="mt-1 w-full rounded-md border border-gray-200 p-2 pl-10 pe-12 bg-white text-sm text-gray-700 shadow-sm focus:border-teal-500 focus:ring-teal-500 focus:outline-none focus:ring-1 transition duration-300" />
-                <span class="absolute inset-y-px-5 left-0 grid place-content-center px-4">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-lock size-4 text-gray-400">
-                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                </span>
-                <span class="absolute inset-y-px-5 end-0 grid place-content-center px-4"
-                  (click)="togglePasswordVisibility()"
-                  (keydown.enter)="togglePasswordVisibility()"
-                  (keydown.space)="togglePasswordVisibility(); $event.preventDefault()"
-                  tabindex="0"
-                  role="button"
-                  aria-label="Toggle password visibility">
-                  <svg *ngIf="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-eye size-4 text-gray-400 hover:text-teal-600 hover:cursor-pointer transition duration-300">
-                    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-                    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-                    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
-                    <line x1="2" x2="22" y1="2" y2="22" />
-                  </svg>
-
-                  <svg *ngIf="!eyeIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-eye size-4 text-gray-400 hover:text-teal-600 hover:cursor-pointer transition duration-300">
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                </span>
-              </div>
-
-
-              <div class="mt-2 mb-2"
-                *ngIf="password.dirty && (password.valid || password.hasError('required') || password.hasError('invalidCharacters') || password.getError('length'))">
-                <div class="invalid" *ngIf="password.hasError('required')">
-                  ¡La contraseña es requerida 🧐!
-                </div>
-                <div class="invalid" *ngIf="password.hasError('invalidCharacters')">
-                  ¡La contraseña contiene caracteres inválidos 😤!
-                </div>
-                <div class="invalid" *ngIf="password.getError('length') === 'short'">
-                  ¡La contraseña es muy corta ❌!
-                </div>
-                <div class="invalid" *ngIf="password.getError('length') === 'medium'">
-                  ¡La contraseña es mediana 😢!
-                </div>
-                <div class="valid" *ngIf="password.getError('length') === null">
-                  ¡La contraseña es válida ✅!
-                </div>
-              </div>
-            </div>
-
-            <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
-              <button [disabled]="registerInProgress || formRegister.invalid"
-                class="inline-block shrink-0 rounded-md border border-teal-600 bg-teal-600 px-12 py-3 text-sm font-medium text-white transition hover:bg-transparent hover:text-teal-600 focus:outline-none active:text-teal-500 duration-300 disabled:pointer-events-none disabled:opacity-50">
-                
-                <span *ngIf="registerInProgress" class="flex items-center space-x-2">
-                  <span class="visually-hidden">Cargando</span>
-                  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true">
-                    <svg aria-hidden="true" class="w-4 h-4 text-gray-200 animate-spin fill-teal-600"
-                      viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
-                        fill="currentColor" />
-                      <path
-                        d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
-                        fill="currentFill" />
-                    </svg>
-                  </span>
-                </span>
-
-                <span *ngIf="!registerInProgress">Crear una cuenta</span>
-              </button>
-
-              <p class="mt-4 text-sm text-gray-500 sm:mt-0">
-                ¿Ya tienes una cuenta?
-                <a routerLink="/login"
-                  class="text-teal-700 hover:font-bold decoration-2 hover:underline hover:text-teal-600 transition-all duration-300">Iniciar
-                  sesión</a>.
-              </p>
-            </div>
-          </form>
-        </div>
-      </main>
+      <p class="mt-4 text-sm text-gray-500 sm:mt-0">
+        ¿Ya tienes una cuenta?
+        <a routerLink="/login"
+           class="text-teal-700 hover:font-bold decoration-2 hover:underline hover:text-teal-600 transition-all duration-300">Iniciar sesión</a>.
+      </p>
     </div>
-  </section>
-</div>
+  </form>
+</app-auth-layout>
 
-<!-- TOAST NOTIFICATION -->
 <app-toast></app-toast>

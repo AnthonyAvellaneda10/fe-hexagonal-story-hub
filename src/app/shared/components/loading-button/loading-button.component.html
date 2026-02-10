@@ -1,0 +1,11 @@
+<button
+  [type]="type"
+  [disabled]="isLoading || isDisabled"
+  class="inline-block shrink-0 rounded-md border border-teal-600 bg-teal-600 px-12 py-3 text-sm font-medium text-white transition hover:bg-transparent hover:text-teal-600 focus:outline-none active:text-teal-500 duration-300 disabled:pointer-events-none disabled:opacity-50"
+>
+  <span *ngIf="isLoading" class="flex items-center space-x-2">
+    <output class="visually-hidden" aria-live="polite">{{ loadingText }}</output>
+    <span class="spinner-border spinner-border-sm" aria-hidden="true" [innerHTML]="spinnerIcon"></span>
+  </span>
+  <span *ngIf="!isLoading">{{ buttonText }}</span>
+</button>

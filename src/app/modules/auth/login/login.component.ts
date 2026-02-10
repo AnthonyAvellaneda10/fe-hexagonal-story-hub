@@ -1,88 +1,54 @@
-import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Login } from 'src/app/core/models/login.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { BodyClassService } from 'src/app/core/service/body-class.service';
+import { PasswordValidators, EmailValidators } from 'src/app/shared/validators/custom-validators';
+import { SVG_ICONS } from 'src/app/shared/constants/svg-icons.constants';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
-export class LoginComponent {
-  passwordFieldType: string = 'password'; // Inicialmente, el tipo de campo de contraseña es 'password'
-  eyeIcon: boolean = false;
-  // Declara una variable para el contador de toasts
-  toastCounter: number = 0;
+export class LoginComponent implements OnInit {
   loginInProgress: boolean = false;
+  readonly mailIcon = SVG_ICONS.MAIL;
 
-  constructor(private alertService: AlertService, private formBuilder: FormBuilder, private authService: AuthService, private router: Router, private bodyClassService: BodyClassService) {
-  }
+  formLogin = this.formBuilder.group({
+    'email': ['', [Validators.required, Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'), EmailValidators.emailValidator]],
+    'password': ['', [Validators.required, PasswordValidators.customPasswordValidator]],
+  });
+
+  constructor(
+    private readonly alertService: AlertService,
+    private readonly formBuilder: FormBuilder,
+    private readonly authService: AuthService,
+    private readonly router: Router,
+    private readonly bodyClassService: BodyClassService
+  ) { }
 
   ngOnInit(): void {
     this.bodyClassService.addClass('relative');
     this.bodyClassService.addClass('min-h-screen');
   }
 
-  formLogin = this.formBuilder.group({
-    'email': ['', [Validators.required, Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'), this.emailValidator]],
-    'password': ['', [Validators.required, this.customPasswordValidator]],
-  });
-
-
-  customPasswordValidator(control: AbstractControl): ValidationErrors | null {
-    const value = control.value;
-
-    if (!value) {
-      return { required: true };
-    }
-
-    // Verificar si la contraseña contiene caracteres no permitidos
-    if (!/^[a-zA-Z0-9À-ÿ]+$/.test(value)) {
-      return { invalidCharacters: true };
-    }
-
-    if (value.length >= 1 && value.length <= 5) {
-      return { length: 'short' };
-    }
-
-    if (value.length >= 6 && value.length < 10) {
-      return { length: 'medium' };
-    }
-
-    return null; // Password is valid
-  }
-
-  emailValidator(control: AbstractControl): ValidationErrors | null {
-    const value: string = (control.value ?? '').toLowerCase();
-
-    // Expresión regular para detectar <script> o caracteres < y >
-    const pattern = /<script>|<|>/g;
-
-    if (pattern.test(value)) {
-      return { invalidEmail: true };
-    }
-    return null;
-  }
-
-  get email() {
+  get email(): FormControl {
     return this.formLogin.get('email') as FormControl;
   }
 
-  get password() {
+  get password(): FormControl {
     return this.formLogin.get('password') as FormControl;
   }
 
-  login() {
+  login(): void {
     this.loginInProgress = true;
     const credentials: Login = this.formLogin.value as Login;
 
     this.authService.login(credentials).subscribe({
-      next: (response) => {
-        // En un flujo real limpio, el backend no debería devolver metadata de UI (Toast)
-        // pero podemos mostrar un mensaje de éxito localmente.
+      next: () => {
         this.alertService.sendToast({
           idToast: Date.now(),
           message: '¡Bienvenido de nuevo!',
@@ -114,10 +80,4 @@ export class LoginComponent {
       }
     });
   }
-
-  togglePasswordVisibility(): void {
-    this.passwordFieldType = this.passwordFieldType === 'password' ? 'text' : 'password'; // Cambiar entre 'password' y 'text'
-    this.eyeIcon = !this.eyeIcon;
-  }
-
 }

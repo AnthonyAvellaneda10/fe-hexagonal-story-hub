@@ -1,128 +1,65 @@
-import { Component } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Register } from 'src/app/core/models/register.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { BodyClassService } from 'src/app/core/service/body-class.service';
+import { PasswordValidators, NameValidators, EmailValidators } from 'src/app/shared/validators/custom-validators';
+import { SVG_ICONS } from 'src/app/shared/constants/svg-icons.constants';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.css']
 })
-export class RegisterComponent {
-  passwordFieldType: string = 'password'; // Inicialmente, el tipo de campo de contraseña es 'password'
-  eyeIcon: boolean = false;
-
-  // Declara una variable para el contador de toasts
-  toastCounter: number = 0;
+export class RegisterComponent implements OnInit {
   registerInProgress: boolean = false;
+  readonly mailIcon = SVG_ICONS.MAIL;
+  readonly userIcon = SVG_ICONS.USER;
+
+  formRegister = this.formBuilder.group({
+    'fullName': ['', [Validators.required, NameValidators.customNameValidator]],
+    'email': ['', [Validators.required, Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'), EmailValidators.emailValidator]],
+    'password': ['', [Validators.required, PasswordValidators.customPasswordValidator]]
+  });
 
   constructor(
-    private bodyClassService: BodyClassService,
-    private formBuilder: FormBuilder,
-    private authService: AuthService,
-    private router: Router,
-    private alertService: AlertService) { }
+    private readonly bodyClassService: BodyClassService,
+    private readonly formBuilder: FormBuilder,
+    private readonly authService: AuthService,
+    private readonly router: Router,
+    private readonly alertService: AlertService
+  ) { }
 
   ngOnInit(): void {
     this.bodyClassService.addClass('relative');
     this.bodyClassService.addClass('min-h-screen');
   }
 
-  formRegister = this.formBuilder.group({
-    'fullName': ['', [Validators.required, this.customNameValidator]],
-    'email': ['', [Validators.required, Validators.pattern('^[a-zñáéíóú0-9._%+-]+@[a-zñáéíóú0-9.-]+\\.[a-z]{2,4}$'), this.emailValidator]],
-    'password': ['', [Validators.required, this.customPasswordValidator]]
-  });
-
-
-  customPasswordValidator(control: AbstractControl): ValidationErrors | null {
-    const value = control.value;
-
-    if (!value) {
-      return { required: true };
-    }
-
-    // Verificar si la contraseña contiene caracteres no permitidos
-    if (!/^[a-zA-Z0-9À-ÿ]+$/.test(value)) {
-      return { invalidCharacters: true };
-    }
-
-    if (value.length >= 1 && value.length <= 5) {
-      return { length: 'short' };
-    }
-
-    if (value.length >= 6 && value.length <= 10) {
-      return { length: 'medium' };
-    }
-
-    return null; // Password is valid
-  }
-
-  customNameValidator(control: AbstractControl): ValidationErrors | null {
-    const value = control.value;
-
-    if (!value) {
-      return { required: true };
-    }
-
-    // Verificar si el nombre contiene caracteres no permitidos
-    if (!/^[a-zA-ZÀ-ÿ\s]+$/.test(value)) {
-      return { invalidCharacters: true };
-    }
-
-    // Validar la longitud del nombre
-    if (value.length <= 5) {
-      return { length: 'short' };
-    }
-
-    return null; // Nombre válido
-  }
-
-  emailValidator(control: AbstractControl): ValidationErrors | null {
-    const value: string = (control.value ?? '').toLowerCase();
-
-    // Expresión regular para detectar <script> o caracteres < y >
-    const pattern = /<script>|<|>/g;
-
-    if (pattern.test(value)) {
-      return { invalidEmail: true };
-    }
-
-    return null;
-  }
-
-  get fullName() {
+  get fullName(): FormControl {
     return this.formRegister.get('fullName') as FormControl;
   }
 
-  get email() {
+  get email(): FormControl {
     return this.formRegister.get('email') as FormControl;
   }
 
-  get password() {
+  get password(): FormControl {
     return this.formRegister.get('password') as FormControl;
   }
 
-  register() {
-    // Deshabilitar el botón y cambiar el mensaje mientras se inicia sesión
+  register(): void {
     this.registerInProgress = true;
-    // Obtener los valores del formulario y realizar verificaciones de nulabilidad
-    const fullName = this.formRegister.value.fullName || '';
-    const email = this.formRegister.value.email || '';
-    const password = this.formRegister.value.password || '';
 
     const registerUser: Register = {
-      nombreCompleto: fullName,
-      email: email,
-      contraseña: password,
+      nombreCompleto: this.formRegister.value.fullName || '',
+      email: this.formRegister.value.email || '',
+      contraseña: this.formRegister.value.password || '',
     };
 
-    this.authService.register(registerUser).subscribe(
-      (response) => {
-
+    this.authService.register(registerUser).subscribe({
+      next: (response) => {
         this.alertService.sendToast(response);
 
         setTimeout(() => {
@@ -130,41 +67,29 @@ export class RegisterComponent {
         }, response.duration);
 
         setTimeout(() => {
-          this.router.navigate(['/login'])
+          this.router.navigate(['/login']);
         }, response.duration + 100);
 
-        // Limpiar el formulario
         this.formRegister.reset();
       },
-      (error) => {
-        if (error.status === 0) {
-          const toast = {
-            idToast: this.toastCounter--,
+      error: (error) => {
+        const toast = error.status === 0
+          ? {
+            idToast: Date.now(),
             message: 'No hay conexión con el servidor',
             duration: 5000,
             type: 'danger',
             statusCode: 0,
             user_response: null
           }
-          this.alertService.sendToast(toast);
-          // Habilitar el botón después de que la alerta desaparezca
-          setTimeout(() => {
-            this.registerInProgress = false;
-          }, toast.duration);
-        } else {
-          this.alertService.sendToast(error.error); // Enviar el toast de error
+          : error.error;
 
-          setTimeout(() => {
-            this.registerInProgress = false;
-          }, error.error.duration);
-        }
+        this.alertService.sendToast(toast);
+
+        setTimeout(() => {
+          this.registerInProgress = false;
+        }, toast.duration);
       }
-    )
+    });
   }
-
-  togglePasswordVisibility(): void {
-    this.passwordFieldType = this.passwordFieldType === 'password' ? 'text' : 'password'; // Cambiar entre 'password' y 'text'
-    this.eyeIcon = !this.eyeIcon;
-  }
-
 }
