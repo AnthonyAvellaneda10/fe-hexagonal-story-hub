@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { Storage, deleteObject, getDownloadURL, ref, uploadBytesResumable } from '@angular/fire/storage';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
-import { GetProfileByEmail } from 'src/app/core/models/detail-profile-by-email.model';
 import { UploadPhotoUser } from 'src/app/core/models/upload-photo-user.model';
-import { UploadProfileUser } from 'src/app/core/models/upload-profile-user.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 import { UserProfileService } from 'src/app/core/service/user-profile.service';
+import { UserPerfilService } from 'src/app/core/service/user-perfil.service';
+import { UserPerfilData } from 'src/app/core/models/user-perfil.model';
 
 @Component({
   selector: 'app-edit-profile',
@@ -26,7 +26,7 @@ export class EditProfileComponent {
   remainingCharacters: number = 0;
   remainingCharactersText: string = `Queda ${this.maxCharacters} caracteres`; // Definir la propiedad remainingCharactersText
 
-  originalProfileData !: GetProfileByEmail;
+  originalProfileData !: UserPerfilData;
 
   photoUserBD: string = '';
   uploadPhotoProgress: boolean = false;
@@ -42,10 +42,12 @@ export class EditProfileComponent {
     private alertService: AlertService,
     private formBuilder: FormBuilder,
     private userProfileService: UserProfileService,
+    private userPerfilService: UserPerfilService,
     private authService: AuthService) { }
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('projects-accordion'); // Ajusta esto según el ID del menú activo.
+    this.hasLoaded = this.userProfileService.isProfileImageLoaded;
 
     this.formEditProfile = this.formBuilder.group({
       'nombre_completo': ['', [Validators.required, this.customNameValidator]],
@@ -59,70 +61,70 @@ export class EditProfileComponent {
       'facebook': ['', [this.facebookValidator]],
     });
 
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        // Obtener los detalles del usuario del almacenamiento local
-        const userDetailsString = localStorage.getItem('userDetails');
-        if (userDetailsString !== null) {
-          // Parsear los detalles del usuario como un objeto JSON
-          const userDetails = JSON.parse(userDetailsString);
-          // console.log("userDetails:", userDetails);
-          this.emailUser = userDetails.email;
-          this.usernameUser = userDetails.username;
-        }
+    // this.authService.userDetails$.subscribe(userDetails => {
+    //   if (userDetails) {
+    //     // Obtener los detalles del usuario del almacenamiento local
+    //     const userDetailsString = localStorage.getItem('userDetails');
+    //     if (userDetailsString !== null) {
+    //       // Parsear los detalles del usuario como un objeto JSON
+    //       const userDetails = JSON.parse(userDetailsString);
+    //       // console.log("userDetails:", userDetails);
+    //       this.emailUser = userDetails.email;
+    //       this.usernameUser = userDetails.username;
+    //     }
 
-      } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
-        console.log("Usuario no encontrado")
-      }
-    });
+    //   } else {
+    //     // Manejar el caso en el que userDetails es null
+    //     // console.error("userDetails es null");
+    //     console.log("Usuario no encontrado")
+    //   }
+    // });
 
-    this.getUserProfileByEmail();
+    this.getPerfil();
   }
 
-  getUserProfileByEmail() {
-    // Obtener los detalles del usuario del almacenamiento local
-    const userDetailsString = localStorage.getItem('userDetails');
-    // Verificar si userDetailsString no es null
-    if (userDetailsString !== null) {
-      // Parsear los detalles del usuario como un objeto JSON
-      const userDetails = JSON.parse(userDetailsString);
-      // Verificar si userDetails tiene la propiedad id_usuario
-      if ('email' in userDetails) {
-        // Capturar el id_usuario
-        const email = userDetails.email;
-        this.userProfileService.obtenerPerfilDelUsuarioPorEmail(email).subscribe(
-          (response: GetProfileByEmail) => {
+  getPerfil() {
+    this.userPerfilService.getPerfil().subscribe(
+      (response: UserPerfilData) => {
+        console.log("Perfil recuperado:", response);
 
-            console.log("response 5:", response);
+        // Actualizar el formulario con los datos recibidos
+        // Mapeamos full_name a nombre_completo en el formulario
+        this.formEditProfile.patchValue({
+          nombre_completo: response.full_name,
+          username: response.username,
+          email: response.email,
+          descripcion: response.descripcion,
+          linkedin: response.linkedin,
+          telegram: response.telegram,
+          youtube: response.youtube,
+          instagram: response.instagram,
+          facebook: response.facebook
+        });
 
-            // Guardar copia de los valores originales solo la primera vez
-            this.formEditProfile.patchValue(response);
+        // Guardar copia de los valores originales para detectar cambios
+        this.originalProfileData = { ...response };
 
-            this.imageURL = response.imagen_perfil;
-            this.photoUserBD = response.imagen_perfil;
+        this.imageURL = response.imagen_perfil;
+        this.photoUserBD = response.imagen_perfil;
+        this.emailUser = response.email;
+        this.usernameUser = response.username;
 
-            // Obtener la imagen de perfil y enviarla al servicio
-            this.userProfileService.changeProfileInfo(this.photoUserBD, this.emailUser, this.usernameUser);
+        // Actualizar Info de perfil globalmente
+        this.userProfileService.changeProfileInfo(this.photoUserBD, this.emailUser, this.usernameUser);
 
-            // Deshabilitar el control de formulario de correo electrónico
-            this.formEditProfile.get('email')?.disable();
+        // Deshabilitar campos según solicitud del usuario
+        this.formEditProfile.get('email')?.disable();
+        this.formEditProfile.get('nombre_completo')?.disable();
 
-            // Calcular los caracteres restantes para la descripción inicial
-            this.updateRemainingCharacters(response.descripcion!);
-          },
-          (error) => {
-            console.log(error);
-          }
-        )
-      } else {
-        console.log('Los detalles del usuario no contienen la propiedad id_usuario.');
+        if (response.descripcion) {
+          this.updateRemainingCharacters(response.descripcion);
+        }
+      },
+      (error) => {
+        console.error("Error al recuperar perfil:", error);
       }
-    } else {
-      console.log('No se encontraron detalles de usuario en el almacenamiento local.');
-    }
-
+    );
   }
 
 
@@ -419,6 +421,24 @@ export class EditProfileComponent {
     )
   }
 
+  isFormChanged(): boolean {
+    if (!this.originalProfileData) return false;
+
+    const currentValues = this.formEditProfile.getRawValue(); // Usa getRawValue para incluir controles deshabilitados si es necesario, o usa los valores normales
+
+    // Comparamos los campos editables
+    const hasChanges =
+      currentValues.username !== this.originalProfileData.username ||
+      (currentValues.descripcion || null) !== (this.originalProfileData.descripcion || null) ||
+      (currentValues.linkedin || null) !== (this.originalProfileData.linkedin || null) ||
+      (currentValues.telegram || null) !== (this.originalProfileData.telegram || null) ||
+      (currentValues.youtube || null) !== (this.originalProfileData.youtube || null) ||
+      (currentValues.instagram || null) !== (this.originalProfileData.instagram || null) ||
+      (currentValues.facebook || null) !== (this.originalProfileData.facebook || null);
+
+    return hasChanges;
+  }
+
   async deleteUploadedFile(url: string): Promise<void> {
     try {
       const fileRef = ref(this._storage, url);
@@ -430,26 +450,43 @@ export class EditProfileComponent {
   }
 
   saveProfile(): void {
+    if (!this.originalProfileData) return;
 
-    const { nombre_completo, username, descripcion, linkedin, telegram, youtube, instagram, facebook } = this.formEditProfile.value;
+    const currentValues = this.formEditProfile.getRawValue();
+    const updatePayload: Partial<UserPerfilData> = {};
 
-    const updateProfile: UploadProfileUser = {
-      email: this.emailUser,
-      nombre_completo: nombre_completo,
-      username: username,
-      descripcion: descripcion ? descripcion : null,
-      linkedin: linkedin ? linkedin : null,
-      telegram: telegram ? telegram : null,
-      youtube: youtube ? youtube : null,
-      instagram: instagram ? instagram : null,
-      facebook: facebook ? facebook : null,
+    // Campos permitidos para actualización según el usuario
+    const fieldsToTrack: (keyof UserPerfilData)[] = [
+      'username', 'descripcion', 'linkedin', 'telegram',
+      'instagram', 'facebook', 'youtube'
+    ];
+
+    fieldsToTrack.forEach(field => {
+      const currentValue = currentValues[field as string] || null;
+      const originalValue = this.originalProfileData[field] || null;
+
+      if (currentValue !== originalValue) {
+        (updatePayload as any)[field] = currentValue;
+      }
+    });
+
+    if (Object.keys(updatePayload).length === 0) {
+      console.log("No hay cambios para guardar");
+      return;
     }
 
     this.uploadProfileProgress = true;
 
-    this.userProfileService.actualizarInformacionPersonal(updateProfile).subscribe(
+    this.userPerfilService.updatePerfil(updatePayload).subscribe(
       (response) => {
         this.alertService.sendToast(response);
+
+        // Actualizar datos originales después de guardado exitoso
+        this.originalProfileData = {
+          ...this.originalProfileData,
+          ...updatePayload
+        };
+
         setTimeout(() => {
           this.uploadProfileProgress = false;
         }, response.duration);
@@ -464,8 +501,7 @@ export class EditProfileComponent {
   }
 
   onLoad() {
-    setTimeout(() => {
-      this.hasLoaded = true;
-    }, 650);
+    this.hasLoaded = true;
+    this.userProfileService.setProfileImageLoaded(true);
   }
 }

@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { UserProfile } from 'src/app/core/models/user-profile.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { UserProfileService } from 'src/app/core/service/user-profile.service';
+import { PublicProfileBlog, PublicProfileUser } from 'src/app/core/models/public-profile.model';
+import { Page } from 'src/app/core/models/page.model';
 
 @Component({
   selector: 'app-user',
@@ -12,14 +13,16 @@ import { UserProfileService } from 'src/app/core/service/user-profile.service';
 })
 export class UserComponent {
 
-  userProfile !: UserProfile;
+  user !: PublicProfileUser;
+  blogs !: PublicProfileBlog[];
+  pagination !: Page<PublicProfileBlog>;
   showLoader: boolean = false;
   showError: boolean = false;
   public hasLoaded: boolean = false;
 
   username !: string;
 
-  constructor( private title: Title, private userProfileService: UserProfileService, private alertService: AlertService, private route: ActivatedRoute ) {
+  constructor(private title: Title, private userProfileService: UserProfileService, private alertService: AlertService, private route: ActivatedRoute) {
     this.route.params.subscribe(params => {
       const idFromParams = params['username']; // Obtiene el parámetro como cadena
       if (typeof idFromParams === 'string' && idFromParams) {
@@ -61,8 +64,10 @@ export class UserComponent {
 
     this.userProfileService.obtenerPerfilDelUsuario(username).subscribe(
       (response) => {
-        this.userProfile = response;
-        this.title.setTitle(this.userProfile.nombre_completo + " | Story Hub");
+        this.user = response.data.user;
+        this.blogs = response.data.blogs.content;
+        this.pagination = response.data.blogs;
+        this.title.setTitle(this.user.full_name + " | Story Hub");
         // Se oculta el loader
         this.ocultarIndicadorDeCarga();
       },
@@ -83,9 +88,7 @@ export class UserComponent {
   }
 
   onLoad() {
-    setTimeout(() => {
-      this.hasLoaded = true;
-    }, 650);
+    this.hasLoaded = true;
   }
 
 }

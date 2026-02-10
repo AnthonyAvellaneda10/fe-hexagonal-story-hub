@@ -164,7 +164,7 @@
                                         </td>
                                         <td class="size-px whitespace-nowrap align-top">
                                             <div class="block p-6">
-                                                <span class="text-sm text-gray-600">{{blog.fecha_creacion}}</span>
+                                                <span class="text-sm text-gray-600">{{blog.fecha_creacion | date:'dd/MM/yyyy'}}</span>
                                             </div>
                                         </td>
                                         <td class="size-px whitespace-nowrap align-top border-b border-blue-gray-50">
@@ -211,11 +211,10 @@
                                 class="px-6 py-4 grid gap-3 md:flex md:justify-between md:items-center border-t border-gray-200">
                                 <div>
                                     <p class="text-sm text-gray-600">
-                                        <!-- <span class="font-semibold text-gray-800">{{blogs.length}}</span> -->
                                         {{ getRangeInfo() }}
                                     </p>
                                 </div>
-                                <div>
+                                <div *ngIf="totalPages > 1">
                                     <div class="inline-flex gap-x-2">
                                         <button type="button" (click)="onPageChange('previous')" [disabled]="page === 0"
                                             class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none">

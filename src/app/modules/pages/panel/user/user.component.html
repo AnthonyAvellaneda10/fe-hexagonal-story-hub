@@ -1,200 +1,338 @@
 <app-navbar></app-navbar>
-<section class="relative pt-32 pb-20 animate__animated animate__fadeIn" *ngIf="userProfile">
-    <img src="https://pagedone.io/asset/uploads/1705471739.png" alt="cover-image"
-        class="w-full absolute top-0 left-0 z-0 h-60">
-    <div class="w-full max-w-7xl mx-auto px-6 md:px-8">
-        <div class="flex items-center justify-center relative z-10 mb-2.5">
-            <img [src]="userProfile.imagen_perfil" [alt]="userProfile.nombre_completo" (load)="onLoad()" [ngStyle]="{ display: hasLoaded ? '' : 'none' }"
-                class="object-cover border-4 border-solid border-white rounded-full size-image">
-            <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
-                <img class="image-12-XX2 border-4 border-solid border-white rounded-full size-image" *ngIf="!hasLoaded" src="assets/svg/loader.svg">
+
+<section
+  class="relative min-h-screen bg-gray-50/50 pb-20 animate__animated animate__fadeIn"
+  *ngIf="user"
+>
+  <!-- Header/Cover Section -->
+  <div class="relative h-64 md:h-80 overflow-hidden">
+    <div
+      class="absolute inset-0 bg-gradient-to-r from-teal-600 to-indigo-700"
+    ></div>
+    <img
+      src="https://images.unsplash.com/photo-1557683316-973673baf926?q=80&w=2000&auto=format&fit=crop"
+      alt="cover-image"
+      class="w-full h-full object-cover opacity-30 mix-blend-overlay"
+    />
+  </div>
+
+  <!-- Main Content -->
+  <div
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 md:-mt-32 relative z-10"
+  >
+    <div
+      class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 overflow-hidden border border-gray-100"
+    >
+      <div class="p-6 md:p-10 lg:p-12">
+        <div
+          class="flex flex-col md:flex-row items-center md:items-end gap-6 md:gap-10"
+        >
+          <!-- Profile Image -->
+          <div class="relative">
+            <div
+              class="size-32 md:size-44 rounded-2xl overflow-hidden border-4 border-white shadow-lg bg-gray-100"
+            >
+              <img
+                [src]="user.imagen_perfil"
+                [alt]="user.full_name"
+                (load)="onLoad()"
+                [ngClass]="{
+                  'opacity-100': hasLoaded,
+                  'opacity-0': !hasLoaded
+                }"
+                class="w-full h-full object-cover transition-opacity duration-300"
+              />
+              <div
+                *ngIf="!hasLoaded"
+                class="absolute inset-0 flex items-center justify-center bg-gray-100"
+              >
+                <div class="animate-pulse w-full h-full bg-gray-200"></div>
+              </div>
             </div>
-        </div>
-        <div class="flex flex-col sm:flex-row max-sm:gap-5 items-center justify-between mb-5">
-            <ul class="flex items-center gap-5 flex-wrap">
-                <li> <a routerLink="/" class="flex items-center gap-2 cursor-pointer group">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M12.5 14.0902L7.5 14.0902M2.5 9.09545V14.0902C2.5 15.6976 2.5 16.5013 2.98816 17.0006C3.47631 17.5 4.26198 17.5 5.83333 17.5H14.1667C15.738 17.5 16.5237 17.5 17.0118 17.0006C17.5 16.5013 17.5 15.6976 17.5 14.0902V10.9203C17.5 9.1337 17.5 8.24039 17.1056 7.48651C16.7112 6.73262 15.9846 6.2371 14.5313 5.24606L11.849 3.41681C10.9528 2.8056 10.5046 2.5 10 2.5C9.49537 2.5 9.04725 2.80561 8.151 3.41681L3.98433 6.25832C3.25772 6.75384 2.89442 7.0016 2.69721 7.37854C2.5 7.75548 2.5 8.20214 2.5 9.09545Z"
-                                stroke="black" stroke-width="1.6" stroke-linecap="round" />
-                        </svg>
-                        <span class="font-medium text-base leading-7 text-gray-900">Home</span>
-                    </a>
-                </li>
-                <li> <a class="flex items-center gap-2 group">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="5" height="20" viewBox="0 0 5 20" fill="none">
-                            <path d="M4.12567 1.13672L1 18.8633" stroke="#E5E7EB" stroke-width="1.6"
-                                stroke-linecap="round" />
-                        </svg>
-                        <span class="font-medium text-base leading-7 text-gray-400">Cuenta</span>
-                    </a>
-                </li>
-                <li><a class="flex items-center gap-2 group">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="5" height="20" viewBox="0 0 5 20" fill="none">
-                            <path d="M4.12567 1.13672L1 18.8633" stroke="#E5E7EB" stroke-width="1.6"
-                                stroke-linecap="round" />
-                        </svg>
-                        <span class="font-medium text-base leading-7 text-gray-400">Perfil</span>
-                        <span
-                            class="rounded-full py-1.5 px-2.5 bg-indigo-50 flex items-center justify-center font-medium text-xs text-indigo-600">Nuevo</span>
-                    </a>
-                </li>
-            </ul>
-            <div class="flex items-center gap-4">
-                <a href="mailto:{{ userProfile.email }}" target="_blank">
-                    <button
-                        class="rounded-full py-3 px-4 text-sm font-semibold text-white bg-teal-600 transition-all duration-500 hover:bg-teal-700">Mensaje</button>
-                </a>
-            </div>
-        </div>
-        <h3 class="text-center font-manrope font-bold text-3xl leading-10 text-gray-900 mb-3">{{
-            userProfile.nombre_completo }}</h3>
-        <p class="font-normal text-base leading-7 text-gray-500 text-center mb-8">@{{ userProfile.username }}</p>
-        <div class="flex items-center justify-center gap-5 flex-wrap"
-            *ngIf="userProfile.facebook || userProfile.instagram || userProfile.linkedin || userProfile.youtube || userProfile.telegram">
+          </div>
 
-            <a *ngIf="userProfile.linkedin" href="{{ userProfile.linkedin }}" target="_blank"
-                class="p-3 rounded-full border border-solid border-gray-300 group bg-gray-50 transition-all duration-500 hover:bg-linkedin hover:border-linkedin">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    class="lucide lucide-linkedin text-linkedin group-hover:text-white">
-                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                    <rect width="4" height="12" x="2" y="9" />
-                    <circle cx="4" cy="4" r="2" />
-                </svg>
-            </a>
-
-            <a *ngIf="userProfile.facebook" href="{{ userProfile.facebook }}" target="_blank"
-                class="p-3 rounded-full border border-solid border-gray-300 bg-gray-50 group transition-all duration-500 hover:bg-facebook hover:border-facebook">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <g clip-path="url(#clip0_1115_52)">
-                        <path class="fill-facebook transition-all duration-500 group-hover:fill-white"
-                            d="M10.0001 20C15.523 20 20.0001 15.5228 20.0001 10C20.0001 4.47715 15.523 0 10.0001 0C4.47727 0 0.00012207 4.47715 0.00012207 10C0.00012207 15.5228 4.47727 20 10.0001 20Z"
-                            fill="" />
-                        <path class="fill-white transition-all duration-500 group-hover:fill-facebook"
-                            d="M13.2516 3.06946H11.0364C9.72179 3.06946 8.25958 3.62236 8.25958 5.52793C8.266 6.1919 8.25958 6.82779 8.25958 7.54345H6.73877V9.96352H8.30665V16.9305H11.1877V9.91754H13.0893L13.2613 7.53666H11.1381C11.1381 7.53666 11.1428 6.47754 11.1381 6.16997C11.1381 5.41693 11.9216 5.46005 11.9688 5.46005C12.3416 5.46005 13.0666 5.46114 13.2527 5.46005V3.06946H13.2516V3.06946Z"
-                            fill="" />
-                    </g>
-                    <defs>
-                        <clipPath id="clip0_1115_52">
-                            <rect width="20" height="20" fill="white" />
-                        </clipPath>
-                    </defs>
-                </svg>
-            </a>
-
-            <a *ngIf="userProfile.instagram" href="{{ userProfile.instagram }}" target="_blank"
-                class="p-3 rounded-full border border-solid border-gray-300 bg-gray-50 group transition-all duration-500 hover:bg-instagram hover:border-instagram">
-                <svg class="stroke-instagram transition-all duration-500 group-hover:stroke-white" width="20"
-                    height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- User Info & Action -->
+          <div class="flex-1 text-center md:text-left">
+            <div
+              class="flex flex-col md:flex-row md:items-center justify-between gap-4"
+            >
+              <div>
+                <h1
+                  class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight"
+                >
+                  {{ user.full_name }}
+                </h1>
+                <p class="text-teal-600 font-medium text-lg mt-1">
+                  @{{ user.username }}
+                </p>
+              </div>
+              <div class="flex items-center justify-center gap-3">
+                <a
+                  [href]="'mailto:' + user.username"
+                  class="inline-flex items-center px-6 py-3 border border-transparent text-sm font-semibold rounded-xl shadow-sm text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all duration-300"
+                >
+                  <svg
+                    class="mr-2 -ml-1 size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path
-                        d="M14.1667 5.83333V5.875M9.16673 17.5H10.8334C13.9761 17.5 15.5474 17.5 16.5237 16.5237C17.5001 15.5474 17.5001 13.976 17.5001 10.8333V9.16667C17.5001 6.02397 17.5001 4.45262 16.5237 3.47631C15.5474 2.5 13.9761 2.5 10.8334 2.5H9.16673C6.02403 2.5 4.45268 2.5 3.47637 3.47631C2.50006 4.45262 2.50006 6.02397 2.50006 9.16667V10.8333C2.50006 13.976 2.50006 15.5474 3.47637 16.5237C4.45268 17.5 6.02403 17.5 9.16673 17.5ZM13.3334 10C13.3334 11.8409 11.841 13.3333 10.0001 13.3333C8.15911 13.3333 6.66673 11.8409 6.66673 10C6.66673 8.15905 8.15911 6.66667 10.0001 6.66667C11.841 6.66667 13.3334 8.15905 13.3334 10Z"
-                        stroke="" stroke-width="1.6" stroke-linecap="round" />
-                </svg>
-            </a>
-            <a *ngIf="userProfile.youtube" href="{{ userProfile.youtube }}" target="_blank"
-                class="p-3 rounded-full border border-solid border-gray-300 group bg-gray-50 transition-all duration-500 hover:bg-youtube hover:border-youtube">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path class="fill-youtube transition-all duration-500 group-hover:fill-white"
-                        d="M1.40288 6.21319C1.48321 4.97646 2.47753 4.00723 3.71535 3.9459C5.5078 3.8571 8.06973 3.75 10.0001 3.75C11.9304 3.75 14.4923 3.8571 16.2848 3.9459C17.5226 4.00723 18.5169 4.97646 18.5972 6.21319C18.6742 7.39808 18.7501 8.85604 18.7501 10C18.7501 11.144 18.6742 12.6019 18.5972 13.7868C18.5169 15.0235 17.5226 15.9928 16.2848 16.0541C14.4923 16.1429 11.9304 16.25 10.0001 16.25C8.06973 16.25 5.5078 16.1429 3.71535 16.0541C2.47753 15.9928 1.48321 15.0235 1.40288 13.7868C1.32591 12.6019 1.25006 11.144 1.25006 10C1.25006 8.85604 1.32591 7.39808 1.40288 6.21319Z"
-                        fill="#FC0D1B" />
-                    <path class="fill-white transition-all duration-500 group-hover:fill-youtube"
-                        d="M8.12506 7.5V12.5L13.1251 10L8.12506 7.5Z" fill="white" />
-                </svg>
-            </a>
-            <a *ngIf="userProfile.telegram" href="{{ userProfile.telegram }}" target="_blank"
-                class="p-3 rounded-full border border-solid border-gray-300 group bg-gray-50 transition-all duration-500 hover:bg-telegram hover:border-telegram">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle class="transition-all duration-500 group-hover:fill-white" cx="10.0001" cy="10" r="8.75"
-                        fill="url(#paint0_linear_1115_481)" />
-                    <path class="transition-all duration-500 group-hover:fill-telegram"
-                        d="M14.3667 6.38049C14.4446 5.87707 13.9659 5.47972 13.5183 5.67625L4.60307 9.59053C4.28208 9.73146 4.30556 10.2177 4.63848 10.3237L6.47703 10.9092C6.82792 11.0209 7.20789 10.9631 7.5143 10.7514L11.6594 7.88767C11.7844 7.80131 11.9207 7.97904 11.8139 8.08914L8.83013 11.1654C8.54069 11.4638 8.59814 11.9695 8.94629 12.1878L12.2869 14.2827C12.6616 14.5176 13.1436 14.2816 13.2137 13.8288L14.3667 6.38049Z"
-                        fill="white" />
-                    <defs>
-                        <linearGradient id="paint0_linear_1115_481" x1="10.0001" y1="1.25" x2="10.0001" y2="18.75"
-                            gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#2aaaed" />
-                            <stop offset="1" stop-color="#24a1de" />
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </a>
-        </div>
-
-        <div class="max-w-2xl mx-auto text-center mb-10 lg:mb-14 mt-4">
-            <p class="mt-1 text-gray-600">{{ userProfile.fecha_creacion }}</p>
-        </div>
-
-
-        <div data-inspector="56:13" class="w-fit mx-auto mt-10 flex space-x-2">
-            <div data-inspector="57:15" class="h-0.5 w-2 bg-gray-600"></div>
-            <div data-inspector="58:15" class="h-0.5 w-32 bg-gray-600"></div>
-            <div data-inspector="59:15" class="h-0.5 w-2 bg-gray-600"></div>
-        </div>
-
-        <!-- Card Blog -->
-        <div class="max-w-[85rem] px-4 py-10 sm:px-6 lg:px-8 lg:py-14 mx-auto">
-            <!-- Title -->
-            <div class="max-w-2xl mx-auto text-center mb-10 lg:mb-14">
-                <h2 class="text-2xl font-bold md:text-4xl md:leading-tight">Blogs</h2>
-                <p class="mt-1 text-gray-600" *ngIf="userProfile.blog.length === 0">{{ userProfile.nombre_completo }}
-                    aún no ha creado ningún blog 📝</p>
-            </div>
-            <!-- End Title -->
-
-            <!-- Grid -->
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" *ngIf="userProfile.blog.length > 0">
-                <!-- Card -->
-                <a *ngFor="let blog of userProfile.blog"
-                    class="group flex flex-col h-full border border-gray-200 hover:border-transparent hover:shadow-lg transition-all duration-300 rounded-xl p-5"
-                    routerLink="/blog/{{blog.slug}}">
-                    <div class="aspect-w-16 aspect-h-11">
-                        <img class="w-full object-cover rounded-xl aspect-video" [src]="blog.img_banner"
-                            [alt]="blog.titulo">
-                    </div>
-                    <div class="my-6">
-                        <h3 class="text-xl font-semibold text-gray-800">
-                            {{ blog.titulo }}
-                        </h3>
-                        <p class="mt-5 text-gray-600">
-                            {{ blog.breve_descripcion | truncateText: 150 }}
-                        </p>
-                    </div>
-                    <div class="mt-auto flex items-center gap-x-3">
-                        <img class="size-8 rounded-full" [src]="blog.user.imagen_perfil"
-                            [alt]="blog.user.nombre_completo">
-                        <div>
-                            <h5 class="text-sm text-gray-800">{{ blog.user.nombre_completo }} - {{ blog.fecha_creacion
-                                }}</h5>
-                        </div>
-                    </div>
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    />
+                  </svg>
+                  Contactar
                 </a>
-                <!-- End Card -->
+              </div>
             </div>
-            <!-- End Grid -->
 
-            <!-- Card -->
-            <!-- <div class="mt-12 text-center" *ngIf="userProfile.blog.length > 0">
-                <a class="py-3 px-4 inline-flex items-center gap-x-1 text-sm font-medium rounded-full border border-gray-200 bg-white text-teal-600 shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition-all duration-300"
-                    href="#">
-                    Leer más
-                    <svg class="flex-shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="m9 18 6-6-6-6" />
-                    </svg>
-                </a>
-            </div> -->
-            <!-- End Card -->
+            <!-- Social Links -->
+            <div
+              class="mt-6 flex flex-wrap justify-center md:justify-start gap-4"
+            >
+              <a
+                *ngIf="user.linkedin"
+                [href]="user.linkedin"
+                target="_blank"
+                class="p-2.5 rounded-xl bg-gray-50 text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-all duration-300 border border-gray-100"
+              >
+                <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.761 0 5-2.239 5-5v-14c0-2.761-2.239-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
+                  />
+                </svg>
+              </a>
+              <a
+                *ngIf="user.facebook"
+                [href]="user.facebook"
+                target="_blank"
+                class="p-2.5 rounded-xl bg-gray-50 text-gray-500 hover:text-blue-700 hover:bg-blue-50 transition-all duration-300 border border-gray-100"
+              >
+                <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+                  />
+                </svg>
+              </a>
+              <a
+                *ngIf="user.instagram"
+                [href]="user.instagram"
+                target="_blank"
+                class="p-2.5 rounded-xl bg-gray-50 text-gray-500 hover:text-pink-600 hover:bg-pink-50 transition-all duration-300 border border-gray-100"
+              >
+                <svg
+                  class="size-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path
+                    d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                  ></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </a>
+              <a
+                *ngIf="user.youtube"
+                [href]="user.youtube"
+                target="_blank"
+                class="p-2.5 rounded-xl bg-gray-50 text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all duration-300 border border-gray-100"
+              >
+                <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
+                  />
+                </svg>
+              </a>
+              <a
+                *ngIf="user.telegram"
+                [href]="user.telegram"
+                target="_blank"
+                class="p-2.5 rounded-xl bg-gray-50 text-gray-500 hover:text-sky-500 hover:bg-sky-50 transition-all duration-300 border border-gray-100"
+              >
+                <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path
+                    d="M11.944 0C5.347 0 0 5.347 0 11.944c0 6.597 5.347 11.944 11.944 11.944 6.597 0 11.944-5.347 11.944-11.944C23.888 5.347 18.541 0 11.944 0zm5.201 8.548l-1.761 8.303c-.131.59-.481.731-.971.451l-2.671-1.971-1.289 1.241c-.141.141-.261.261-.531.261l.191-2.721 4.961-4.481c.211-.191-.051-.301-.331-.111l-6.131 3.861-2.641-.821c-.571-.181-.581-.571.121-.841l10.311-3.971c.481-.171.901.121.751.801z"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
         </div>
-        <!-- End Card Blog -->
+
+        <!-- Description Section -->
+        <div class="mt-10 md:mt-12 pt-8 md:pt-10 border-t border-gray-100">
+          <div class="max-w-3xl">
+            <h2
+              class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-4"
+            >
+              Sobre mí
+            </h2>
+            <p class="text-gray-600 text-lg leading-relaxed">
+              {{
+                user.descripcion ||
+                  "Este usuario aún no ha añadido una descripción."
+              }}
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- Blogs Feed Section -->
+    <div class="mt-16 md:mt-24">
+      <div class="flex items-end justify-between mb-10 md:mb-12">
+        <div>
+          <h2
+            class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight"
+          >
+            Publicaciones
+          </h2>
+          <p class="text-gray-500 mt-2 text-lg">
+            Explora las historias y conocimientos compartidos por
+            {{ user.full_name }}
+          </p>
+        </div>
+        <div class="hidden md:block">
+          <span
+            class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-teal-50 text-teal-700 border border-teal-100"
+          >
+            {{ blogs.length }} {{ blogs.length === 1 ? "Blog" : "Blogs" }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        *ngIf="blogs.length === 0"
+        class="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-200"
+      >
+        <div
+          class="inline-flex items-center justify-center size-20 rounded-2xl bg-gray-50 text-gray-400 mb-6"
+        >
+          <svg
+            class="size-10"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v10a2 2 0 01-2 2zM14 4V8H18"
+            />
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900">Sin publicaciones</h3>
+        <p class="text-gray-500 mt-2">
+          Este autor aún no ha publicado ninguna historia.
+        </p>
+      </div>
+
+      <!-- Blog Grid -->
+      <div
+        *ngIf="blogs.length > 0"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+      >
+        <article
+          *ngFor="let blog of blogs"
+          class="group bg-white rounded-3xl overflow-hidden border border-gray-100 hover:border-teal-500/30 hover:shadow-2xl hover:shadow-teal-500/10 transition-all duration-500 flex flex-col h-full"
+        >
+          <div class="relative aspect-[16/10] overflow-hidden">
+            <img
+              [src]="blog.img_portada"
+              [alt]="blog.titulo"
+              class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+            />
+            <div class="absolute top-4 left-4">
+              <span
+                class="px-3 py-1 bg-white/90 backdrop-blur-sm text-xs font-bold rounded-lg text-gray-900 shadow-sm uppercase tracking-wider"
+              >
+                {{ blog.tags.length > 0 ? blog.tags[0].name : "Story" }}
+              </span>
+            </div>
+          </div>
+          <div class="p-6 md:p-8 flex flex-col flex-1">
+            <div
+              class="flex items-center gap-2 text-xs font-medium text-gray-400 mb-4"
+            >
+              <span>{{ blog.fecha_creacion | date : "mediumDate" }}</span>
+              <span>•</span>
+              <span class="flex items-center">
+                <svg
+                  class="size-3 mr-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                  />
+                </svg>
+                {{ blog.vistas }}
+              </span>
+            </div>
+            <h3
+              class="text-xl font-bold text-gray-900 group-hover:text-teal-600 transition-colors duration-300 line-clamp-2 leading-snug"
+            >
+              <a [routerLink]="['/blog', blog.slug]">{{ blog.titulo }}</a>
+            </h3>
+            <p class="mt-4 text-gray-500 line-clamp-3 leading-relaxed">
+              {{ blog.breve_descripcion }}
+            </p>
+            <div
+              class="mt-8 pt-6 border-t border-gray-50 flex items-center justify-between"
+            >
+              <div class="flex items-center gap-3">
+                <img
+                  [src]="blog.author.imagen_perfil"
+                  class="size-8 rounded-full object-cover"
+                />
+                <span class="text-sm font-semibold text-gray-700">{{
+                  blog.author.full_name
+                }}</span>
+              </div>
+              <a
+                [routerLink]="['/blog', blog.slug]"
+                class="text-teal-600 hover:text-teal-700 transition-colors"
+              >
+                <svg
+                  class="size-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 8l4 4m0 0l-4 4m4-4H3"
+                  />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
 </section>
 
-<!-- Loading page -->
 <app-loader *ngIf="showLoader"></app-loader>
-
-<!-- Error page -->
 <app-error-page *ngIf="showError"></app-error-page>
-
 <app-footer></app-footer>

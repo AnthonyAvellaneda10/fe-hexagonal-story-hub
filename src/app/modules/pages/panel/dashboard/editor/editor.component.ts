@@ -70,17 +70,17 @@ export class EditorComponent {
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('account-accordion'); // Ajusta esto según el ID del menú activo
 
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.emailUser = userDetails.email;
-        this.idUser = userDetails.id_usuario;
-        this.usernameUser = userDetails.username;
-      } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
-        console.log("Usuario no encontrado")
-      }
-    });
+    // this.authService.userDetails$.subscribe(userDetails => {
+    //   if (userDetails) {
+    //     this.emailUser = userDetails.email;
+    //     this.idUser = userDetails.id_usuario;
+    //     this.usernameUser = userDetails.username;
+    //   } else {
+    //     // Manejar el caso en el que userDetails es null
+    //     // console.error("userDetails es null");
+    //     console.log("Usuario no encontrado")
+    //   }
+    // });
 
     this.obtenerTags(); // Asegurarse de obtener los tags al inicializar
   }
@@ -88,13 +88,21 @@ export class EditorComponent {
   private obtenerTags() {
     this.blogService.obtenerTags().subscribe(
       response => {
-        console.log("Tags 2:", response);
-        this.tagsBaseData = response;
-        this.filteredTags = this.tagsBaseData;
+        console.log("Tags:", response);
+        // La API devuelve un objeto con un campo 'data' que es el arreglo de tags
+        if (response && response.data) {
+          this.tagsBaseData = response.data.map((tag: any) => ({
+            id: tag.id,
+            nombre: tag.name // Mapeamos 'name' de la API a 'nombre' usado en el componente
+          }));
+        } else {
+          this.tagsBaseData = [];
+        }
+        this.filteredTags = [...this.tagsBaseData];
       },
       error => {
+        console.error("Error al obtener tags:", error);
         if (error.status === 404) {
-          console.log(error.error.message);
           this.messageAlert = error.error.message;
         }
       }
@@ -128,7 +136,7 @@ export class EditorComponent {
   filterTags(event: any) {
     const inputValue = (event.target as HTMLInputElement).value.toLowerCase().trim();
     console.log('Input value:', inputValue);
-    this.filteredTags = this.tagsBaseData.filter(tag => tag.nombre.toLowerCase().includes(inputValue));
+    this.filteredTags = this.tagsBaseData.filter(tag => tag && tag.nombre && tag.nombre.toLowerCase().includes(inputValue));
     console.log('Filtered tags:', this.filteredTags);
 
     if (this.filteredTags.length > 0 || inputValue !== '') {
@@ -192,7 +200,7 @@ export class EditorComponent {
 
   selectTag(tag: any) {
     if (this.tags.length < this.tagsLimit && !this.tags.some(t => t.nombre === tag.nombre)) {
-      this.tags.push(tag);
+      this.tags.push({ nombre: tag.nombre });
       this.closeDropdown();
     }
   }
@@ -305,7 +313,7 @@ export class EditorComponent {
     // Verificar si el titulo del blog contiene caracteres no permitidos
     if (!/^[a-zA-ZÀ-ÿ\s,.\-'’:]+$/.test(value)) {
       return { invalidCharacters: true };
-    }                 
+    }
 
     if (value.length > 200) {
       return { length: 'long' };
@@ -324,7 +332,7 @@ export class EditorComponent {
     // Verificar si el titulo del blog contiene caracteres no permitidos
     if (!/^[a-zA-ZÀ-ÿ\s,.\-'’:]+$/.test(value)) {
       return { invalidCharacters: true };
-    }                
+    }
 
     if (value.length > 350) {
       return { length: 'long' };
@@ -343,7 +351,7 @@ export class EditorComponent {
     // Verificar si el titulo del blog contiene caracteres no permitidos
     if (!/^[a-zA-ZÀ-ÿ\s,.\-'’:]+$/.test(value)) {
       return { invalidCharacters: true };
-    }           
+    }
 
     if (value.length > 150) {
       return { length: 'long' };
@@ -357,7 +365,7 @@ export class EditorComponent {
 
     if (!value) {
       return { required: true };
-    }   
+    }
 
     if (value.length > 3000) {
       return { length: 'long' };
@@ -488,14 +496,14 @@ export class EditorComponent {
     // Creación de un objeto de usuario con los datos del blog
     const blog: UserAddBlog = {
       titulo: blogTitle,
-      breve_descripcion: breveDescripcion,
-      img_banner: bannerUrl,
-      img_portada: imagePortada,
-      descripcion_img_portada: breveDescripcionImgPortada,
-      contenido_blog: contenidoDelBlog,
+      breveDescripcion: breveDescripcion,
+      imgBanner: bannerUrl,
+      imgPortada: imagePortada,
+      descripcionImgPortada: breveDescripcionImgPortada,
+      contenidoBlog: contenidoDelBlog,
       publicado: isPublish,
       userIDResponse: {
-        id_usuario: parseInt(this.idUser, 10)
+        idUsuario: parseInt(this.idUser, 10)
       },
       tags: this.tags
     };
@@ -516,12 +524,12 @@ export class EditorComponent {
       (error) => {
         if (error.status === 0) {
           const toast = {
-            id_toast: this.toastCounter--,
+            idToast: this.toastCounter--,
             message: 'No hay conexión con el servidor',
             duration: 5000,
             type: 'danger',
-            status_code: 0,
-            userResponse: null
+            statusCode: 0,
+            user_response: null
           }
 
           this.alertService.sendToast(toast);

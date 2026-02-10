@@ -7,6 +7,8 @@ import { BlogService } from 'src/app/core/service/blog.service';
 import { BodyClassService } from 'src/app/core/service/body-class.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 import { ModalBlogService } from 'src/app/core/service/modal-blog.service';
+import { ResponseWrapper } from 'src/app/core/models/response-wrapper.model';
+import { Page } from 'src/app/core/models/page.model';
 
 @Component({
   selector: 'app-list-blogs',
@@ -19,7 +21,7 @@ export class ListBlogsComponent {
   blogs !: ListBlogUser[];
   alerta: Alert | null = null;
   errors!: string;
-  id_blog!: number;
+  idBlog!: number;
 
   page: number = 0;
   size: number = 10;
@@ -40,21 +42,16 @@ export class ListBlogsComponent {
   ngOnInit(): void {
     this.menuStateService.setActiveMenuItem('account-accordion');
 
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.obtenerBlogsDelUsuario(userDetails.email, this.page, this.size);
-      } else {
-        console.log("Usuario no encontrado")
-      }
-    });
+    this.obtenerMisBlogs();
 
     this.blogService.blogs$.subscribe(
       (response: any) => {
-        if (response?.content) { // Verificamos que response y content existan
+        // If response is already the data (as set in tap(response => this.blogsSubject.next(response.data)))
+        if (response?.content) {
           console.log('Actualizando lista de blogs:', response);
           this.blogs = response.content;
-          this.totalElements = response.totalElements;
-          this.totalPages = response.totalPages;
+          this.totalElements = response.total_elements;
+          this.totalPages = response.total_pages;
         }
       },
       (error) => {
@@ -67,12 +64,24 @@ export class ListBlogsComponent {
     );
   }
 
+  obtenerMisBlogs(): void {
+    this.blogService.getMyBlogs(this.page, this.size).subscribe({
+      error: (error) => {
+        if (error.status === 404) {
+          this.blogs = [];
+          this.totalElements = 0;
+          this.totalPages = 0;
+        }
+      }
+    });
+  }
+
   obtenerBlogsDelUsuario(email: string, page: number, size: number): void {
     this.blogService.obtenerBlogsDelUsuario(email, page, size).subscribe(
-      (response: any) => {
-        this.blogs = response.content;
-        this.totalElements = response.totalElements;
-        this.totalPages = response.totalPages;
+      (response: ResponseWrapper<Page<any>>) => {
+        this.blogs = response.data.content;
+        this.totalElements = response.data.total_elements;
+        this.totalPages = response.data.total_pages;
       },
       (error) => {
         if (error.status === 404) {
@@ -90,17 +99,13 @@ export class ListBlogsComponent {
     } else if (direction === 'previous' && this.page > 0) {
       this.page--;
     }
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.obtenerBlogsDelUsuario(userDetails.email, this.page, this.size);
-      }
-    });
+    this.obtenerMisBlogs();
   }
 
   getRangeInfo(): string {
     const start = this.page * this.size + 1;
     const end = Math.min((this.page + 1) * this.size, this.totalElements);
-    const totalText = this.totalElements === 1 ? 'entrada' : 'entradas';
+    const totalText = this.totalElements === 1 ? 'blog' : 'blogs';
     return `Mostrando ${start} a ${end} de ${this.totalElements} ${totalText}`;
   }
 
@@ -115,7 +120,7 @@ export class ListBlogsComponent {
   }
 
   openModal(id: number) {
-    this.id_blog = id;
+    this.idBlog = id;
     const overlay = this.hsOverlay.nativeElement;
     this.renderer.removeClass(overlay, 'hidden');
     this.renderer.addClass(overlay, 'open');

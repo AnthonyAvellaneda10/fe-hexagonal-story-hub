@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
 import { UpdatePasswordUser } from 'src/app/core/models/update-password-user.model';
-import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
-import { UserProfileService } from 'src/app/core/service/user-profile.service';
+import { HotToastService } from '@ngneat/hot-toast';
 
 @Component({
   selector: 'app-change-password',
@@ -14,32 +13,19 @@ import { UserProfileService } from 'src/app/core/service/user-profile.service';
 export class ChangePasswordComponent {
   passwordFieldType: string = 'password'; // Inicialmente, el tipo de campo de contraseña es 'password'
   passwordFieldTypeNew: string = 'password';
-  eyeIcon : boolean = false;
-  eyeIconNew : boolean = false;
+  eyeIcon: boolean = false;
+  eyeIconNew: boolean = false;
 
   updateProgress: boolean = false;
 
-  email !: string;
-
-  constructor( 
-    private menuStateService: MenuStateService, 
-    private formBuilder: FormBuilder, 
-    private userProfileService: UserProfileService, 
-    private alertService: AlertService,
-    private authService: AuthService ) {}
+  constructor(
+    private menuStateService: MenuStateService,
+    private formBuilder: FormBuilder,
+    private authService: AuthService,
+    private toast: HotToastService) { }
 
   ngOnInit() {
     this.menuStateService.setActiveMenuItem('projects-accordion'); // Ajusta esto según el ID del menú activo
-
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.email = userDetails.email;
-      } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
-        console.log("Usuario no encontrado")
-      }
-    });
   }
 
   formResetPassword = this.formBuilder.group({
@@ -79,32 +65,35 @@ export class ChangePasswordComponent {
   }
 
   resetPassword() {
-    const currentPassword = this.formResetPassword.value.currentPassword || '';
-    const newPassword = this.formResetPassword.value.newPassword || '';
+    const current_password = this.formResetPassword.value.currentPassword || '';
+    const new_password = this.formResetPassword.value.newPassword || '';
 
-    
     const updatePasswordUser: UpdatePasswordUser = {
-      email: this.email,
-      current_password : currentPassword,
-      new_password: newPassword
+      current_password,
+      new_password
     };
-    
+
     this.updateProgress = true;
 
-    this.userProfileService.actualizarPassword(updatePasswordUser).subscribe(
+    this.authService.updatePassword(updatePasswordUser).subscribe(
       (response) => {
-        
-        this.alertService.sendToast(response);
-
         setTimeout(() => {
           this.updateProgress = false;
         }, response.duration);
+
+        this.toast.success(response.message, {
+          duration: response.duration,
+          position: 'top-right'
+        });
 
         // Reestablecer el formulario
         this.formResetPassword.reset();
       },
       (error) => {
-        this.alertService.sendToast(error.error);
+        this.toast.error(error.error.message, {
+          duration: error.error.duration,
+          position: 'top-right'
+        })
 
         setTimeout(() => {
           this.updateProgress = false;
