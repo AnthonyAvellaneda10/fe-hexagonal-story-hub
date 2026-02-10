@@ -8,6 +8,7 @@ import { UserAddBlog } from '../models/user-add-blog.model';
 import { GetAllBlogs } from '../models/get-all-blogs.model';
 import { Page } from '../models/page.model';
 import { environment } from 'src/environments/environment';
+import { ResponseWrapper } from '../models/response-wrapper.model';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +17,7 @@ export class BlogService {
 
   constructor(private http: HttpClient) { }
 
-  URL_API: string = `${environment.HOST_URL}/`;
+  URL_API: string = environment.HOST_URL;
 
   httpOptions = {
     headers: new HttpHeaders({
@@ -33,9 +34,15 @@ export class BlogService {
   //   );
   // }
 
-  obtenerBlogsDelUsuario(email: string, page: number, size: number): Observable<any> {
-    return this.http.get<any>(`${this.URL_API}api/blog/usuario/${email}?page=${page}&size=${size}`).pipe(
-      tap(response => this.blogsSubject.next(response))
+  obtenerBlogsDelUsuario(email: string, page: number, size: number): Observable<ResponseWrapper<Page<GetAllBlogs>>> {
+    return this.http.get<ResponseWrapper<Page<GetAllBlogs>>>(`${this.URL_API}/api/blog/usuario/${email}?page=${page}&size=${size}`).pipe(
+      tap(response => this.blogsSubject.next(response.data))
+    );
+  }
+
+  getMyBlogs(page: number, size: number): Observable<ResponseWrapper<Page<ListBlogUser>>> {
+    return this.http.get<ResponseWrapper<Page<ListBlogUser>>>(`${this.URL_API}/api/blogs/me?page=${page}&size=${size}`).pipe(
+      tap(response => this.blogsSubject.next(response.data))
     );
   }
 
@@ -49,8 +56,9 @@ export class BlogService {
   //   );
   // }
 
-  obtenerTodosLosBlogs(page: number, size: number): Observable<Page<GetAllBlogs>> {
-    return this.http.get<Page<GetAllBlogs>>(`${this.URL_API}api/blogs`);
+  obtenerTodosLosBlogs(page: number, size: number): Observable<ResponseWrapper<Page<GetAllBlogs>>> {
+    // Probamos con el endpoint que antes funcionaba si 'api/blogs' devuelve vacío
+    return this.http.get<ResponseWrapper<Page<GetAllBlogs>>>(`${this.URL_API}/api/blogs`);
   }
 
 
@@ -70,26 +78,31 @@ export class BlogService {
 
   // Servicio para agregar un nuevo blog del usuario
   addBlog(blog: UserAddBlog): Observable<any> {
-    return this.http.post<any>(`${this.URL_API}api/blog/añadir-blog`, blog, this.httpOptions);
+    return this.http.post<any>(`${this.URL_API}/api/blog/añadir-blog`, blog, this.httpOptions);
   }
 
-  obtenerDetalleDeBlogPorSlug(slug: String, idUsuario: number): Observable<any> {
-    return this.http.get<any>(`${this.URL_API}api/blog/detalle/${slug}/${idUsuario}`);
+  obtenerDetalleDeBlogPorSlug(slug: String): Observable<any> {
+    return this.http.get<any>(`${this.URL_API}/api/blogs/${slug}`);
   }
 
   obtenerEstadoLike(id_blog: number, id_usuario: number): Observable<boolean> {
-    return this.http.get<boolean>(`${this.URL_API}api/blog/estado-like/${id_blog}/${id_usuario}`);
-  }  
-
-  darLike(updateLike: any): Observable<any> {
-    return this.http.post<any>(`${this.URL_API}api/blog/dar-like`, updateLike, this.httpOptions);
+    return this.http.get<boolean>(`${this.URL_API}/api/blog/estado-like/${id_blog}/${id_usuario}`);
   }
 
-  editarBlog(payload: any): Observable<any> {
-    return this.http.put<any>(`${this.URL_API}api/blog/update-blog`, payload).pipe(
-      tap((response) => {
-        // Después de la actualización exitosa, obtenemos los blogs actualizados
-        this.refreshBlogsAfterEdit(payload);
+  darLike(updateLike: any): Observable<any> {
+    return this.http.post<any>(`${this.URL_API}/api/blog/dar-like`, updateLike, this.httpOptions);
+  }
+
+  toggleBlogLike(idBlog: number): Observable<ResponseWrapper<any>> {
+    return this.http.post<ResponseWrapper<any>>(`${this.URL_API}/api/blogs/${idBlog}/like`, {}, this.httpOptions);
+  }
+
+  editarBlog(id: number, payload: any): Observable<any> {
+    return this.http.put<any>(`${this.URL_API}/api/blogs/${id}`, payload, this.httpOptions).pipe(
+      tap((response: any) => {
+        // Usamos la data retornada por el servidor para refrescar el estado local (incluyendo el nuevo slug)
+        const updatedBlog = response.data || response;
+        this.refreshBlogsAfterEdit(id, updatedBlog);
       }),
       catchError(error => {
         console.error('Error en editarBlog:', error);
@@ -99,16 +112,14 @@ export class BlogService {
   }
 
   // Nuevo método para refrescar los blogs después de una edición
-  private refreshBlogsAfterEdit(updatedBlog: any) {
+  private refreshBlogsAfterEdit(idBlog: number, updatedFields: any) {
     const currentState = this.blogsSubject.getValue();
     if (currentState && currentState.content) {
       const updatedContent = currentState.content.map((blog: any) => {
-        if (blog.id_blog === updatedBlog.id_blog) {
+        if (blog.id_blog === idBlog) {
           return {
             ...blog,
-            breve_descripcion: updatedBlog.breve_descripcion,
-            contenido_blog: updatedBlog.contenido_blog,
-            publicado: updatedBlog.publicado
+            ...updatedFields
           };
         }
         return blog;
@@ -128,26 +139,27 @@ export class BlogService {
   //       const currentBlogs = this.blogsSubject.getValue();
   //       const updatedBlogs = currentBlogs.filter((blog: any) => blog.id_blog !== idBlog);
   //       this.blogsSubject.next(updatedBlogs);
-        
+
   //     })
   //   );
   // }
 
   eliminarBlog(idBlog: number): Observable<any> {
-    return this.http.put<any>(`${this.URL_API}api/blog/delete-blog`, idBlog).pipe(
+    return this.http.delete<any>(`${this.URL_API}/api/blogs/${idBlog}`).pipe(
       tap((response) => {
         console.log('Blog eliminado con éxito');
         const currentBlogs = this.blogsSubject.getValue();
-        
+
         if (currentBlogs && currentBlogs.content) {
           const updatedContent = currentBlogs.content.filter((blog: any) => blog.id_blog !== idBlog);
-          
+
           this.blogsSubject.next({
             ...currentBlogs,
-            content: updatedContent
+            content: updatedContent,
+            total_elements: currentBlogs.total_elements - 1
           });
         }
-        
+
         return response;
       }),
       catchError(error => {
@@ -158,7 +170,7 @@ export class BlogService {
   }
 
   obtenerTags(): Observable<any> {
-    return this.http.get<any>(`${this.URL_API}api/blog/list-tags`);
+    return this.http.get<any>(`${this.URL_API}/api/blogs/tags`);
   }
 
   private handleError(error: any) {

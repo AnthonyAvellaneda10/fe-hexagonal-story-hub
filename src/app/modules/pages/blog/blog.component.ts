@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, effect } from '@angular/core';
+import { trigger, state, style, animate, transition, keyframes } from '@angular/animations';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DetailBlogBySlug } from 'src/app/core/models/blog-detail-by-slug.model';
@@ -6,11 +7,30 @@ import { AlertService } from 'src/app/core/service/alert.service';
 import { AuthService } from 'src/app/core/service/auth.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { BodyClassService } from 'src/app/core/service/body-class.service';
+import { ResponseWrapper } from 'src/app/core/models/response-wrapper.model';
 
 @Component({
   selector: 'app-blog',
   templateUrl: './blog.component.html',
-  styleUrls: ['./blog.component.css']
+  styleUrls: ['./blog.component.css'],
+  animations: [
+    trigger('heartPop', [
+      transition(':increment', [
+        animate('300ms ease-out', keyframes([
+          style({ transform: 'scale(1)', offset: 0 }),
+          style({ transform: 'scale(1.4)', offset: 0.5 }),
+          style({ transform: 'scale(1)', offset: 1.0 })
+        ]))
+      ]),
+      transition(':decrement', [
+        animate('300ms ease-out', keyframes([
+          style({ transform: 'scale(1)', offset: 0 }),
+          style({ transform: 'scale(0.8)', offset: 0.5 }),
+          style({ transform: 'scale(1)', offset: 1.0 })
+        ]))
+      ])
+    ])
+  ]
 })
 export class BlogComponent {
 
@@ -40,6 +60,17 @@ export class BlogComponent {
     private authService: AuthService,
     private bodyClassService: BodyClassService) {
 
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user) {
+        this.emailUser = user.email;
+        this.idUser = user.id_usuario;
+      } else {
+        this.emailUser = '';
+        this.idUser = 0;
+      }
+    });
+
     this.route.params.subscribe(params => {
       const idFromParams = params['slug']; // Obtiene el parámetro como cadena
       if (typeof idFromParams === 'string' && idFromParams) {
@@ -51,22 +82,7 @@ export class BlogComponent {
         } else {
           // Asigna el id y llama a obtenerInfoUser si el parámetro es una cadena
           this.slug = idFromParams;
-          // Obtener los detalles del usuario del almacenamiento local
-          const userDetailsString = localStorage.getItem('userDetails');
-          // Verificar si userDetailsString no es null
-          if (userDetailsString !== null) {
-            // Parsear los detalles del usuario como un objeto JSON
-            const userDetails = JSON.parse(userDetailsString);
-            if ('email' in userDetails) {
-              this.emailUser = userDetails.email;
-              this.idUser = userDetails.id_usuario;
-            } else {
-              this.idUser = 0;
-            }
-          } else {
-            this.idUser = 0;
-          }
-          
+
           this.obtenerDetalleBlog();
         }
       } else {
@@ -101,9 +117,9 @@ export class BlogComponent {
     // Se muestra el loader
     this.mostrarIndicadorDeCarga();
 
-    this.blogService.obtenerDetalleDeBlogPorSlug(this.slug, this.idUser).subscribe(
-      response => {
-        this.detailBlog = response;
+    this.blogService.obtenerDetalleDeBlogPorSlug(this.slug).subscribe(
+      (response: ResponseWrapper<DetailBlogBySlug>) => {
+        this.detailBlog = response.data;
         this.facebookShareLink = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${`Lee` + ' ' + encodeURIComponent(this.detailBlog.titulo)}`;
         this.twitterShareLink = `https://twitter.com/intent/tweet?text=${`Lee` + ' ' + encodeURIComponent(`${this.detailBlog.titulo} ${window.location.href}`)}`;
         this.linkedinShareLink = `https://www.linkedin.com/shareArticle?url=${encodeURIComponent(window.location.href)}&title=${`Lee` + ' ' + encodeURIComponent(this.detailBlog.titulo)}`;
@@ -130,29 +146,30 @@ export class BlogComponent {
   }
 
   darLike(blogId: number): void {
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        const updateLike = {
-          id_blog: blogId,
-          id_usuario: userDetails.id_usuario
-        };
+    if (!this.idUser) {
+      this.router.navigate(['/login']);
+      return;
+    }
 
-        this.blogService.darLike(updateLike).subscribe(
-          (response) => {
-            if (response.message === "Se registró el like" || response.message === "Like dado con exito") {
-              this.detailBlog.likes++;
-              this.detailBlog.likedByUser = true;
-          } else if (response.message === "Like quitado con exito") {
-              this.detailBlog.likes--;
-              this.detailBlog.likedByUser = false;
-          }
-          },
-          (error) => {
-            console.error("Error al dar like:", error);
-          }
-        );
-      } else {
-        this.router.navigate(['/login']);
+    if (!this.detailBlog) return;
+
+    // Toggle local state immediately for UX
+    const wasLiked = this.detailBlog.liked;
+    this.detailBlog.liked = !this.detailBlog.liked;
+    this.detailBlog.likes += this.detailBlog.liked ? 1 : -1;
+
+    this.blogService.toggleBlogLike(this.detailBlog.id_blog).subscribe({
+      next: (response) => {
+        if (response && response.data && typeof response.data.likes === 'number') {
+          this.detailBlog.likes = response.data.likes;
+          this.detailBlog.liked = response.data.liked;
+        }
+      },
+      error: (error) => {
+        console.error("Error toggling like:", error);
+        // Revert on error
+        this.detailBlog.liked = wasLiked;
+        this.detailBlog.likes += wasLiked ? 1 : -1;
       }
     });
   }

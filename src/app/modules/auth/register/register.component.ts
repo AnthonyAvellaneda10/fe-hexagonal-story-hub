@@ -13,18 +13,18 @@ import { BodyClassService } from 'src/app/core/service/body-class.service';
 })
 export class RegisterComponent {
   passwordFieldType: string = 'password'; // Inicialmente, el tipo de campo de contraseña es 'password'
-  eyeIcon : boolean = false;
+  eyeIcon: boolean = false;
 
   // Declara una variable para el contador de toasts
   toastCounter: number = 0;
   registerInProgress: boolean = false;
 
-  constructor( 
-    private bodyClassService: BodyClassService, 
-    private formBuilder: FormBuilder, 
-    private authService: AuthService, 
-    private router: Router, 
-    private alertService: AlertService ) {  }
+  constructor(
+    private bodyClassService: BodyClassService,
+    private formBuilder: FormBuilder,
+    private authService: AuthService,
+    private router: Router,
+    private alertService: AlertService) { }
 
   ngOnInit(): void {
     this.bodyClassService.addClass('relative');
@@ -106,7 +106,7 @@ export class RegisterComponent {
     return this.formRegister.get('password') as FormControl;
   }
 
-  register () {
+  register() {
     // Deshabilitar el botón y cambiar el mensaje mientras se inicia sesión
     this.registerInProgress = true;
     // Obtener los valores del formulario y realizar verificaciones de nulabilidad
@@ -115,7 +115,7 @@ export class RegisterComponent {
     const password = this.formRegister.value.password || '';
 
     const registerUser: Register = {
-      nombre_completo: fullName,
+      nombreCompleto: fullName,
       email: email,
       contraseña: password,
     };
@@ -139,12 +139,12 @@ export class RegisterComponent {
       (error) => {
         if (error.status === 0) {
           const toast = {
-            id_toast: this.toastCounter--,
+            idToast: this.toastCounter--,
             message: 'No hay conexión con el servidor',
             duration: 5000,
             type: 'danger',
-            status_code: 0,
-            userResponse: null
+            statusCode: 0,
+            user_response: null
           }
           this.alertService.sendToast(toast);
           // Habilitar el botón después de que la alerta desaparezca

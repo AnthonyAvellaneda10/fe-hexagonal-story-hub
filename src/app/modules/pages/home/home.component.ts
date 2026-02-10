@@ -5,6 +5,7 @@ import { GetAllBlogs } from 'src/app/core/models/get-all-blogs.model';
 import { Page } from 'src/app/core/models/page.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { BlogService } from 'src/app/core/service/blog.service';
+import { ResponseWrapper } from 'src/app/core/models/response-wrapper.model';
 
 @Component({
   selector: 'app-home',
@@ -43,9 +44,9 @@ export class HomeComponent {
   obtenerTodosLosBlogs(): void {
     this.mostrarIndicadorDeCarga();
     this.blogService.obtenerTodosLosBlogs(this.page, this.size).subscribe(
-      (response: Page<GetAllBlogs>) => {
-        this.blogs = response.content;
-        this.totalPages = response.totalPages;
+      (response: ResponseWrapper<Page<GetAllBlogs>>) => {
+        this.blogs = response.data.content;
+        this.totalPages = response.data.total_pages;
         this.ocultarIndicadorDeCarga();
       },
       (error) => {
@@ -93,9 +94,9 @@ export class HomeComponent {
     const term = this.searchTerm.toLowerCase();
     return this.blogs.filter(blog =>
       blog.titulo.toLowerCase().includes(term) ||
-      blog.user.nombre_completo.toLowerCase().includes(term) ||
-      blog.user.username.toLowerCase().includes(term) ||
-      blog.tags.some(tag => tag.nombre.toLowerCase().includes(term))
+      blog.author.full_name.toLowerCase().includes(term) ||
+      blog.author.username.toLowerCase().includes(term) ||
+      blog.tags.some(tag => tag.name.toLowerCase().includes(term))
     );
   }
 }

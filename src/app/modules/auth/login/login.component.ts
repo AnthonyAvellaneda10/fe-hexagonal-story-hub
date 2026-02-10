@@ -13,12 +13,12 @@ import { BodyClassService } from 'src/app/core/service/body-class.service';
 })
 export class LoginComponent {
   passwordFieldType: string = 'password'; // Inicialmente, el tipo de campo de contraseña es 'password'
-  eyeIcon : boolean = false;
+  eyeIcon: boolean = false;
   // Declara una variable para el contador de toasts
   toastCounter: number = 0;
   loginInProgress: boolean = false;
 
-  constructor( private alertService: AlertService, private formBuilder: FormBuilder, private authService: AuthService, private router: Router, private bodyClassService: BodyClassService) {
+  constructor(private alertService: AlertService, private formBuilder: FormBuilder, private authService: AuthService, private router: Router, private bodyClassService: BodyClassService) {
   }
 
   ngOnInit(): void {
@@ -57,10 +57,10 @@ export class LoginComponent {
 
   emailValidator(control: AbstractControl): ValidationErrors | null {
     const value: string = (control.value ?? '').toLowerCase();
-  
+
     // Expresión regular para detectar <script> o caracteres < y >
     const pattern = /<script>|<|>/g;
-  
+
     if (pattern.test(value)) {
       return { invalidEmail: true };
     }
@@ -76,65 +76,43 @@ export class LoginComponent {
   }
 
   login() {
-    // Deshabilitar el botón y cambiar el mensaje mientras se inicia sesión
     this.loginInProgress = true;
-    // Obtener los valores del formulario y realizar verificaciones de nulabilidad
-    const email = this.formLogin.value.email || '';
-    const password = this.formLogin.value.password || '';
+    const credentials: Login = this.formLogin.value as Login;
 
-    const loginUser: Login = {
-      email: email,
-      contraseña: password,
-    };
-
-    this.authService.login(loginUser).subscribe(
-      (response) => {
-
-        this.alertService.sendToast(response);
-
-        const userDetails = {
-          id_usuario: response.userResponse?.id_usuario,
-          email: response.userResponse?.email,
-          username: response.userResponse?.username,
-        }
-
-        this.authService.setUserDetails(userDetails);
+    this.authService.login(credentials).subscribe({
+      next: (response) => {
+        // En un flujo real limpio, el backend no debería devolver metadata de UI (Toast)
+        // pero podemos mostrar un mensaje de éxito localmente.
+        this.alertService.sendToast({
+          idToast: Date.now(),
+          message: '¡Bienvenido de nuevo!',
+          duration: 3000,
+          type: 'success',
+          statusCode: 200,
+          user_response: null
+        });
 
         setTimeout(() => {
           this.loginInProgress = false;
-        }, response.duration);
+          this.router.navigate(['/']);
+        }, 1500);
 
-        setTimeout(() => {
-          this.router.navigate(['/'])
-        }, response.duration + 100);
-
-        // Limpiar el formulario
         this.formLogin.reset();
       },
-      (error) => {
-        if (error.status === 0) {
-          const toast = {
-            id_toast: this.toastCounter--,
-            message: 'No hay conexión con el servidor',
-            duration: 5000,
-            type: 'danger',
-            status_code: 0,
-            userResponse: null
-          }
-          this.alertService.sendToast(toast);
-          // Habilitar el botón después de que la alerta desaparezca
-          setTimeout(() => {
-            this.loginInProgress = false;
-          }, toast.duration);
-        } else {
-          this.alertService.sendToast(error.error); // Enviar el toast de error
+      error: (error) => {
+        this.loginInProgress = false;
+        const errorMessage = error.error?.message || 'Error al iniciar sesión. Por favor, intente de nuevo.';
 
-          setTimeout(() => {
-            this.loginInProgress = false;
-          }, error.error.duration);
-        }
+        this.alertService.sendToast({
+          idToast: Date.now(),
+          message: errorMessage,
+          duration: 5000,
+          type: 'danger',
+          statusCode: error.status || 500,
+          user_response: null
+        });
       }
-    )
+    });
   }
 
   togglePasswordVisibility(): void {

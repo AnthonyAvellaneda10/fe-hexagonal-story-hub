@@ -1,10 +1,11 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 import { UploadPhotoUser } from '../models/upload-photo-user.model';
 import { UploadProfileUser } from '../models/upload-profile-user.model';
 import { UpdatePasswordUser } from '../models/update-password-user.model';
-import { environment } from 'src/environments/environment';
+import { PublicProfileResponse } from '../models/public-profile.model';
 
 @Injectable({
   providedIn: 'root'
@@ -21,8 +22,8 @@ export class UserProfileService {
 
   URL_API: string = `${environment.HOST_URL}/`;
 
-  obtenerPerfilDelUsuario(username: String): Observable<any> {
-    return this.http.get<any>(`${this.URL_API}api/${username}`);
+  obtenerPerfilDelUsuario(username: String): Observable<PublicProfileResponse> {
+    return this.http.get<PublicProfileResponse>(`${this.URL_API}api/users/${username}`);
   }
 
   obtenerPerfilDelUsuarioPorEmail(email: String): Observable<any> {
@@ -43,6 +44,17 @@ export class UserProfileService {
 
   private profileInfoSource = new BehaviorSubject<{ imageUrl: string, email: string, username: string }>({ imageUrl: '', email: '', username: '' });
   currentProfileInfo = this.profileInfoSource.asObservable();
+
+  private _isProfileImageLoaded = false;
+
+  get isProfileImageLoaded(): boolean {
+    return this._isProfileImageLoaded;
+  }
+
+  setProfileImageLoaded(value: boolean) {
+    this._isProfileImageLoaded = value;
+  }
+
   changeProfileInfo(imageUrl: string, email: string, username: string) {
     this.profileInfoSource.next({ imageUrl, email, username });
   }

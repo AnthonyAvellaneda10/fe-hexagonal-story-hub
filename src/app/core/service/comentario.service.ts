@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, ReplaySubject, map } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { CommentResponse, CommentPageable } from '../models/comment.model';
+import { ResponseWrapper } from '../models/response-wrapper.model';
 
 @Injectable({
   providedIn: 'root'
@@ -16,38 +18,79 @@ export class ComentarioService {
 
   constructor(private http: HttpClient) { }
 
-  getComments(slug: string): Observable<any> {
-    return this.http.get<any>(this.URL_API + '/api/comentario/obtenerComentariosBlog/' + slug).pipe(
-      map((response: any) => {
-        this.commentsSubject.next(response.comments);
+  private getCurrentStateMap(comments: any[], stateMap: Map<number, boolean> = new Map()): Map<number, boolean> {
+    comments.forEach(c => {
+      if (c.showReplies) stateMap.set(c.id_comentario, true);
+      if (c.replies) this.getCurrentStateMap(c.replies, stateMap);
+    });
+    return stateMap;
+  }
+
+  private processComments(comments: any[], stateMap?: Map<number, boolean>): any[] {
+    if (!stateMap) {
+      stateMap = this.getCurrentStateMap(this.commentsSubject.getValue());
+    }
+
+    return comments.map(comment => {
+      const processedComment = {
+        ...comment,
+        nombre_completo: comment.user?.full_name,
+        imagen_perfil: comment.user?.imagen_perfil,
+        username: comment.user?.username,
+        email: comment.user?.email,
+        id_usuario: comment.user?.id_usuario,
+        showReplies: stateMap?.get(comment.id_comentario) || false
+      };
+
+      if (comment.replies && comment.replies.length > 0) {
+        processedComment.replies = this.processComments(comment.replies, stateMap);
+      } else {
+        processedComment.replies = [];
+      }
+
+      return processedComment;
+    });
+  }
+
+  getComments(idBlog: number, forcedState?: Map<number, boolean>): Observable<ResponseWrapper<CommentPageable>> {
+    return this.http.get<ResponseWrapper<CommentPageable>>(this.URL_API + '/api/comments/blog/' + idBlog).pipe(
+      map((response) => {
+        if (response && response.data && response.data.content) {
+          const processedComments = this.processComments(response.data.content, forcedState);
+          this.commentsSubject.next(processedComments);
+        }
         return response;
       }));
   }
-  
-  publicarComentario(payload: any): Observable<any> {
 
-    return this.http.post(this.URL_API + '/api/comentario/publicarComentario', payload)
+  publicarComentario(idBlog: number, payload: any): Observable<any> {
+    return this.http.post(`${this.URL_API}/api/comments/blog/${idBlog}`, payload)
       .pipe(
         map(response => {
-          this.getComments(payload.slug).subscribe();
+          const currentComments = this.commentsSubject.getValue();
+          const stateMap = this.getCurrentStateMap(currentComments);
+          if (payload.parent_comentario_id) {
+            stateMap.set(payload.parent_comentario_id, true);
+          }
+          this.getComments(idBlog, stateMap).subscribe();
           return response;
         }))
   }
 
-  editarComentario(payload: any): Observable<any> {
-    // Lo puedes hacer lo que quieras con el comentario editado
-    return this.http.post<any>(`${this.URL_API}/api/comentario/editarComentario`, payload).pipe(
+  editarComentario(idBlog: number, idComment: number, payload: any): Observable<any> {
+    return this.http.put<any>(`${this.URL_API}/api/comments/${idComment}`, payload).pipe(
       map(response => {
-        this.getComments(payload.slug).subscribe();
+        const stateMap = this.getCurrentStateMap(this.commentsSubject.getValue());
+        this.getComments(idBlog, stateMap).subscribe();
         return response;
       }))
   }
 
-  eliminarComentario(payload: any): Observable<any> {
-    // Lo puedes hacer lo que quieras con el comentario eliminado
-    return this.http.post<any>(`${this.URL_API}/api/comentario/eliminarComentario`, payload).pipe(
+  eliminarComentario(idBlog: number, idComment: number): Observable<any> {
+    return this.http.delete<any>(`${this.URL_API}/api/comments/${idComment}`).pipe(
       map(response => {
-        this.getComments(payload.slug).subscribe();
+        const stateMap = this.getCurrentStateMap(this.commentsSubject.getValue());
+        this.getComments(idBlog, stateMap).subscribe();
         return response;
       }))
   }
