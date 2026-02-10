@@ -362,14 +362,15 @@ export class EditProfileComponent {
           console.error("Error al cargar el archivo: ", error);
           reject(error);
         },
-        async () => {
-          try {
-            const url = await getDownloadURL(fileRef);
-            resolve(url);
-          } catch (error) {
-            console.error("Error al obtener la URL de descarga: ", error);
-            reject(error);
-          }
+        () => {
+          getDownloadURL(fileRef)
+            .then((url) => {
+              resolve(url);
+            })
+            .catch((error) => {
+              console.error("Error al obtener la URL de descarga: ", error);
+              reject(error);
+            });
         }
       );
     });

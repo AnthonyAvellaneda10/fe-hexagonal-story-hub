@@ -287,123 +287,125 @@
                         aria-activedescendant="listbox-option-3"
                       >
                         <li
-                          class="relative cursor-pointer hover:bg-gray-200 py-2 pl-3 pr-9 text-gray-900 transition-all duration-300"
+                          class="relative select-none text-gray-900 transition-all duration-300"
                           id="listbox-option-0"
                           role="option"
-                          (click)="selectState('Publicado')"
                         >
-                          <div class="flex items-center">
-                            <span
-                              class="m-1 inline-flex justify-center items-center size-8 rounded-full bg-gray-100 text-gray-800"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="lucide lucide-notebook-pen flex-shrink-0 size-4 text-gray-500 mt-0.5"
-                              >
-                                <path
-                                  d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"
-                                />
-                                <path d="M2 6h4" />
-                                <path d="M2 10h4" />
-                                <path d="M2 14h4" />
-                                <path d="M2 18h4" />
-                                <path
-                                  d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"
-                                />
-                              </svg>
-                            </span>
-                            <span
-                              class="ml-3 block truncate"
-                              [ngClass]="{
-                                'font-medium': selectedState === 'Publicado',
-                                'font-normal': selectedState !== 'Publicado'
-                              }"
-                              >Publicado</span
-                            >
-                            <ng-container *ngIf="selectedState === 'Publicado'">
+                          <button type="button" class="w-full text-left py-2 pl-3 pr-9 hover:bg-gray-200 transition-all duration-300" (click)="selectState('Publicado')">
+                            <div class="flex items-center">
                               <span
-                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-teal-600"
+                                class="m-1 inline-flex justify-center items-center size-8 rounded-full bg-gray-100 text-gray-800"
                               >
                                 <svg
-                                  class="h-5 w-5"
-                                  viewBox="0 0 20 20"
-                                  fill="currentColor"
-                                  aria-hidden="true"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  width="24"
+                                  height="24"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="lucide lucide-notebook-pen flex-shrink-0 size-4 text-gray-500 mt-0.5"
                                 >
                                   <path
-                                    fill-rule="evenodd"
-                                    d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                                    clip-rule="evenodd"
+                                    d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"
+                                  />
+                                  <path d="M2 6h4" />
+                                  <path d="M2 10h4" />
+                                  <path d="M2 14h4" />
+                                  <path d="M2 18h4" />
+                                  <path
+                                    d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"
                                   />
                                 </svg>
                               </span>
-                            </ng-container>
-                          </div>
+                              <span
+                                class="ml-3 block truncate"
+                                [ngClass]="{
+                                  'font-medium': selectedState === 'Publicado',
+                                  'font-normal': selectedState !== 'Publicado'
+                                }"
+                                >Publicado</span
+                              >
+                              <ng-container *ngIf="selectedState === 'Publicado'">
+                                <span
+                                  class="absolute inset-y-0 right-0 flex items-center pr-4 text-teal-600"
+                                >
+                                  <svg
+                                    class="h-5 w-5"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      fill-rule="evenodd"
+                                      d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                                      clip-rule="evenodd"
+                                    />
+                                  </svg>
+                                </span>
+                              </ng-container>
+                            </div>
+                          </button>
                         </li>
                         <li
-                          class="relative cursor-pointer hover:bg-gray-200 py-2 pl-3 pr-9 text-gray-900 transition-all duration-300"
-                          (click)="selectState('Borrador')"
+                          class="relative select-none text-gray-900 transition-all duration-300"
                           id="listbox-option-0"
                           role="option"
                         >
-                          <div class="flex items-center">
-                            <span
-                              class="m-1 inline-flex justify-center items-center size-8 rounded-full bg-gray-100 text-gray-800"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                class="lucide lucide-eraser flex-shrink-0 size-4 text-red-500 mt-0.5"
-                              >
-                                <path
-                                  d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"
-                                />
-                                <path d="M22 21H7" />
-                                <path d="m5 11 9 9" />
-                              </svg>
-                            </span>
-                            <span
-                              class="ml-3 block truncate"
-                              [ngClass]="{
-                                'font-medium': selectedState === 'Borrador',
-                                'font-normal': selectedState !== 'Borrador'
-                              }"
-                              >Borrador</span
-                            >
-                            <ng-container *ngIf="selectedState === 'Borrador'">
+                          <button type="button" class="w-full text-left py-2 pl-3 pr-9 hover:bg-gray-200 transition-all duration-300" (click)="selectState('Borrador')">
+                            <div class="flex items-center">
                               <span
-                                class="absolute inset-y-0 right-0 flex items-center pr-4 text-teal-600"
+                                class="m-1 inline-flex justify-center items-center size-8 rounded-full bg-gray-100 text-gray-800"
                               >
                                 <svg
-                                  class="h-5 w-5"
-                                  viewBox="0 0 20 20"
-                                  fill="currentColor"
-                                  aria-hidden="true"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  width="24"
+                                  height="24"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  class="lucide lucide-eraser flex-shrink-0 size-4 text-red-500 mt-0.5"
                                 >
                                   <path
-                                    fill-rule="evenodd"
-                                    d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 111.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                                    clip-rule="evenodd"
+                                    d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"
                                   />
+                                  <path d="M22 21H7" />
+                                  <path d="m5 11 9 9" />
                                 </svg>
                               </span>
-                            </ng-container>
-                          </div>
+                              <span
+                                class="ml-3 block truncate"
+                                [ngClass]="{
+                                  'font-medium': selectedState === 'Borrador',
+                                  'font-normal': selectedState !== 'Borrador'
+                                }"
+                                >Borrador</span
+                              >
+                              <ng-container *ngIf="selectedState === 'Borrador'">
+                                <span
+                                  class="absolute inset-y-0 right-0 flex items-center pr-4 text-teal-600"
+                                >
+                                  <svg
+                                    class="h-5 w-5"
+                                    viewBox="0 0 20 20"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      fill-rule="evenodd"
+                                      d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                                      clip-rule="evenodd"
+                                    />
+                                  </svg>
+                                </span>
+                              </ng-container>
+                            </div>
+                          </button>
                         </li>
                       </ul>
                     </div>

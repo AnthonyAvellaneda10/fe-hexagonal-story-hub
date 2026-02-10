@@ -205,7 +205,7 @@
                                         tabindex="-1" role="listbox" aria-labelledby="listbox-label"
                                         aria-activedescendant="listbox-option-3">
                                         <ng-container *ngIf="messageAlert; else noTags">
-                                            <li class="relative cursor-pointer select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50 pointer-events-none"
+                                            <li class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
                                                 id="listbox-option" role="option">
                                                 <div class="flex items-center">
                                                     <span
@@ -216,7 +216,7 @@
 
                                         <ng-template #noTags>
                                             <li *ngIf="filteredTags.length === 0"
-                                                class="relative cursor-pointer select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50 pointer-events-none"
+                                                class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
                                                 id="listbox-option-0" role="option">
                                                 <div class="flex items-center">
                                                     <span class="ml-3 block truncate font-normal text-sm">No hay dicho
@@ -224,14 +224,15 @@
                                                         agrégalo dando enter</span>
                                                 </div>
                                             </li>
-                                            <li class="relative cursor-pointer select-none py-2 pl-3 pr-9 text-gray-900 hover:bg-teal-600 hover:text-white transition-all duration-300"
+                                            <li class="relative select-none text-gray-900 transition-all duration-300"
                                                 id="listbox-option-{{i}}" role="option"
-                                                *ngFor="let tag of filteredTags; let i = index"
-                                                (click)="selectTag(tag)">
-                                                <div class="flex items-center">
-                                                    <span class="ml-3 block truncate font-normal">{{ tag.nombre
-                                                        }}</span>
-                                                </div>
+                                                *ngFor="let tag of filteredTags; let i = index">
+                                                <button type="button" class="w-full text-left py-2 pl-3 pr-9 hover:bg-teal-600 hover:text-white transition-all duration-300" (click)="selectTag(tag)">
+                                                    <div class="flex items-center">
+                                                        <span class="ml-3 block truncate font-normal">{{ tag.nombre
+                                                            }}</span>
+                                                    </div>
+                                                </button>
                                             </li>
                                         </ng-template>
                                     </ul>
