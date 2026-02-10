@@ -1,8 +1,50 @@
 <!-- TOAST NOTIFICATION -->
 <div class="fixed top-14 right-5 animate__animated animate__fadeIn notifications">
-    <!-- Verifica si hay un último toast y muestra solo ese -->
-    <ng-container *ngIf="lastToast">
-        <div *ngIf="lastToast.type === 'success'" class="toast-alert-success" id="toast-{{lastToast.idToast}}" [innerHTML]="generateAlert(lastToast)"></div>
-        <div *ngIf="lastToast.type !== 'success'" class="toast-alert-danger" id="toast-{{lastToast.idToast}}" [innerHTML]="generateAlert(lastToast)"></div>
-    </ng-container>
+  <ng-container *ngIf="lastToast">
+    <!-- Success Toast -->
+    <div *ngIf="lastToast.type === 'success'" 
+         class="toast-alert-success" 
+         id="toast-{{lastToast.idToast}}">
+      <div class="mt-5 mx-4 px-4 rounded-md bg-green-50 md:max-w-2xl md:mx-auto">
+        <div class="flex justify-between py-3">
+          <div class="flex">
+            <div class="text-green-500 text-2xl">
+              <i class="uil uil-check-circle"></i>
+            </div>
+            <div class="self-center ml-3">
+              <span class="text-green-600 font-semibold capitalize">
+                {{ lastToast.type }}
+              </span>
+              <p class="text-green-600 mt-1">
+                {{ lastToast.message }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error/Danger Toast -->
+    <div *ngIf="lastToast.type !== 'success'" 
+         class="toast-alert-danger" 
+         id="toast-{{lastToast.idToast}}">
+      <div class="mt-5 mx-4 px-4 rounded-md bg-red-50 md:max-w-2xl md:mx-auto">
+        <div class="flex justify-between py-3">
+          <div class="flex">
+            <div class="text-red-500 text-2xl">
+              <i class="uil uil-times-circle"></i>
+            </div>
+            <div class="self-center ml-3">
+              <span class="text-red-600 font-semibold capitalize">
+                {{ getToastTypeLabel(lastToast) }}
+              </span>
+              <p class="text-red-600 mt-1">
+                {{ lastToast.message }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
 </div>
