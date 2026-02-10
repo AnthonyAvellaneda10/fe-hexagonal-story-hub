@@ -1,15 +1,15 @@
 export interface Toast {
-    id_toast:     number;
-    message:      string;
-    duration:     number;
-    type:         string;
-    status_code:  number;
-    userResponse: UserResponse | null;
+    idToast: number;
+    message: string;
+    duration: number;
+    type: string;
+    statusCode: number;
+    user_response: UserResponse | null;
 }
 
 export interface UserResponse {
-    id_usuario:    number | null;
-    email:         string | null;
-    imagen_perfil: string | null;
-    username:      string | null;
+    idUsuario: number | null;
+    email: string | null;
+    imagenPerfil: string | null;
+    username: string | null;
 }
