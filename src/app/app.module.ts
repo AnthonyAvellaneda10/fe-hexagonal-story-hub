@@ -1,16 +1,27 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHotToastConfig } from '@ngneat/hot-toast';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { AuthInterceptor } from './core/interceptors/auth.interceptor';
+import { AuthService } from './core/service/auth.service';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+
+// Inicia la sesión antes de que cargue la aplicación
+function initializeApp(authService: AuthService) {
+  return () => authService.rehydrateSession().pipe(
+    catchError(() => of(null)) // Ignoramos el error si no hay sesión para que la app cargue
+  );
+}
 
 // Firebase
-import { provideStorage,getStorage } from '@angular/fire/storage';
-import { initializeApp,provideFirebaseApp } from '@angular/fire/app';
+import { provideStorage, getStorage } from '@angular/fire/storage';
+import { initializeApp as initializeFirebase, provideFirebaseApp } from '@angular/fire/app';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { provideHotToastConfig } from '@ngneat/hot-toast';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -22,22 +33,34 @@ const firebaseConfig = {
   appId: "1:1097060644830:web:76e59382d75f41e92f4f4f"
 };
 
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+
 @NgModule({
   declarations: [
     AppComponent,
   ],
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
     AppRoutingModule,
     HttpClientModule,
     FormsModule,
     ReactiveFormsModule,
     RouterModule,
-    provideFirebaseApp(() => initializeApp(firebaseConfig)),
-    provideStorage(() => getStorage()) 
+    provideFirebaseApp(() => initializeFirebase(firebaseConfig)),
+    provideStorage(() => getStorage())
   ],
   exports: [],
-  providers: [provideHotToastConfig()],
+  providers: [
+    provideHotToastConfig(),
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeApp,
+      deps: [AuthService],
+      multi: true
+    },
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

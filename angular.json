@@ -27,9 +27,14 @@
             ],
             "styles": [
               "src/styles.css",
-              "node_modules/@ngneat/hot-toast/src/styles/styles.css"              
+              "node_modules/@ngneat/hot-toast/src/styles/styles.css"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "dayjs",
+              "dayjs/plugin/relativeTime",
+              "dayjs/locale/es"
+            ]
           },
           "configurations": {
             "production": {
@@ -65,7 +70,8 @@
               "browserTarget": "story-hub:build:production"
             },
             "development": {
-              "browserTarget": "story-hub:build:development"
+              "browserTarget": "story-hub:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

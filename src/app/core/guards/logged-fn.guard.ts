@@ -4,13 +4,10 @@ import { AuthService } from "../service/auth.service";
 
 export const loggedGuardFn: CanActivateFn = () => {
   const userService = inject(AuthService);
-  const routerService = inject(Router);
+  const router = inject(Router);
 
-  const userDetails = userService.getUserDetails(); // Método hipotético para obtener detalles del usuario del servicio
-
-
-  if (userDetails) {
-    routerService.navigate(['/']);
+  if (userService.currentUser()) {
+    router.navigate(['/']);
     return false;
   }
   return true;

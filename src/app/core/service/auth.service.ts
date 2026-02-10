@@ -1,53 +1,142 @@
-import { Injectable } from '@angular/core';
-import { Login } from '../models/login.model';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { Toast } from '../models/toast.model';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Register } from '../models/register.model';
+import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap, switchMap, catchError, throwError, map } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { Login } from '../models/login.model';
+import { Register } from '../models/register.model';
+import { AuthResponse, UserSession } from '../models/auth.model';
+import { UserProfile } from '../models/user-profile.model';
+import { ResponseWrapper } from '../models/response-wrapper.model';
+import { Toast } from '../models/toast.model';
+import { UpdatePasswordUser } from '../models/update-password-user.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+  private readonly URL_API = `${environment.HOST_URL}/api/auth`;
 
-  constructor( private http: HttpClient ) { }
+  // Estado de la sesión en memoria
+  private _accessToken = signal<string | null>(null);
+  private _currentUser = signal<UserSession | null>(null);
+  private _currentUserProfile = signal<UserProfile | null>(null);
 
-  URL_API: string = `${environment.HOST_URL}/api`;
+  // Getters públicos para los estados
+  public readonly accessToken = this._accessToken.asReadonly();
+  public readonly currentUser = this._currentUser.asReadonly();
+  public readonly currentUserProfile = this._currentUserProfile.asReadonly();
 
-  httpOptions = {
-    headers: new HttpHeaders({
-      'Content-Type': 'application/json;charset=utf-8'
-    })
-  };
+  constructor(private http: HttpClient) { }
 
-
-  login(loginUser: Login): Observable<Toast> {
-    return this.http.post<Toast>(`${this.URL_API}/auth/login`, loginUser, this.httpOptions);
+  /**
+   * Intenta iniciar sesión y obtener el access token + datos básicos del usuario.
+   */
+  login(credentials: Login): Observable<ResponseWrapper<AuthResponse>> {
+    return this.http.post<ResponseWrapper<AuthResponse>>(`${this.URL_API}/login`, credentials, {
+      withCredentials: true
+    }).pipe(
+      tap(response => this.setSession(response.data))
+    );
   }
 
-  register(registerUser: Register): Observable<Toast> {
-    return this.http.post<Toast>(`${this.URL_API}/auth/registro`, registerUser, this.httpOptions);
+  /**
+   * Registro de un nuevo usuario.
+   */
+  register(user: Register): Observable<Toast> {
+    return this.http.post<Toast>(`${this.URL_API}/registro`, user);
   }
 
-  obtenerFotoDePerfil(email: string): Observable<any> {
-    return this.http.get<any>(`${this.URL_API}/photo/${email}`);
+  /**
+   * Refresca el access token usando la cookie. Usado por el interceptor.
+   */
+  refreshAccessToken(): Observable<ResponseWrapper<AuthResponse>> {
+    return this.http.post<ResponseWrapper<AuthResponse>>(`${this.URL_API}/refresh`, {}, {
+      withCredentials: true
+    }).pipe(
+      tap(response => this.setSession(response.data))
+    );
   }
 
-  private userDetailsSubject: BehaviorSubject<any> = new BehaviorSubject<any>(this.getUserDetailsFromLocalStorage());
-  public userDetails$: Observable<any> = this.userDetailsSubject.asObservable();
-
-  setUserDetails(userDetails: any): void {
-    this.userDetailsSubject.next(userDetails);
-    localStorage.setItem('userDetails', JSON.stringify(userDetails));
+  /**
+   * Rehidrata la sesión completa (token + perfil). Usado al iniciar la app.
+   */
+  rehydrateSession(): Observable<UserProfile> {
+    console.log('[Auth] Iniciando rehidratación de sesión...');
+    return this.refreshAccessToken().pipe(
+      tap(response => console.log('[Auth] Token refrescado:', !!response?.data?.access_token)),
+      switchMap(response => {
+        const token = response?.data?.access_token;
+        if (!token) {
+          return throwError(() => new Error('No hay sesión activa (Invitado)'));
+        }
+        console.log('[Auth] Llamando a perfil con token:', !!token);
+        return this.http.get<ResponseWrapper<UserProfile>>(`${environment.HOST_URL}/api/users/perfil`).pipe(
+          tap(profileRes => {
+            console.log('[Auth] Perfil obtenido con éxito:', profileRes.data.username);
+            this._currentUserProfile.set(profileRes.data);
+          }),
+          map(profileRes => profileRes.data)
+        );
+      }),
+      catchError(err => {
+        console.warn('[Auth] No se pudo rehidratar la sesión:', err.message || err.status);
+        this.clearSession();
+        return throwError(() => err);
+      })
+    );
   }
 
-  getUserDetails(): any {
-    return this.userDetailsSubject.value;
+  /**
+   * Cierra la sesión invalidando la cookie en el servidor y limpiando el estado local.
+   */
+  logout(): Observable<void> {
+    return this.http.post<void>(`${this.URL_API}/logout`, {}, {
+      withCredentials: true
+    }).pipe(
+      tap(() => this.clearSession())
+    );
   }
 
-  private getUserDetailsFromLocalStorage(): any {
-    const userDetailsString = localStorage.getItem('userDetails');
-    return userDetailsString ? JSON.parse(userDetailsString) : null;
+  /**
+   * Establece el estado de la sesión en memoria.
+   */
+  private setSession(auth: AuthResponse): void {
+    console.log('[Auth] Estableciendo sesión con datos:', {
+      accessToken: !!auth.access_token,
+      userResponse: !!auth.user_response
+    });
+    if (auth) {
+      console.log('[Auth] Guardando sesión. Token presente:', !!auth.access_token, 'Usuario presente:', !!auth.user_response);
+      this._accessToken.set(auth.access_token);
+      this._currentUser.set(auth.user_response);
+    } else {
+      console.warn('[Auth] Intentando establecer sesión con datos nulos');
+    }
+  }
+
+  /**
+   * Limpia el estado de la sesión.
+   */
+  public clearSession(): void {
+    this._accessToken.set(null);
+    this._currentUser.set(null);
+    this._currentUserProfile.set(null);
+  }
+
+  /**
+   * Retorna el token actual.
+   */
+  getAccessToken(): string | null {
+    return this._accessToken();
+  }
+
+  /**
+   * Actualiza la contraseña del usuario autenticado.
+   */
+  updatePassword(data: UpdatePasswordUser): Observable<any> {
+    return this.http.post<any>(`${this.URL_API}/update-password`, data, {
+      withCredentials: true
+    });
   }
 }
+
