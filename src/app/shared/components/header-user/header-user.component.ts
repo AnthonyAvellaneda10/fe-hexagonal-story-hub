@@ -16,11 +16,13 @@ export class HeaderUserComponent {
   profileImageUrl: string = '';
   public hasLoaded: boolean = false;
 
-  userDetails !: any;
-  emailUser !: string;
-  usernameUser !: string;
-  
-  constructor( private userProfileService: UserProfileService, private router: Router, private authService: AuthService ) { }
+  currentUser = this.authService.currentUser;
+
+  constructor(
+    private userProfileService: UserProfileService,
+    private router: Router,
+    private authService: AuthService
+  ) { }
 
   toggleMenu() {
     this.openShow = !this.openShow;
@@ -47,57 +49,32 @@ export class HeaderUserComponent {
   }
 
   ngOnInit(): void {
-    // Obtener la ruta actual
+    this.hasLoaded = this.userProfileService.isProfileImageLoaded;
+    // Escuchamos el estado del perfil desde UserProfileService si estamos en edición
     const currentUrl = this.router.url;
-
-    // Comprobar si la ruta actual coincide con la ruta '.../settings/edit-profile'
     if (currentUrl.includes('/settings/edit-profile')) {
-      // Si coincide, utilizar el servicio UserProfileService
-
       this.userProfileService.currentProfileInfo.subscribe(info => {
-        console.log(info);
         this.profileImageUrl = info.imageUrl;
-        this.emailUser = info.email;
-        this.usernameUser = info.username;
-      });
-    } else {
-      // Si no coincide, utilizar el servicio AuthService
-      this.authService.userDetails$.subscribe(userDetails => {
-        if (userDetails) {
-          this.userDetails = userDetails;
-          this.getProfilePicture(this.userDetails.email);
-        } else {
-          console.log("Usuario no encontrado");
-        }
       });
     }
   }
 
-  getProfilePicture(email: string) {
-    this.authService.obtenerFotoDePerfil(email).subscribe(
-      (response: ProfilePicture) => {
-        this.profileImageUrl = response.imagen_perfil;
-      },
-      (error) => {
-        localStorage.removeItem('userDetails');
-        setTimeout(() => {
-          window.location.reload();
-        }, 200);
-      }
-    )
-  }
-
   onLoad() {
-    setTimeout(() => {
-      this.hasLoaded = true;
-    }, 650);
+    this.hasLoaded = true;
+    this.userProfileService.setProfileImageLoaded(true);
   }
 
   logout() {
-    localStorage.clear();
-    setTimeout(() => {
-      window.location.reload();
-    }, 500);
+    this.authService.logout().subscribe({
+      next: () => {
+        this.router.navigate(['/login']);
+      },
+      error: () => {
+        // Incluso si el servidor falla, limpiamos localmente
+        this.authService.clearSession();
+        this.router.navigate(['/login']);
+      }
+    });
   }
 
 }

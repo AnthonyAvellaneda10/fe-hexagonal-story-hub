@@ -2,7 +2,7 @@
 <div class="fixed top-14 right-5 animate__animated animate__fadeIn notifications">
     <!-- Verifica si hay un último toast y muestra solo ese -->
     <ng-container *ngIf="lastToast">
-        <div *ngIf="lastToast.type === 'success'" class="toast-alert-success" id="toast-{{lastToast.id_toast}}" [innerHTML]="generateAlert(lastToast)"></div>
-        <div *ngIf="lastToast.type !== 'success'" class="toast-alert-danger" id="toast-{{lastToast.id_toast}}" [innerHTML]="generateAlert(lastToast)"></div>
+        <div *ngIf="lastToast.type === 'success'" class="toast-alert-success" id="toast-{{lastToast.idToast}}" [innerHTML]="generateAlert(lastToast)"></div>
+        <div *ngIf="lastToast.type !== 'success'" class="toast-alert-danger" id="toast-{{lastToast.idToast}}" [innerHTML]="generateAlert(lastToast)"></div>
     </ng-container>
 </div>

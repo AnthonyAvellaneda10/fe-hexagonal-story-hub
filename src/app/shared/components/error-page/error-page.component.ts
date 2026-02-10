@@ -20,15 +20,15 @@ export class ErrorPageComponent {
       this.message = message;
     });
 
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.userDetails = userDetails;
-      } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
-        this.userDetails = null;
-      }
-    });
+    // this.authService.userDetails$.subscribe(userDetails => {
+    //   if (userDetails) {
+    //     this.userDetails = userDetails;
+    //   } else {
+    //     // Manejar el caso en el que userDetails es null
+    //     // console.error("userDetails es null");
+    //     this.userDetails = null;
+    //   }
+    // });
   }
 
   isHomePage(): boolean {

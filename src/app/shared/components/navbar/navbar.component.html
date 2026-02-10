@@ -23,7 +23,7 @@
                                 <span class="text-base">Escribir</span>
                             </a>
 
-                            <ng-container *ngIf="!userDetails">
+                            <ng-container *ngIf="!authService.currentUser()">
                                 <a routerLink="/login"
                                     class="rounded-md bg-teal-600 hover:bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow transition-all duration-300">
                                     Login
@@ -36,7 +36,7 @@
                                 </div>
                             </ng-container>
 
-                            <ng-container *ngIf="userDetails">
+                            <ng-container *ngIf="authService.currentUser()">
                                 <div class="hidden sm:flex">
                                     <button (click)="logout()"
                                     class="rounded-md bg-gray-100 hover:bg-gray-200 px-5 py-2.5 text-sm font-medium text-teal-600 transition duration-300">
@@ -47,11 +47,11 @@
                         </div>
 
                         <div class="hs-dropdown relative inline-flex [--placement:bottom-right]" [class.show]="openShow"
-                            *ngIf="userDetails">
+                            *ngIf="authService.currentUser()">
                             <button id="hs-dropdown-with-header" type="button" (click)="toggleMenu()"
                                 class="w-[2.375rem] h-[2.375rem] inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-gray-800 hover:bg-gray-100 disabled:opacity-50 disabled:pointer-events-none">
                                 <img class="object-cover inline-block size-[38px] rounded-full ring-2 ring-white"
-                                    [src]="profilePicture" (load)="onLoad()"
+                                    [src]="authService.currentUserProfile()?.imagen_perfil || authService.currentUser()?.imagen_perfil" (load)="onLoad()"
                                     [ngStyle]="{ display: hasLoaded ? '' : 'none' }" alt="Image Description">
                                 <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
                                     <img class="image-12-XX2 inline-block size-[38px] rounded-full ring-2 ring-white"
@@ -64,11 +64,11 @@
                                 aria-labelledby="hs-dropdown-with-header">
                                 <div class="py-3 px-5 -m-2 bg-gray-100 rounded-t-lg">
                                     <p class="text-sm text-gray-500">Registrado como</p>
-                                    <p class="text-sm font-medium text-gray-800">{{userDetails.email}}</p>
+                                    <p class="text-sm font-medium text-gray-800">{{authService.currentUser()?.email}}</p>
                                 </div>
                                 <div class="mt-2 py-2 first:pt-0 last:pb-0">
                                     <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 focus:ring-2 focus:ring-blue-500 transition-all duration-300"
-                                        routerLink="/user/{{userDetails.username}}">
+                                        routerLink="/user/{{authService.currentUser()?.username}}">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                             stroke-linecap="round" stroke-linejoin="round"
@@ -159,13 +159,13 @@
                         <span class="text-xl mr-1"><i class="uil uil-file-edit-alt"></i></span>
                         <span>Escribir</span>
                     </a>
-                    <a routerLink="/register" *ngIf="!userDetails"
+                    <a routerLink="/register" *ngIf="!authService.currentUser()"
                         class="flex font-medium transition duration-300 p-2 rounded-lg items-center gap-2 write">
                         <span class="text-xl mr-1"><i class="uil uil-user-plus"></i></span>
                         <span>Registro</span>
                     </a>
 
-                    <button *ngIf="userDetails" (click)="logout()"
+                    <button *ngIf="authService.currentUser()" (click)="logout()"
                         class="flex font-medium transition duration-300 p-2 rounded-lg items-center gap-2 write">
                         <span class="text-xl mr-1"><i class="uil uil-signout"></i></span>
                         <span>Cerrar sesión</span>

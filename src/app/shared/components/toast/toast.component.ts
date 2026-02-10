@@ -24,7 +24,7 @@ export class ToastComponent {
     this.alertService.getToasts().subscribe((toast: Toast) => {
       this.lastToast = toast;
       setTimeout(() => {
-        this.removeToastById(toast.id_toast);
+        this.removeToastById(toast.idToast);
       }, toast.duration);
     });
   }
@@ -61,10 +61,10 @@ export class ToastComponent {
                 </div>
                 <div class="self-center ml-3">
                     <span class="text-red-600 font-semibold capitalize">
-                      ${ toast.status === 0 ? 'Error' : toast.type}
+                      ${toast.statusCode === 0 ? 'Error' : toast.type}
                     </span>
                     <p class="text-red-600 mt-1">
-                      ${ toast.statusText === "Unknown Error" ? "¡Ups, algo salió mal! Inténtalo más tarde" : toast.message}
+                      ${toast.message}
                     </p>
                 </div>
             </div>

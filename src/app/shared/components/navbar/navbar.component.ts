@@ -2,6 +2,7 @@ import { Component, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProfilePicture } from 'src/app/core/models/profile-picture.model';
 import { AuthService } from 'src/app/core/service/auth.service';
+import { UserProfileService } from 'src/app/core/service/user-profile.service';
 
 @Component({
   selector: 'app-navbar',
@@ -21,41 +22,41 @@ export class NavbarComponent {
   profilePicture !: string;
   public hasLoaded: boolean = false;
 
-  constructor(private authService: AuthService, private router: Router) { }
+  constructor(public authService: AuthService, private router: Router, private userProfileService: UserProfileService) { }
 
   ngOnInit(): void {
-    this.authService.userDetails$.subscribe(userDetails => {
-      if (userDetails) {
-        this.userDetails = userDetails;
-        this.getProfilePicture(this.userDetails.email);
-      } else {
-        // Manejar el caso en el que userDetails es null
-        // console.error("userDetails es null");
-        console.log("Usuario no encontrado")
-      }
-    });
+    this.hasLoaded = this.userProfileService.isProfileImageLoaded;
+    // this.authService.userDetails$.subscribe(userDetails => {
+    //   if (userDetails) {
+    //     this.userDetails = userDetails;
+    //     this.getProfilePicture(this.userDetails.email);
+    //   } else {
+    //     // Manejar el caso en el que userDetails es null
+    //     // console.error("userDetails es null");
+    //     console.log("Usuario no encontrado")
+    //   }
+    // });
   }
 
 
-  getProfilePicture(email: string) {
-    this.authService.obtenerFotoDePerfil(email).subscribe(
-      (response: ProfilePicture) => {
-        this.profilePicture = response.imagen_perfil;
-      },
-      (error) => {
-        //console.log("Error 2: ", error);
-        localStorage.removeItem("userDetails");
-        setTimeout(() => {
-          window.location.reload();
-        }, 200);
-      }
-    )
-  }
+  // getProfilePicture(email: string) {
+  //   this.authService.obtenerFotoDePerfil(email).subscribe(
+  //     (response: ProfilePicture) => {
+  //       this.profilePicture = response.imagen_perfil;
+  //     },
+  //     (error) => {
+  //       //console.log("Error 2: ", error);
+  //       localStorage.removeItem("userDetails");
+  //       setTimeout(() => {
+  //         window.location.reload();
+  //       }, 200);
+  //     }
+  //   )
+  // }
 
   onLoad() {
-    setTimeout(() => {
-      this.hasLoaded = true;
-    }, 650);
+    this.hasLoaded = true;
+    this.userProfileService.setProfileImageLoaded(true);
   }
 
   toggleCollapse(): void {
@@ -88,9 +89,15 @@ export class NavbarComponent {
   }
 
   logout() {
-    localStorage.clear();
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
+    this.authService.logout().subscribe({
+      next: () => {
+        this.router.navigate(['/login']);
+      },
+      error: () => {
+        // Fallback en caso de error en el logout
+        this.authService.clearSession();
+        this.router.navigate(['/login']);
+      }
+    });
   }
 }

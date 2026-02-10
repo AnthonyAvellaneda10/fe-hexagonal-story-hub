@@ -17,11 +17,11 @@
         <div class="w-full flex items-center justify-end ms-auto sm:gap-x-3 sm:order-3">
             <div class="flex flex-row items-center justify-end gap-2">
 
-                <div class="hs-dropdown relative inline-flex [--placement:bottom-right]" [class.show]="openShow">
+                <div class="hs-dropdown relative inline-flex [--placement:bottom-right]" [class.show]="openShow" *ngIf="currentUser()">
                     <button id="hs-dropdown-with-header" type="button" (click)="toggleMenu()"
                         class="w-[2.375rem] h-[2.375rem] inline-flex justify-center items-center gap-x-2 text-sm font-semibold rounded-full border border-transparent text-gray-800 hover:bg-gray-100 disabled:opacity-50 disabled:pointer-events-none">
                         <img class="object-cover inline-block size-[38px] rounded-full ring-2 ring-white"
-                            [src]="profileImageUrl" (load)="onLoad()" [ngStyle]="{ display: hasLoaded ? '' : 'none' }">
+                            [src]="profileImageUrl || currentUser()?.imagen_perfil" (load)="onLoad()" [ngStyle]="{ display: hasLoaded ? '' : 'none' }">
                         <div class="loader_container" [ngStyle]="{ display: !hasLoaded ? '' : 'none' }">
                             <img class="image-12-XX2 inline-block size-[38px] rounded-full ring-2 ring-white"
                                 *ngIf="!hasLoaded" src="assets/svg/loader.svg">
@@ -31,43 +31,23 @@
                     <div class="hs-dropdown-menu transition-[opacity,margin] duration hs-dropdown-open:opacity-100 min-w-60 bg-white shadow-md rounded-lg p-2"
                         [class.dropdown-open]="openDropDown" [class.dropdown-close]="closeDropDown"
                         aria-labelledby="hs-dropdown-with-header">
-                        <div class="py-3 px-5 -m-2 bg-gray-100 rounded-t-lg" *ngIf="userDetails">
+                        <div class="py-3 px-5 -m-2 bg-gray-100 rounded-t-lg">
                             <p class="text-sm text-gray-500">Registrado como</p>
-                            <p class="text-sm font-medium text-gray-800">{{ userDetails.email }}</p>
+                            <p class="text-sm font-medium text-gray-800">{{ currentUser()?.email }}</p>
                         </div>
 
-                        <div class="py-3 px-5 -m-2 bg-gray-100 rounded-t-lg" *ngIf="emailUser">
-                            <p class="text-sm text-gray-500">Registrado como</p>
-                            <p class="text-sm font-medium text-gray-800">{{ emailUser }}</p>
-                        </div>
                         <div class="mt-2 py-2 first:pt-0 last:pb-0">
-                            <ng-container *ngIf="userDetails; else elseTemplate">
-                                <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
-                                    routerLink="/user/{{userDetails?.username}}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round" class="lucide lucide-user-round-check size-4">
-                                        <path d="M2 21a8 8 0 0 1 13.292-6" />
-                                        <circle cx="10" cy="8" r="5" />
-                                        <path d="m16 19 2 2 4-4" />
-                                    </svg>
-                                    Perfil
-                                </a>
-                            </ng-container>
-
-                            <ng-template #elseTemplate>
-                                <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
-                                    routerLink="/user/{{usernameUser}}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round" class="lucide lucide-user-round-check size-4">
-                                        <path d="M2 21a8 8 0 0 1 13.292-6" />
-                                        <circle cx="10" cy="8" r="5" />
-                                        <path d="m16 19 2 2 4-4" />
-                                    </svg>
-                                    Perfil
-                                </a>
-                            </ng-template>
+                            <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
+                                routerLink="/user/{{currentUser()?.username}}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="lucide lucide-user-round-check size-4">
+                                    <path d="M2 21a8 8 0 0 1 13.292-6" />
+                                    <circle cx="10" cy="8" r="5" />
+                                    <path d="m16 19 2 2 4-4" />
+                                </svg>
+                                Perfil
+                            </a>
                             <a class="flex items-center gap-x-3.5 py-2 px-3 rounded-lg text-sm text-gray-800 hover:bg-gray-100 transition-all duration-300"
                                 routerLink="/dashboard/blogs">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
