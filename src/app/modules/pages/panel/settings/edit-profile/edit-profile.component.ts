@@ -369,7 +369,7 @@ export class EditProfileComponent {
             })
             .catch((error) => {
               console.error("Error al obtener la URL de descarga: ", error);
-              reject(error);
+              reject(error instanceof Error ? error : new Error(String(error)));
             });
         }
       );

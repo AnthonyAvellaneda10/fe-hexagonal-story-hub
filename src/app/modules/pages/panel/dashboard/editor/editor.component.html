@@ -206,7 +206,7 @@
                                         aria-activedescendant="listbox-option-3">
                                         <ng-container *ngIf="messageAlert; else noTags">
                                             <li class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
-                                                id="listbox-option" role="option">
+                                                id="listbox-option">
                                                 <div class="flex items-center">
                                                     <span
                                                         class="ml-3 block truncate font-normal text-sm">{{messageAlert}}</span>
@@ -217,7 +217,7 @@
                                         <ng-template #noTags>
                                             <li *ngIf="filteredTags.length === 0"
                                                 class="relative select-none py-2 pl-3 pr-9 text-gray-900 transition-all duration-300 opacity-50"
-                                                id="listbox-option-0" role="option">
+                                                id="listbox-option-0">
                                                 <div class="flex items-center">
                                                     <span class="ml-3 block truncate font-normal text-sm">No hay dicho
                                                         tag,
