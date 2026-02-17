@@ -1,5 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, signal, Signal } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { UploadPhotoUser } from '../models/upload-photo-user.model';
@@ -7,11 +7,17 @@ import { UploadProfileUser } from '../models/upload-profile-user.model';
 import { UpdatePasswordUser } from '../models/update-password-user.model';
 import { PublicProfileResponse } from '../models/public-profile.model';
 
+export interface ProfileInfo {
+  imageUrl: string;
+  email: string;
+  username: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class UserProfileService {
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   httpOptions = {
     headers: new HttpHeaders({
@@ -41,12 +47,24 @@ export class UserProfileService {
     return this.http.put<any>(`${this.URL_API}api/update/password`, updatePasswordUser, this.httpOptions);
   }
 
-  private readonly profileInfoSource = new BehaviorSubject<{ imageUrl: string; email: string; username: string }>({
+  // BehaviorSubject remains for compatibility with existing code
+  private readonly profileInfoSource = new BehaviorSubject<ProfileInfo>({
     imageUrl: '',
     email: '',
     username: ''
   });
   currentProfileInfo = this.profileInfoSource.asObservable();
+
+  // Signals for better reactivity in modern Angular
+  private readonly _profileInfoSignal = signal<ProfileInfo>({
+    imageUrl: '',
+    email: '',
+    username: ''
+  });
+
+  get profileInfoSignal(): Signal<ProfileInfo> {
+    return this._profileInfoSignal.asReadonly();
+  }
 
   private _isProfileImageLoaded = false;
 
@@ -59,6 +77,8 @@ export class UserProfileService {
   }
 
   changeProfileInfo(imageUrl: string, email: string, username: string) {
-    this.profileInfoSource.next({ imageUrl, email, username });
+    const updatedInfo: ProfileInfo = { imageUrl, email, username };
+    this.profileInfoSource.next(updatedInfo);
+    this._profileInfoSignal.set(updatedInfo);
   }
 }

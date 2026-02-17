@@ -24,6 +24,10 @@ export class NavbarComponent extends BaseDropdownComponent implements OnInit {
     this.initializeProfileImageState();
   }
 
+  get userProfile() {
+    return this.userProfileService.profileInfoSignal;
+  }
+
   toggleCollapse(): void {
     this.isCollapsed = !this.isCollapsed;
     this.collapseHeight = 'auto';

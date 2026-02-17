@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap, switchMap, catchError, throwError, map } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -9,12 +9,14 @@ import { UserProfile } from '../models/user-profile.model';
 import { ResponseWrapper } from '../models/response-wrapper.model';
 import { Toast } from '../models/toast.model';
 import { UpdatePasswordUser } from '../models/update-password-user.model';
+import { UserProfileService } from './user-profile.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private readonly URL_API = `${environment.HOST_URL}/api/auth`;
+  private readonly userProfileService = inject(UserProfileService);
 
   // Estado de la sesión en memoria
   private readonly _accessToken = signal<string | null>(null);
@@ -26,7 +28,7 @@ export class AuthService {
   public readonly currentUser = this._currentUser.asReadonly();
   public readonly currentUserProfile = this._currentUserProfile.asReadonly();
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   /**
    * Intenta iniciar sesión y obtener el access token + datos básicos del usuario.
@@ -71,9 +73,15 @@ export class AuthService {
         if (!token) {
           return throwError(() => new Error('No hay sesión activa (Invitado)'));
         }
-        return this.http.get<ResponseWrapper<UserProfile>>(`${environment.HOST_URL}/api/users/perfil`).pipe(
+        return this.http.get<ResponseWrapper<UserProfile>>(`${environment.HOST_URL}/api/users/profile`).pipe(
           tap((profileRes) => {
             this._currentUserProfile.set(profileRes.data);
+            // Sincronizar con el UserProfileService para reactividad global
+            this.userProfileService.changeProfileInfo(
+              profileRes.data.imagen_perfil,
+              profileRes.data.email,
+              profileRes.data.username
+            );
           }),
           map((profileRes) => profileRes.data)
         );
@@ -104,9 +112,16 @@ export class AuthService {
    * Establece el estado de la sesión en memoria.
    */
   private setSession(auth: AuthResponse): void {
-    if (auth) {
+    if (auth && auth.user_response) {
       this._accessToken.set(auth.access_token);
       this._currentUser.set(auth.user_response);
+
+      // Sincronizar con el UserProfileService para reactividad global inicial
+      this.userProfileService.changeProfileInfo(
+        auth.user_response.imagen_perfil,
+        auth.user_response.email,
+        auth.user_response.username
+      );
     }
   }
 
