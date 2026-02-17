@@ -91,7 +91,7 @@
           <div class="space-y-3">
             <h2 class="text-2xl font-bold md:text-3xl">{{ detailBlog.titulo }}</h2>
 
-            <p class="text-lg text-gray-800" [innerHTML]="detailBlog.contenido_blog | newline"></p>
+            <p class="text-lg text-gray-800 whitespace-pre-wrap" [innerHTML]="detailBlog.contenido_blog | newline"></p>
           </div>
 
           <figure>
@@ -128,7 +128,7 @@
             <ng-container *ngIf="idUser !== 0 || idUser === null; else noLike">
               <button
                 type="button"
-                (click)="darLike(detailBlog.id_blog)"
+                (click)="darLike()"
                 class="hs-tooltip-toggle flex items-center gap-x-2 text-sm transition-all duration-300 transform active:scale-90"
                 [ngClass]="{
                   'text-[#ff3b4a]': detailBlog.liked,

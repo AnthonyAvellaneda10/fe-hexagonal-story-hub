@@ -1,7 +1,6 @@
-import { Component, ElementRef, HostListener, inject, OnInit } from '@angular/core';
-import { Storage, deleteObject, getDownloadURL, ref, uploadBytesResumable } from '@angular/fire/storage';
+import { Component, ElementRef, HostListener, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
-import { UserAddBlog } from 'src/app/core/models/user-add-blog.model';
+import { BlogCreateRequest } from 'src/app/core/models/blog-create-request.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { BlogService } from 'src/app/core/service/blog.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
@@ -185,7 +184,6 @@ export class EditorComponent implements OnInit {
   }
 
   // Lógica para subir archivos
-  private readonly _storage = inject(Storage);
 
   onFileSelected(event: any) {
     const archivoSeleccionado: File = event.target.files[0];
@@ -211,7 +209,7 @@ export class EditorComponent implements OnInit {
   }
 
   checkFileSize(image: File): void {
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/jpg', 'image/svg+xml'];
 
     if (allowedTypes.includes(image.type)) {
       if (image.size <= 2000000) {
@@ -238,7 +236,7 @@ export class EditorComponent implements OnInit {
       }
     } else {
       this.showAlert = true;
-      this.alertService.setMessage('Solo se permiten archivos PNG, JPG, WebP y AVIF');
+      this.alertService.setMessage('Solo se permiten archivos PNG, JPG, WebP, AVIF y SVG');
     }
   }
 
@@ -250,7 +248,7 @@ export class EditorComponent implements OnInit {
     const image = fileInput.files?.item(0);
 
     if (image) {
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/jpg', 'image/svg+xml'];
 
       if (allowedTypes.includes(image.type)) {
         if (image.size <= 2000000) {
@@ -267,7 +265,7 @@ export class EditorComponent implements OnInit {
         }
       } else {
         this.showAlert = true;
-        this.alertService.setMessage('Solo se permiten archivos PNG, JPG, WebP y AVIF');
+        this.alertService.setMessage('Solo se permiten archivos PNG, JPG, WebP, AVIF y SVG');
       }
     } else {
       this.imageURLBanner = null;
@@ -371,171 +369,97 @@ export class EditorComponent implements OnInit {
   }
 
   // Lógica para publicar el blog
-  // Función para subir archivos y obtener las URL
-  async uploadFilesAndGetURLs(fileList: File[], path: string, pathTitle: string): Promise<string[]> {
-    const uploadPromises: Promise<string>[] = [];
-
-    fileList.forEach((file) => {
-      const filePath = `archivos/user/${path}/blogs/${pathTitle}/${file.name}`;
-      const fileRef = ref(this._storage, filePath);
-      const uploadFile = uploadBytesResumable(fileRef, file);
-      const promise = new Promise<string>((resolve, reject) => {
-        uploadFile.on(
-          'state_changed',
-          (_snapshot) => {
-            // Progress tracking can be added here if needed
-          },
-          (error) => {
-            reject(error);
-          },
-          async () => {
-            const url = await getDownloadURL(fileRef);
-            resolve(url);
-          }
-        );
-      });
-      uploadPromises.push(promise);
-    });
-
-    return await Promise.all(uploadPromises);
-  }
-
-  // Lógica para publicar el blog
   async publishBlog(): Promise<void> {
-    try {
-      // Cambiar el estado del botón y deshabilitarlo
-      this.isPublishing = true;
-
-      const filePathBanner = this.fileSelectedBanner;
-      const fileImage = this.fileSelected;
-      this.fileList.push(filePathBanner);
-      this.fileList.push(fileImage);
-      const username = this.usernameUser;
-      const blogTitle =
-        (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + this.counter++;
-
-      // Subir archivos solo si no hay errores al publicar el blog
-      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, username, blogTitle);
-
-      // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
-      this.getFormData(true, stringURL);
-    } catch (_error) {
-      // Error handling can be added here if needed
-    } finally {
-      // Cambiar el estado del botón y habilitarlo nuevamente
-      setTimeout(() => {
-        this.isPublishing = false;
-      }, 5000);
-    }
+    this.submitBlog(true);
   }
 
   // Lógica para guardar como borrador el blog
   async saveDraft(): Promise<void> {
-    try {
-      // Cambiar el estado del botón y deshabilitarlo
-      this.isSavingDraft = true;
-
-      const filePathBanner = this.fileSelectedBanner;
-      const fileImage = this.fileSelected;
-      this.fileList.push(filePathBanner);
-      this.fileList.push(fileImage);
-      const username = this.usernameUser;
-      const blogTitle =
-        (this.formAddBlog.value.blogTitle || '').split(' ')[0].toLowerCase().trim() + '-' + this.counter++;
-
-      // Subir archivos solo si no hay errores al guardar el borrador
-      const stringURL = await this.uploadFilesAndGetURLs(this.fileList, username, blogTitle);
-
-      // Llamar a la función getFormData() solo si se han subido las imágenes correctamente
-      this.getFormData(false, stringURL);
-    } catch (_error) {
-      // Error handling can be added here if needed
-    } finally {
-      // Cambiar el estado del botón y habilitarlo nuevamente
-      setTimeout(() => {
-        this.isSavingDraft = false;
-      }, 5000);
-    }
+    this.submitBlog(false);
   }
 
-  // Función para obtener los datos del formulario y realizar verificaciones
-  getFormData(isPublish: boolean, stringURL: string[]): void {
-    // Obtener los valores del formulario y realizar verificaciones de nulabilidad
-    const blogTitle = this.formAddBlog.value.blogTitle || '';
-    const breveDescripcion = this.formAddBlog.value.shortDescription || '';
-    const breveDescripcionImgPortada = this.formAddBlog.value.shortDescriptionImage || '';
-    const contenidoDelBlog = this.formAddBlog.value.contentBlog || '';
+  private submitBlog(isPublish: boolean): void {
+    if (this.formAddBlog.invalid) {
+      this.formAddBlog.markAllAsTouched();
+      this.alertService.setMessage('Por favor, completa todos los campos requeridos.');
+      this.showAlert = true;
+      return;
+    }
 
-    // Obtener los valores de la URL y realizar verificaciones de nulabilidad
-    const bannerUrl = stringURL[0] || '';
-    const imagePortada = stringURL[1] || '';
+    this.isPublishing = isPublish;
+    this.isSavingDraft = !isPublish;
 
-    // Creación de un objeto de usuario con los datos del blog
-    const blog: UserAddBlog = {
-      titulo: blogTitle,
-      breveDescripcion: breveDescripcion,
-      imgBanner: bannerUrl,
-      imgPortada: imagePortada,
-      descripcionImgPortada: breveDescripcionImgPortada,
-      contenidoBlog: contenidoDelBlog,
+    const blogData: BlogCreateRequest = {
+      titulo: this.formAddBlog.value.blogTitle || '',
+      breveDescripcion: this.formAddBlog.value.shortDescription || '',
+      contenidoBlog: this.formAddBlog.value.contentBlog || '',
+      tags: this.tags.map((tag) => tag.nombre),
       publicado: isPublish,
-      userIDResponse: {
-        idUsuario: parseInt(this.idUser, 10)
-      },
-      tags: this.tags
+      descripcionImgPortada: this.formAddBlog.value.shortDescriptionImage || ''
     };
 
-    this.blogService.addBlog(blog).subscribe({
+    // Crear el FormData
+    const formData = new FormData();
+
+    // Crear el Blob para el objeto blog (JSON)
+    const blogBlob = new Blob([JSON.stringify(blogData)], {
+      type: 'application/json'
+    });
+
+    // Añadir el blog al FormData. Algunos backends de Spring Boot necesitan un nombre
+    // interno para reconocer el Content-Type application/json correctamente.
+    formData.append('blog', blogBlob, 'blog');
+
+    // Añadir las imágenes si existen
+    if (this.fileSelectedBanner) {
+      formData.append('img_banner', this.fileSelectedBanner);
+    }
+
+    if (this.fileSelected) {
+      formData.append('img_portada', this.fileSelected);
+    }
+
+    this.blogService.createBlog(formData).subscribe({
       next: (response) => {
         this.alertService.sendToast(response);
-
-        this.formAddBlog.reset();
-        this.coverURL = null;
-        this.imageURLBanner = null;
-        this.fileList = [];
-        this.stringURL = [];
-        this.tags = [];
-        this.obtenerTags();
+        this.resetForm();
       },
       error: (error) => {
-        if (error.status === 0) {
-          const toast = {
-            idToast: this.toastCounter--,
-            message: 'No hay conexión con el servidor',
-            duration: 5000,
-            type: 'danger',
-            statusCode: 0,
-            user_response: null
-          };
-
-          this.alertService.sendToast(toast);
-          // Si hay un error en el servicio, eliminar las imágenes subidas a Firebase Storage
-          this.deleteUploadedFiles(stringURL);
-          this.fileList = [];
-          this.stringURL = [];
-        } else {
-          this.alertService.sendToast(error.error); // Enviar el toast de error
-          // Si hay un error en el servicio, eliminar las imágenes subidas a Firebase Storage
-          this.deleteUploadedFiles(stringURL);
-          this.fileList = [];
-          this.stringURL = [];
-        }
+        console.error('Error al crear el blog:', error);
+        this.handleSubmissionError(error);
+      },
+      complete: () => {
+        this.isPublishing = false;
+        this.isSavingDraft = false;
       }
     });
   }
 
-  // Función para eliminar los archivos subidos a Firebase Storage en caso de error en el servicio
-  async deleteUploadedFiles(stringURL: string[]): Promise<void> {
-    try {
-      const deletionPromises: Promise<void>[] = [];
-      stringURL.forEach((url) => {
-        const fileRef = ref(this._storage, url);
-        const promise = deleteObject(fileRef);
-        deletionPromises.push(promise);
-      });
-      await Promise.all(deletionPromises);
-    } catch (_error) {
-      // Error handling can be added here if needed
+  private resetForm(): void {
+    this.formAddBlog.reset();
+    this.coverURL = null;
+    this.imageURLBanner = null;
+    this.fileList = [];
+    this.stringURL = [];
+    this.tags = [];
+    this.obtenerTags();
+  }
+
+  private handleSubmissionError(error: any): void {
+    if (error.status === 0) {
+      const toast = {
+        idToast: this.toastCounter--,
+        message: 'No hay conexión con el servidor',
+        duration: 5000,
+        type: 'danger',
+        statusCode: 0,
+        user_response: null
+      };
+      this.alertService.sendToast(toast);
+    } else {
+      this.alertService.sendToast(error.error || { message: 'Error al procesar la solicitud' });
     }
+    this.isPublishing = false;
+    this.isSavingDraft = false;
   }
 }

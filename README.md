@@ -13,12 +13,12 @@
 ### ✨ Características Principales
 
 - 🔐 **Autenticación Segura**: Sistema de login y registro con validaciones robustas
-- ✍️ **Editor de Historias**: Crea y edita tus historias con un editor intuitivo
-- 📖 **Exploración de Contenido**: Descubre historias de otros usuarios
+- ✍️ **Editor de Historias**: Crea y edita tus historias con un editor intuitivo, enviando datos e imágenes directamente al backend
+- 📖 **Exploración de Contenido**: Descubre historias de otros usuarios con renderizado de contenido optimizado
 - 💬 **Sistema de Comentarios**: Interactúa con la comunidad
 - 👤 **Gestión de Perfil**: Personaliza tu perfil y configuraciones
 - 🔔 **Notificaciones**: Mantente al tanto de las interacciones
-- 📱 **Diseño Responsive**: Experiencia óptima en todos los dispositivos
+- 📱 **Diseño Responsive**: Experiencia óptima en todos los dispositivos con ajuste inteligente de elementos (tags, tarjetas)
 
 ## 🏗️ Arquitectura
 
@@ -59,6 +59,7 @@ src/app/
 - **Angular 16.2.10**: Framework principal
 - **TypeScript 5.1**: Lenguaje de programación
 - **RxJS**: Programación reactiva
+- **FormData API**: Integración con backend para carga de archivos binarios (imágenes)
 
 ### Estilos
 - **TailwindCSS**: Framework CSS utility-first

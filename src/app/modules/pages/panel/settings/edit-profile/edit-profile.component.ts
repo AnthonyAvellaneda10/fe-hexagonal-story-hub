@@ -1,12 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { Storage, deleteObject, getDownloadURL, ref, uploadBytesResumable } from '@angular/fire/storage';
+import { Component, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
-import { UploadPhotoUser } from 'src/app/core/models/upload-photo-user.model';
 import { AlertService } from 'src/app/core/service/alert.service';
 import { MenuStateService } from 'src/app/core/service/menu-state.service';
 import { UserProfileService } from 'src/app/core/service/user-profile.service';
 import { UserPerfilService } from 'src/app/core/service/user-perfil.service';
 import { UserPerfilData } from 'src/app/core/models/user-perfil.model';
+import { HotToastService } from '@ngneat/hot-toast';
 
 @Component({
   selector: 'app-edit-profile',
@@ -14,8 +13,9 @@ import { UserPerfilData } from 'src/app/core/models/user-perfil.model';
 })
 export class EditProfileComponent implements OnInit {
   imageURL!: string | null;
-  isProfilePhotoChanged: boolean = true;
-  fileSelected!: File;
+  selectedImageURL: string | null = null;
+  isProfilePhotoChanged: boolean = false;
+  fileSelected: File | null = null;
   showAlert: boolean = false;
   formEditProfile!: FormGroup;
 
@@ -39,7 +39,8 @@ export class EditProfileComponent implements OnInit {
     private readonly alertService: AlertService,
     private readonly formBuilder: FormBuilder,
     private readonly userProfileService: UserProfileService,
-    private readonly userPerfilService: UserPerfilService
+    private readonly userPerfilService: UserPerfilService,
+    private readonly toast: HotToastService
   ) {}
 
   ngOnInit() {
@@ -108,37 +109,81 @@ export class EditProfileComponent implements OnInit {
 
   onImageSelect(fileInput: HTMLInputElement): void {
     const image = fileInput.files?.item(0);
+
     if (image) {
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/jpg', 'image/svg+xml'];
       if (allowedTypes.includes(image.type)) {
         if (image.size < 2000000) {
           this.fileSelected = image;
-          // Resto del código para cargar la imagen y configurar Cropper
           const reader = new FileReader();
           reader.readAsDataURL(image);
           reader.onload = () => {
-            this.imageURL = reader.result as string;
-            this.isProfilePhotoChanged = false;
+            this.selectedImageURL = reader.result as string;
+            this.imageURL = this.selectedImageURL;
+            this.isProfilePhotoChanged = true;
           };
         } else {
           this.showAlert = true;
           this.alertService.setMessage('Tamaño de imagen mayor a 2MB');
+          fileInput.value = ''; // Reset to allow re-selection
         }
       } else {
         this.showAlert = true;
-        this.alertService.setMessage('Solo se permiten archivos PNG, JPG, WebP y AVIF');
+        this.alertService.setMessage('Solo se permiten archivos PNG, JPG, WebP, AVIF y SVG');
+        fileInput.value = ''; // Reset to allow re-selection
       }
     } else {
-      this.imageURL = null;
-      this.isProfilePhotoChanged = true;
-      this.showAlert = true;
-      this.alertService.setMessage('No se seleccionó ninguna imagen');
+      // If user cancels selection (no file), we revert to the DB photo or stay as is
+      // Request says: "si elige una vuelve a dar a elegir foto y lo cierra la ventana deberia quedarse como null"
+      // and "si quiere mandar no puede andar vacia"
+      this.fileSelected = null;
+      this.selectedImageURL = null;
+      this.imageURL = this.photoUserBD;
+      this.isProfilePhotoChanged = false;
     }
+
+    // Crucially, reset the input value so selecting the same file triggers 'change' again
+    fileInput.value = '';
   }
 
   updatePhoto(): void {
-    this.isProfilePhotoChanged = true;
-    this.uploadFile();
+    if (!this.fileSelected) {
+      return;
+    }
+    this.uploadPhotoProgress = true;
+
+    this.userPerfilService.updateProfileImage(this.fileSelected).subscribe({
+      next: (response) => {
+        this.alertService.sendToast(response);
+        const newImageUrl = response.data.imagen_perfil;
+        this.imageURL = newImageUrl;
+        this.photoUserBD = newImageUrl;
+        this.fileSelected = null;
+        this.selectedImageURL = null;
+        this.isProfilePhotoChanged = false;
+
+        // Actualizar Info de perfil globalmente
+        this.userProfileService.changeProfileInfo(this.imageURL || '', this.emailUser, this.usernameUser);
+
+        this.toast.success(response.message, {
+          duration: response.duration,
+          position: 'top-center'
+        });
+
+        setTimeout(() => {
+          this.uploadPhotoProgress = false;
+        }, response.duration);
+      },
+      error: (error) => {
+        this.toast.error(error.error.message, {
+          duration: error.error.duration,
+          position: 'top-center'
+        });
+        setTimeout(() => {
+          this.uploadPhotoProgress = false;
+        }, error.error?.duration || 5000);
+      }
+    });
   }
 
   customNameValidator(control: AbstractControl): ValidationErrors | null {
@@ -308,87 +353,12 @@ export class EditProfileComponent implements OnInit {
     this.remainingCharactersText = `Queda ${this.remainingCharacters} ${remainingText}`;
   }
 
-  // Lógica para subir archivos
-  private readonly _storage = inject(Storage);
-
-  async uploadFileAndGetURL(file: File, path: string): Promise<string> {
-    const filePath = `archivos/user/${path}/photos/${file.name}`;
-    const fileRef = ref(this._storage, filePath);
-    const uploadFile = uploadBytesResumable(fileRef, file);
-
-    return new Promise<string>((resolve, reject) => {
-      uploadFile.on(
-        'state_changed',
-        (snapshot) => {
-          const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-          console.warn(`Upload is ${progress}% done`);
-        },
-        (error) => {
-          reject(error);
-        },
-        () => {
-          getDownloadURL(fileRef)
-            .then((url) => {
-              resolve(url);
-            })
-            .catch((error) => {
-              reject(error instanceof Error ? error : new Error(String(error)));
-            });
-        }
-      );
-    });
-  }
-
-  async uploadFile(): Promise<void> {
-    try {
-      const filePath = this.fileSelected;
-      const username = this.usernameUser;
-
-      const url = await this.uploadFileAndGetURL(filePath, username);
-      this.savePhoto(url);
-      // Aquí puedes guardar la URL en la variable 'url' o hacer lo que necesites con ella
-    } catch (error) {
-      /* Handle error */
-    }
-  }
-
-  savePhoto(url: string): void {
-    this.uploadPhotoProgress = true;
-
-    const uploadPhoto: UploadPhotoUser = {
-      email: this.emailUser,
-      imagen_perfil: url
-    };
-
-    this.userProfileService.actualizarFotoDePerfil(uploadPhoto).subscribe({
-      next: (response) => {
-        this.imageURL = url;
-        this.alertService.sendToast(response);
-        this.userProfileService.changeProfileInfo(this.imageURL, this.emailUser, this.usernameUser);
-
-        setTimeout(() => {
-          this.uploadPhotoProgress = false;
-        }, response.duration);
-      },
-      error: (error) => {
-        this.imageURL = this.photoUserBD;
-
-        this.alertService.sendToast(error.error);
-
-        this.deleteUploadedFile(url);
-        setTimeout(() => {
-          this.uploadPhotoProgress = false;
-        }, error.error.duration);
-      }
-    });
-  }
-
   isFormChanged(): boolean {
     if (!this.originalProfileData) {
       return false;
     }
 
-    const currentValues = this.formEditProfile.getRawValue(); // Usa getRawValue para incluir controles deshabilitados si es necesario, o usa los valores normales
+    const currentValues = this.formEditProfile.getRawValue();
 
     // Comparamos los campos editables
     const hasChanges =
@@ -401,15 +371,6 @@ export class EditProfileComponent implements OnInit {
       (currentValues.facebook || null) !== (this.originalProfileData.facebook || null);
 
     return hasChanges;
-  }
-
-  async deleteUploadedFile(url: string): Promise<void> {
-    try {
-      const fileRef = ref(this._storage, url);
-      await deleteObject(fileRef);
-    } catch (error) {
-      /* Handle error */
-    }
   }
 
   saveProfile(): void {

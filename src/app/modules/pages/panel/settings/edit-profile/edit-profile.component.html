@@ -81,7 +81,7 @@
                 <div>
                   <button
                     type="button"
-                    [disabled]="isProfilePhotoChanged || uploadPhotoProgress"
+                    [disabled]="!isProfilePhotoChanged || uploadPhotoProgress"
                     (click)="updatePhoto()"
                     class="py-2 px-3 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50 disabled:pointer-events-none transition duration-300"
                   >
@@ -465,7 +465,4 @@
 
   <!-- Alert -->
   <app-alert *ngIf="showAlert"></app-alert>
-
-  <!-- TOAST NOTIFICATION -->
-  <app-toast></app-toast>
 </div>

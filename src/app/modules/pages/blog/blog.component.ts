@@ -128,6 +128,7 @@ export class BlogComponent implements OnInit {
         this.linkedinShareLink = `https://www.linkedin.com/shareArticle?url=${encodeURIComponent(window.location.href)}&title=${mensaje}`;
 
         this.title.setTitle(`${this.detailBlog.titulo} | Story Hub`);
+        this.ocultarIndicadorDeCarga();
       },
       error: (error) => {
         if (error.status === 0) {
@@ -138,8 +139,6 @@ export class BlogComponent implements OnInit {
           this.title.setTitle(`${error.error.message} | Story Hub`);
         }
         this.showError = true;
-      },
-      complete: () => {
         this.ocultarIndicadorDeCarga();
       }
     });

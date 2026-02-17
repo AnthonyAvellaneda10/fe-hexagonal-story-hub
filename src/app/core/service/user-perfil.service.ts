@@ -17,7 +17,7 @@ export class UserPerfilService {
    */
   getPerfil(): Observable<UserPerfilData> {
     return this.http
-      .get<UserPerfilResponse>(`${this.URL_API}/perfil`, {
+      .get<UserPerfilResponse>(`${this.URL_API}/profile`, {
         withCredentials: true
       })
       .pipe(map((response) => response.data));
@@ -27,7 +27,19 @@ export class UserPerfilService {
    * Actualiza parcialmente el perfil del usuario.
    */
   updatePerfil(data: Partial<UserPerfilData>): Observable<any> {
-    return this.http.put<any>(`${this.URL_API}/perfil`, data, {
+    return this.http.put<any>(`${this.URL_API}/profile`, data, {
+      withCredentials: true
+    });
+  }
+
+  /**
+   * Actualiza la imagen de perfil del usuario.
+   */
+  updateProfileImage(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('imagen_perfil', file);
+
+    return this.http.put<any>(`${this.URL_API}/profile/image`, formData, {
       withCredentials: true
     });
   }

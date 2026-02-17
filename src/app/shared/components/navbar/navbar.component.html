@@ -67,7 +67,11 @@
               >
                 <img
                   class="object-cover inline-block size-[38px] rounded-full ring-2 ring-white"
-                  [src]="authService.currentUserProfile()?.imagen_perfil || authService.currentUser()?.imagen_perfil"
+                  [src]="
+                    userProfile().imageUrl ||
+                    authService.currentUserProfile()?.imagen_perfil ||
+                    authService.currentUser()?.imagen_perfil
+                  "
                   (load)="onLoad()"
                   [ngStyle]="{ display: hasLoaded ? '' : 'none' }"
                   alt="User profile"
