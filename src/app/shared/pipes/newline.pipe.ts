@@ -4,20 +4,17 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'newline'
 })
 export class NewlinePipe implements PipeTransform {
-  transform(value: string): string {
+  transform(value: string | undefined | null): string {
     if (!value) {
-      return value;
+      return '';
     }
 
-    // Primero limpiamos las secuencias de escape múltiples
-    let processed = value.replace(/\\+/g, '\\');
-
-    // Reemplazamos \n con saltos de línea HTML
-    processed = processed.replace(/\\n/g, '<br>');
-
-    // Eliminamos cualquier backslash restante
-    processed = processed.replace(/\\/g, '');
-
-    return processed;
+    // 1. Reemplazamos los saltos de línea reales (\n) con <br>
+    // 2. Reemplazamos las secuencias de escape literales ("\\n") con <br>
+    // 3. Limpiamos cualquier backslash extra que pueda venir de la base de datos
+    return value
+      .replace(/\n/g, '<br>')
+      .replace(/\\n/g, '<br>')
+      .replace(/\\/g, '');
   }
 }
