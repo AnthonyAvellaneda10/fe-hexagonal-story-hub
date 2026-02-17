@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { ListBlogUser } from '../models/listBlog.model';
 import { UserAddBlog } from '../models/user-add-blog.model';
+import { BlogCreateRequest } from '../models/blog-create-request.model';
 import { GetAllBlogs } from '../models/get-all-blogs.model';
 import { Page } from '../models/page.model';
 import { environment } from 'src/environments/environment';
@@ -13,7 +14,7 @@ import { ResponseWrapper } from '../models/response-wrapper.model';
   providedIn: 'root'
 })
 export class BlogService {
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   URL_API: string = environment.HOST_URL;
 
@@ -75,6 +76,10 @@ export class BlogService {
   // Servicio para agregar un nuevo blog del usuario
   addBlog(blog: UserAddBlog): Observable<any> {
     return this.http.post<any>(`${this.URL_API}/api/blog/añadir-blog`, blog, this.httpOptions);
+  }
+
+  createBlog(formData: FormData): Observable<any> {
+    return this.http.post<any>(`${this.URL_API}/api/blogs`, formData);
   }
 
   obtenerDetalleDeBlogPorSlug(slug: string): Observable<any> {
